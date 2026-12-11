@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Un text prea lung pentru un singur mesaj Telegram este trimis în mai multe părți. Un mesaj Telegram netrimis începe cu „Trimiterea eșuată”, iar Ctrl+Shift+Y încearcă să îl trimită din nou.
+
 - Rândul unui mesaj Telegram spune cine a reacționat, iar butonul Reacții de sub listă îi arată pe toți. Alt+Shift+E citește reacțiile recente, iar o reacție la mesajul tău este anunțată ca în WhatsApp. Deschiderea unei conversații Telegram o marchează ca citită și pe celelalte dispozitive.
 
 - Alt+Shift+S dezactivează sunetul unei conversații Telegram pentru perioada aleasă sau îi reactivează notificările. Rândurile acestor conversații spun acest lucru, în lista comună pentru ambele servicii.

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Un texto demasiado largo para un mensaje de Telegram se envía en varias partes. Un mensaje de Telegram que no se envió empieza por «Error al enviar», y Ctrl+Shift+Y intenta enviarlo de nuevo.
+
 - La fila de un mensaje de Telegram nombra a quienes reaccionaron, y el botón Reacciones debajo de la lista los muestra a todos. Alt+Shift+E lee las reacciones recientes, y una reacción a tu mensaje se anuncia como en WhatsApp. Abrir un chat de Telegram lo marca como leído también en tus otros dispositivos.
 
 - Alt+Shift+S silencia un chat de Telegram durante el tiempo elegido o reactiva sus notificaciones. Las filas de los chats silenciados lo indican, en Todos los chats para ambos servicios.

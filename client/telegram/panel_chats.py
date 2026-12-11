@@ -11,6 +11,7 @@ from core.unread_types import show_unread_separator_row, unread_boundary_tone, u
 
 from .panel_mentions import mention_entities
 from .list_rows import focus_row, focused_index, sync_rows
+from .panel_long_text import TelegramLongTextMixin
 from .membership_messages import MEMBERSHIP_MESSAGES
 from .models import emoji_choices
 from .panel_chat_actions import EMPTY_LISTS, chats_in_list
@@ -25,7 +26,7 @@ from ui.conversation_panel.typing_row import typing_row_enabled
 from ui.unread_navigation import move_to_unread, play_unread_boundary
 
 
-class TelegramChatsMixin(TelegramReadStateMixin):
+class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
     def _init_chat_view(self):
         self._chat_rows = []
         self._message_rows = []
@@ -417,9 +418,7 @@ class TelegramChatsMixin(TelegramReadStateMixin):
         self._set_status("status_pending", announce=False)
         key = self._current_chat.key
         previous, spans = self._mention_drafts.get(key, ("", ()))
-        options = {"entities": mention_entities(text, spans)} if previous == text and spans else {}
-        future = self._service.send_text(key, text, reply_to=self._reply_to, **options)
-        future.add_done_callback(lambda f: wx.CallAfter(self._finish_send, key, f, text))
+        self._send_composer_text(key, text, mention_entities(text, spans) if previous == text and spans else ())
 
     def _refresh_send_button(self):
         """Send is there once the field has something to send, as in WhatsApp."""
@@ -586,9 +585,11 @@ class TelegramChatsMixin(TelegramReadStateMixin):
                 return
             caption = prompt.GetValue().strip()
         try:
-            future = service.send_document(chat.key, path, caption)
+            future = self._send_document_with_caption(service, chat.key, path, caption)
         except (OSError, ValueError):
             self._set_status("telegram_action_failed")
+            return
+        if future is None:
             return
         self._set_status("status_pending", announce=False)
         self._after_operation(future, valid=still_available)

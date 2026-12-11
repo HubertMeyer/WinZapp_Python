@@ -170,7 +170,8 @@ def test_whatsapp_combined_delete_acts_on_the_selected_chat_and_appears_in_help(
     (0, wx.ID_OK, False), (1, wx.ID_OK, True), (0, wx.ID_CANCEL, None),
 ])
 def test_telegram_deletes_only_after_confirming_the_scope(monkeypatch, index, modal_result, expected):
-    message = SimpleNamespace(key=ChatKey("telegram", "test", 10), message_id=17)
+    message = SimpleNamespace(key=ChatKey("telegram", "test", 10), message_id=17, is_outgoing=True,
+                              send_state="")
     properties = {"can_be_deleted_only_for_self": True, "can_be_deleted_for_all_users": True}
     panel = SimpleNamespace(_selected_message=lambda: message, _properties_for=lambda _: properties,
                             _current_chat=SimpleNamespace(kind="chatTypePrivate"), i18n=SimpleNamespace(t=str),

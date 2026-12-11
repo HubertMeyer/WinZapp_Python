@@ -7179,7 +7179,7 @@ msgid "Could not change the group name: {error}"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
+#: client/telegram/panel_long_text.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "edit_message"
 msgid "Edit"
@@ -12840,7 +12840,8 @@ msgid ""
 "send, update WinZapp and the WhatsApp connection, then try again."
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py client/ui/conversations.py
 #: client/ui/telegram_panel.py
 msgctxt "send_message"
 msgid "Send message"
@@ -15170,7 +15171,7 @@ msgctxt "status_error"
 msgid "Could not post the status."
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "status_failed"
 msgid "Failed to send"
@@ -17192,6 +17193,14 @@ msgid "Cancel reply"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+msgctxt "telegram_caption_sent_separately"
+msgid ""
+"The caption is too long for Telegram. It will be sent as text before the "
+"file."
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_change_api"
 msgid "Change API credentials"
 msgstr ""
@@ -17543,6 +17552,15 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_download_started"
 msgid "Downloading attachment…"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_edit_too_long"
+msgid ""
+"The text is too long for a Telegram message. Characters: {count}, limit: "
+"{limit}. Shorten it and try again."
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -17986,6 +18004,15 @@ msgid ""
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_parts_not_all_sent"
+msgid ""
+"Sent {sent} of {count} parts. The rest of the text is still in the message "
+"field."
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_password"
 msgid "Two-step verification password"
 msgstr ""
@@ -18116,6 +18143,14 @@ msgid "Replying to a message"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_resend_wait"
+msgid ""
+"Telegram does not allow sending this message again yet. Try again in {time}."
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_resume_topic"
 msgid "Resume writing in the last topic"
 msgstr ""
@@ -18162,6 +18197,14 @@ msgid "Show sender profile"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_sending_in_parts"
+msgid ""
+"The text is too long for one Telegram message. Sending it in {count} parts."
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_sending_message"
 msgid "Sending Telegram message…"
 msgstr ""
@@ -18199,6 +18242,15 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_shared_contact"
 msgid "Contact"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_slow_mode_too_long"
+msgid ""
+"This text is too long for one message, and slow mode is on in this group, so"
+" it cannot be sent in parts. Shorten it to {limit} characters."
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -21305,8 +21357,7 @@ msgid "WhatsApp disconnected"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/main_window/combined_chats.py
-#: client/telegram/panel_message_actions.py
+#: client/main_window/combined_chats.py client/telegram/panel_long_text.py
 #: client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/conversation_navigation.py
 #: client/ui/conversation_panel/message_actions.py client/ui/conversations.py

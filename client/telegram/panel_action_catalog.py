@@ -10,7 +10,9 @@ from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
 from .panel_auto_translation import automatic_translation_label
 from .panel_bot_buttons import available_bot_buttons
 from .panel_chat_filters import available_filters
+from .long_text import length_limit
 from .panel_content import message_content_choices, openable_url
+from .panel_long_text import resend_kind
 from .panel_media_browser import media_sender
 from .panel_message_actions import copy_allowed, message_delete_scopes
 from .panel_profiles import profile_title
@@ -181,7 +183,7 @@ class TelegramActionCatalogMixin:
         can_copy = copy_allowed(self._current_chat, selected, properties)
         file_copy = bool(can_copy and selected.file_id)
         links = bool(can_copy and selected.links)
-        delete_scopes = message_delete_scopes(self._current_chat, properties)
+        delete_scopes = message_delete_scopes(self._current_chat, properties, selected)
         open_links, open_file = message_content_choices(self._current_chat, selected, properties)
         open_label = ("open_link" if len(open_links) == 1 and not open_file else
                       "telegram_open_attachment" if open_file and not open_links else "telegram_open_content")
@@ -275,6 +277,10 @@ class TelegramActionCatalogMixin:
             Action("edit_message", "edit_message", "_edit_selected_message",
                    bool(selected and selected.kind == "messageText" and properties.get("can_be_edited")),
                    ("messages.ID_ALT_E",)),
+            Action("resend_message", "resend_message", "_resend_selected_message",
+                   bool(self._service and resend_kind(selected, length_limit(self._service))
+                        and not self._resend_pending(selected)),
+                   ("messages.ID_CTRL_SHIFT_Y",), list_only=True),
             Action("delete_message", "delete_message", "_delete_selected_message", delete_scopes,
                    ("messages.ID_DELETE_MSG",), list_only=True),
             *self._timeline_actions(selected),

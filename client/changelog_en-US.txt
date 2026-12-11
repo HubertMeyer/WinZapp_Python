@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- A text too long for one Telegram message is sent in several parts. A Telegram message that was not sent starts with "Failed to send", and Ctrl+Shift+Y tries to send it again.
+
 - Telegram message rows name the people who reacted, and the Reactions button below the list shows all of them. Alt+Shift+E reads recent reactions, and a reaction to your message is announced as in WhatsApp. Opening a Telegram chat marks it as read on your other devices too.
 
 - Alt+Shift+S mutes a Telegram chat for the time you choose, or turns its notifications back on. The rows of muted chats say so, in All conversations for both services.

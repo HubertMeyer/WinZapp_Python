@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 import wx
 
+from .models import is_failed
 from .requests import send_text
 from .panel_operations import accepts
 from .panel_dialogs import Choice, choose
@@ -21,9 +22,13 @@ def copy_allowed(chat, message, properties=None):
                          or properties.get("has_protected_content_by_current_user")))
 
 
-def message_delete_scopes(chat, properties):
+def message_delete_scopes(chat, properties, message=None):
     if chat is None:
         return ()
+    if is_failed(message):
+        # It never reached anyone: TDLib keeps it on this device only.
+        return ((False, "can_be_deleted_only_for_self", "delete_for_me"),) if properties.get(
+            "can_be_deleted_only_for_self") else ()
     return tuple((revoke, permission, label) for revoke, permission, label in (
         (False, "can_be_deleted_only_for_self", "delete_for_me"),
         (True, "can_be_deleted_for_all_users", "delete_for_everyone"),
@@ -46,7 +51,8 @@ class TelegramMessageActionsMixin:
 
     def _request_message_properties(self, message):
         key = message_identity(message)
-        if self._service is None or message is None or message.send_state or message.message_id <= 0:
+        if (self._service is None or message is None or message.message_id <= 0
+                or message.send_state and not is_failed(message)):
             return None
         if key in self._message_capability_pending:
             return self._message_capability_pending[key]
@@ -236,11 +242,7 @@ class TelegramMessageActionsMixin:
         message = self._selected_message()
         if message is None or message.kind != "messageText":
             return
-        title = self.i18n.t("edit_message")
-        style = wx.OK | wx.CANCEL | wx.TE_MULTILINE
-        with wx.TextEntryDialog(self, self.i18n.t("type_message").replace("&", ""), title, message.text,
-                                style=style) as dialog:
-            value = dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else ""
+        value = self._ask_edited_text(message.text)
         if not value.strip() or value == message.text:
             return
 
@@ -258,7 +260,7 @@ class TelegramMessageActionsMixin:
         if message is None:
             return
         properties = self._properties_for(message) or {}
-        choices = message_delete_scopes(self._current_chat, properties)
+        choices = message_delete_scopes(self._current_chat, properties, message)
         if not choices:
             return
         if len(choices) > 1:

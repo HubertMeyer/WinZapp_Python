@@ -12,7 +12,7 @@ from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 
 from .call_history import call_label
 from .membership_messages import CONTACT_REGISTERED, is_membership_message, membership_text
-from .models import ChatPreview, MessagePreview
+from .models import ChatPreview, MessagePreview, is_failed
 from .reactions import known_reactor_names, reaction_parts, row_clause, sender_dict
 
 
@@ -140,6 +140,9 @@ def chat_preview_label(panel, chat: ChatPreview) -> str:
         preview = f"{author}: {preview}"
     show_status = panel.main_window.settings.get("user_interface", {}).get("show_delivery_status_in_chat_list", True)
     status = receipt_label(i18n, chat, last) if show_status else ""
+    if status and is_failed(last):
+        # First, as in the message row: a long text would push it out of a row cut at 511 characters.
+        preview, status = f"{status}, {preview}", ""
     return " ".join(part for part in (preview, preview_time_text(last.date, i18n), status) if part)
 
 
@@ -171,12 +174,17 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
         body = translate(chat, message, body)
     lead = row_lead(sender, replying, body, hide_sender)
     parts = [f"{i18n.t('message_pinned')}, {lead}" if message.is_pinned else lead]
+    # First rather than after the date: a classic list row is cut at 511
+    # characters, and a long text pushed "not sent" out of it.
+    failed = is_failed(message)
+    if failed:
+        parts[0] = f"{i18n.t('status_failed')}, {parts[0]}"
     if message.transcript and (message.key, message.message_id) in getattr(panel, "_inline_transcripts", ()):
         parts.append(i18n.t("transcription_inline_spoken").format(text=message.transcript))
     date = FormattingMixin._format_date(panel, message.date)
     if date:
         parts.append(date)
-    status = "" if membership else receipt_label(i18n, chat, message)
+    status = "" if membership or failed else receipt_label(i18n, chat, message)
     if status:
         parts.append(status)
     if message.edited:

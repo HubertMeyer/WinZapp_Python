@@ -59,6 +59,9 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         self._lock = Lock()
         self._sponsored_lock = Lock()
         self._sponsored_cache = {}
+        # Integer options from updateOption, such as "message_text_length_max".
+        self.options: dict[str, int] = {}
+        self._slow_mode: dict[int, int] = {}  # supergroup id -> seconds between a member's messages
         self._stop = Event()
         self._closed = Event()
         self._thread: Thread | None = None
@@ -276,6 +279,13 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
                 emoji for emoji in response.get("emojis") or () if isinstance(emoji, str) and emoji))
         elif kind == "updateOption" and response.get("name") == "my_id":
             self.own_user_id = int((response.get("value") or {}).get("value") or 0) or None
+        elif kind == "updateOption":
+            value = response.get("value") or {}
+            number = str(value.get("value", "")) if value.get("@type") == "optionValueInteger" else ""
+            if number.isdigit():
+                self.options[response.get("name")] = int(number)
+            else:
+                self.options.pop(response.get("name"), None)
         elif kind in ("updateBasicGroup", "updateSupergroup"):
             basic = kind == "updateBasicGroup"
             if self._store_group(response.get("basic_group" if basic else "supergroup") or {}, basic=basic):
@@ -283,6 +293,7 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         elif kind == "updateSupergroupFullInfo":
             info = response.get("supergroup_full_info") or {}
             self.remember_group_member_access(response.get("supergroup_id"), info.get("can_get_members"))
+            self._remember_slow_mode(response.get("supergroup_id"), info)
         elif kind == "updateForumTopicInfo":
             info = response.get("info") or {}
             updated, visibility_changed = self._update_topic_info(info)
@@ -427,6 +438,26 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         live_after = self._reactions_live_after
         return (self.authorization_state == "authorizationStateReady"
                 and live_after is not None and monotonic() >= live_after)
+
+    def _remember_slow_mode(self, group_id, info):
+        delay = info.get("slow_mode_delay")
+        boosts = info.get("unrestrict_boost_count") or 0
+        if boosts and (info.get("my_boost_count") or 0) >= boosts:
+            delay = 0  # Enough boosts from this user lift the group's restrictions, slow mode included.
+        if isinstance(group_id, int) and type(delay) is int:
+            with self._lock:
+                self._slow_mode[group_id] = max(0, delay)
+
+    def slow_mode_delay(self, key: ChatKey) -> int:
+        """Seconds a member waits between two messages in this supergroup; 0
+        when none applies to this user (no slow mode, or an owner or admin)."""
+        kind, group_id = self.group_reference(key)
+        if kind != "supergroup":
+            return 0
+        with self._lock:
+            status = ((self._supergroups.get(group_id) or {}).get("status") or {}).get("@type")
+            delay = self._slow_mode.get(group_id, 0)
+        return 0 if status in ("chatMemberStatusCreator", "chatMemberStatusAdministrator") else delay
 
     def _emit_send_outcome(self, kind, response):
         message = response.get("message") or {}

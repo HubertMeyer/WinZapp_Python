@@ -126,6 +126,7 @@ class MessagePreview:
     sender_is_chat: bool = False
     duration: int | None = None
     send_state: str = ""
+    send_retry: bool = False  # A failed send TDLib can repeat (resendMessages).
     edited: bool = False
     reply_to_message_id: int | None = None
     can_save: bool = True
@@ -147,6 +148,14 @@ class MessagePreview:
     unread_reactions: tuple[tuple[str, tuple[str, int]], ...] = ()
     content_detail: str = ""
     via_bot_id: int | None = None
+
+
+SENDING_FAILED = "messageSendingStateFailed"
+
+
+def is_failed(message) -> bool:
+    """An own message TDLib could not send: it stays on this device only."""
+    return bool(message is not None and message.is_outgoing and message.send_state == SENDING_FAILED)
 
 
 def emoji_choices(reactions: dict) -> list[str]:
@@ -338,7 +347,8 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
                 and reply.get("chat_id") in (None, 0, key.chat_id) else None)
     forward = raw.get("forward_info") or {}
     origin = forward.get("origin") or {}
-    state = (raw.get("sending_state") or {}).get("@type", "")
+    sending = raw.get("sending_state") or {}
+    state = sending.get("@type", "")
     return MessagePreview(
         key=key,
         message_id=int(raw["id"]),
@@ -355,6 +365,7 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         sender_is_chat=sender_is_chat,
         duration=duration if isinstance(duration, int) else None,
         send_state=state,
+        send_retry=state == SENDING_FAILED and bool(sending.get("can_retry")),
         edited=bool(raw.get("edit_date")),
         reply_to_message_id=reply_id if isinstance(reply_id, int) else None,
         can_save=bool(raw.get("can_be_saved", True)),

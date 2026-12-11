@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Tek bir Telegram mesajı için fazla uzun olan metin parçalar hâlinde gönderilir. Gönderilemeyen Telegram mesajı "Gönderilemedi" ile başlar, Ctrl+Shift+Y onu yeniden göndermeyi dener.
+
 - Telegram mesaj satırı kimlerin tepki verdiğini söyler, listenin altındaki Tepkiler düğmesi hepsini gösterir. Alt+Shift+E son tepkileri okur, mesajınıza verilen tepki WhatsApp'taki gibi duyurulur. Bir Telegram sohbetini açmak onu diğer cihazlarınızda da okundu olarak işaretler.
 
 - Alt+Shift+S bir Telegram sohbetini seçtiğiniz süre için sessize alır veya bildirimlerini yeniden açar. Sessize alınan sohbetlerin satırları bunu belirtir; Tüm sohbetler listesinde her iki hizmet için de geçerlidir.

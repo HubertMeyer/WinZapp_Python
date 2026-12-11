@@ -7665,7 +7665,7 @@ msgid "Could not change the group name: {error}"
 msgstr "Nie udało się zmienić nazwy grupy: {error}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
+#: client/telegram/panel_long_text.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "edit_message"
 msgid "Edit"
@@ -13745,7 +13745,8 @@ msgstr ""
 "zostanie wysłana, zaktualizuj WinZapp i połączenie WhatsApp, a następnie "
 "spróbuj ponownie."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py client/ui/conversations.py
 #: client/ui/telegram_panel.py
 msgctxt "send_message"
 msgid "Send message"
@@ -16254,7 +16255,7 @@ msgctxt "status_error"
 msgid "Could not post the status."
 msgstr "Nie udało się opublikować statusu."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "status_failed"
 msgid "Failed to send"
@@ -18447,6 +18448,16 @@ msgid "Cancel reply"
 msgstr "Anuluj odpowiedź"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+msgctxt "telegram_caption_sent_separately"
+msgid ""
+"The caption is too long for Telegram. It will be sent as text before the "
+"file."
+msgstr ""
+"Podpis jest za długi dla Telegrama. Zostanie wysłany jako tekst przed "
+"plikiem."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_change_api"
 msgid "Change API credentials"
 msgstr "Zmień dane API"
@@ -18801,6 +18812,17 @@ msgstr "Zapisano załącznik."
 msgctxt "telegram_download_started"
 msgid "Downloading attachment…"
 msgstr "Pobieranie załącznika…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_edit_too_long"
+msgid ""
+"The text is too long for a Telegram message. Characters: {count}, limit: "
+"{limit}. Shorten it and try again."
+msgstr ""
+"Tekst jest za długi na wiadomość Telegrama. Liczba znaków: {count}, limit: "
+"{limit}. Skróć go i spróbuj ponownie."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_email"
@@ -19251,6 +19273,16 @@ msgstr ""
 "kontekstowe. Escape w czacie wraca do listy."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_parts_not_all_sent"
+msgid ""
+"Sent {sent} of {count} parts. The rest of the text is still in the message "
+"field."
+msgstr ""
+"Wysłano {sent} z {count} części. Reszta tekstu została w polu wiadomości."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_password"
 msgid "Two-step verification password"
 msgstr "Hasło weryfikacji dwuetapowej"
@@ -19381,6 +19413,16 @@ msgid "Replying to a message"
 msgstr "Odpowiedź na wiadomość"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_resend_wait"
+msgid ""
+"Telegram does not allow sending this message again yet. Try again in {time}."
+msgstr ""
+"Telegram jeszcze nie pozwala wysłać tej wiadomości ponownie. Pozostały czas:"
+" {time}."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_resume_topic"
 msgid "Resume writing in the last topic"
 msgstr "Wróć do pisania w ostatnim temacie"
@@ -19427,6 +19469,16 @@ msgid "Show sender profile"
 msgstr "Pokaż profil nadawcy"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_sending_in_parts"
+msgid ""
+"The text is too long for one Telegram message. Sending it in {count} parts."
+msgstr ""
+"Tekst jest za długi na jedną wiadomość Telegrama. Wysyłanie w {count} "
+"częściach."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_sending_message"
 msgid "Sending Telegram message…"
 msgstr "Wysyłanie wiadomości w Telegramie…"
@@ -19467,6 +19519,18 @@ msgstr "Udostępnij publiczny link do profilu"
 msgctxt "telegram_shared_contact"
 msgid "Contact"
 msgstr "Kontakt"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_slow_mode_too_long"
+msgid ""
+"This text is too long for one message, and slow mode is on in this group, so"
+" it cannot be sent in parts. Shorten it to {limit} characters."
+msgstr ""
+"Ten tekst jest za długi na jedną wiadomość, a w tej grupie działa tryb "
+"powolny, więc nie da się go wysłać w kilku częściach. Skróć go do {limit} "
+"znaków."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_speed_double"
@@ -23051,8 +23115,7 @@ msgid "WhatsApp disconnected"
 msgstr "WhatsApp rozłączony"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/main_window/combined_chats.py
-#: client/telegram/panel_message_actions.py
+#: client/main_window/combined_chats.py client/telegram/panel_long_text.py
 #: client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/conversation_navigation.py
 #: client/ui/conversation_panel/message_actions.py client/ui/conversations.py
