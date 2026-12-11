@@ -39,6 +39,11 @@ class TelegramPlaybackMixin:
         self._playback = None
         self._playback_lock = Lock()
 
+    def audio_playing(self) -> bool:
+        """A voice message or other audio is being heard (main_window/default_audio_devices.py)."""
+        playback = self._playback
+        return playback is not None and playback.started and not playback.paused.is_set()
+
     def _can_play_message(self, message):
         return bool(self._service and message and message.file_id
                     and message.kind in ("messageVoiceNote", "messageAudio")

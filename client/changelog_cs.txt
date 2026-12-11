@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Chat Telegramu s mnoha nepřečtenými zprávami se otevře tam, kde začínají. Alt+E upraví i popisek souboru odeslaného v Telegramu a úprava zachová formátování. Soubor odeslaný při odpovídání je odpovědí a hlasové zprávy Telegramu nemají omezenou délku.
+
 - Když je na obrazovce Telegram nebo společný seznam, zkratka, která tam nefunguje, to oznámí a příkazy jen pro WhatsApp vás vyzvou, abyste nejprve přešli do WhatsAppu. V Telegramu Ctrl+Alt+Shift+M po dotazu označí všechny jeho chaty jako přečtené.
 
 - V Telegramu Ctrl+N nebo tlačítko Nový chat také vytvoří skupinu, připojí vás ke skupině nebo kanálu přes odkaz a hledá veřejné skupiny. V místní nabídce chatu zůstává jen to, co se týká tohoto chatu.

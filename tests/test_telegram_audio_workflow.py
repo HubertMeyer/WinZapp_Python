@@ -3,6 +3,8 @@ from subprocess import CalledProcessError
 from types import SimpleNamespace
 from unittest.mock import Mock
 from threading import Event
+import io
+import tempfile
 
 import pytest
 
@@ -74,7 +76,113 @@ def test_pausing_microphone_does_not_store_paused_audio():
     capture._callback(b"paused", 3, None, 0)
     capture.set_paused(False)
     capture._callback(b"after!", 3, None, 0)
-    assert capture.finish() == [b"before", b"after!"]
+    with capture.finish() as pcm:
+        pcm.seek(0)
+        assert pcm.read() == b"beforeafter!"
+    assert capture.finish() is None  # Nothing is left behind.
+
+
+def full_disk(monkeypatch, *free):
+    values = iter(free)
+    monkeypatch.setattr(microphone.shutil, "disk_usage", lambda path: SimpleNamespace(free=next(values)))
+
+
+def test_a_recording_has_no_length_limit_and_is_kept_out_of_memory():
+    capture = MicCapture(on_full=Mock(), audio_module=SimpleNamespace(paContinue=0))
+    capture.rate, capture.channels = 8, 1
+    for _ in range(400):  # 400 seconds at this rate: five minutes used to be the end.
+        capture._callback(b"0123456789abcdef", 8, None, 0)
+    capture._on_full.assert_not_called()
+    assert not any(isinstance(value, (bytes, list)) for value in vars(capture).values())
+    with capture.finish() as pcm:
+        assert pcm.seek(0, 2) == 400 * 16
+
+
+def test_a_full_disk_ends_the_recording_once_and_keeps_what_there_is(monkeypatch):
+    spare = microphone._SPARE_DISK_BYTES
+    full_disk(monkeypatch, spare, spare - 1)
+    capture = MicCapture(on_full=Mock(), audio_module=SimpleNamespace(paContinue=0))
+    for data in (b"kept", b"late", b"later"):
+        capture._callback(data, 2, None, 0)
+    capture._on_full.assert_called_once_with()
+    with capture.finish() as pcm:
+        pcm.seek(0)
+        assert pcm.read() == b"kept"
+
+
+def test_the_space_the_encoded_recording_will_take_is_left_free_too(monkeypatch):
+    spare = microphone._SPARE_DISK_BYTES
+    full_disk(monkeypatch, spare, spare + 50, spare + 99)
+    capture = MicCapture(on_full=Mock(), audio_module=SimpleNamespace(paContinue=0))
+    for _ in range(3):
+        capture._callback(bytes(100), 50, None, 0)
+    capture._on_full.assert_called_once_with()  # 200 bytes recorded: another 100 may follow.
+    with capture.finish() as pcm:
+        assert pcm.seek(0, 2) == 200
+
+
+def test_closing_a_capture_without_audio_or_with_it_leaves_nothing():
+    capture = MicCapture(audio_module=SimpleNamespace(paContinue=0))
+    capture.close()
+    capture._callback(b"dropped!", 4, None, 0)
+    capture.close()
+    assert capture.finish() is None
+
+
+class FullPanel(TelegramVoiceMixin):
+    """A recording the disk could not take to its end."""
+
+    def __init__(self, capture):
+        self._voice_state, self._voice_token, self._voice_capture = "recording", 1, capture
+        self._service = self._current_chat = Mock()
+        self.states = []
+        self._send_voice = Mock()
+
+    def IsBeingDeleted(self):
+        return False
+
+    def _set_voice_state(self, state, status=None, focus=None, *, announce=True):
+        self._voice_state = state
+        self.states.append((state, status, focus, announce))
+
+
+@pytest.mark.parametrize("encoded, expected", [
+    (("note.ogg", 300), ("ready", "telegram_voice_disk_full", None, True)),
+    (None, ("idle", "telegram_voice_encode_failed", None, True)),
+])
+def test_a_full_disk_is_said_aloud_without_moving_the_focus(monkeypatch, tmp_path, encoded, expected):
+    monkeypatch.setattr(panel_voice, "encode_note", Mock(side_effect=None if encoded else OSError("full"),
+                                                         return_value=encoded))
+    monkeypatch.setattr(panel_voice, "data_path", lambda *parts: str(tmp_path.joinpath(*parts)))
+    monkeypatch.setattr(panel_voice.wx, "CallAfter", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(panel_voice, "Thread", lambda target, args, daemon: SimpleNamespace(
+        start=lambda: target(*args)))
+    panel = FullPanel(SimpleNamespace(finish=lambda: io.BytesIO(b"pcm"), rate=48000, channels=1))
+    panel._stop_full_voice(0)  # An earlier recording's.
+    assert panel._voice_state == "recording"
+    panel._stop_full_voice(1)
+    assert panel.states[-1] == expected
+    panel._send_voice.assert_not_called()
+
+
+@pytest.mark.parametrize("state, recording", [
+    ("idle", False), ("opening", True), ("recording", True), ("paused", True), ("processing", False),
+    ("ready", False), ("sending", False),
+])
+def test_the_program_knows_a_telegram_recording_by_the_open_microphone(state, recording):
+    assert TelegramVoiceMixin.voice_recording_active(SimpleNamespace(_voice_state=state)) is recording
+
+
+def test_the_program_knows_telegram_audio_is_heard_only_while_it_plays():
+    playback = Playback(("chat", 88))
+    panel = SimpleNamespace(_playback=playback)
+    assert TelegramPlaybackMixin.audio_playing(panel) is False  # Still downloading.
+    playback.started = True
+    assert TelegramPlaybackMixin.audio_playing(panel) is True
+    playback.paused.set()
+    assert TelegramPlaybackMixin.audio_playing(panel) is False
+    panel._playback = None
+    assert TelegramPlaybackMixin.audio_playing(panel) is False
 
 
 def test_microphone_open_is_not_ready_until_a_nonempty_buffer_arrives(monkeypatch):
@@ -93,7 +201,8 @@ def test_microphone_open_is_not_ready_until_a_nonempty_buffer_arrives(monkeypatc
 
     capture._callback(b"\0\0", 1, None, 0)
     assert capture.wait_for_audio()
-    assert capture.finish() == [b"\0\0"]
+    with capture.finish() as pcm:
+        assert pcm.seek(0, 2) == 2
 
 
 @pytest.mark.parametrize("opened,has_audio,expected_error", [
@@ -125,25 +234,25 @@ def test_record_command_reports_ready_only_after_microphone_delivers_audio(
     assert capture.wait_for_audio.call_count == int(opened)
 
 
-@pytest.mark.parametrize("chunks,status", [
-    ([], "telegram_voice_no_audio"),
-    ([b"\0\0"], "telegram_voice_encode_failed"),
+@pytest.mark.parametrize("pcm,status", [
+    (None, "telegram_voice_no_audio"),
+    (b"\0\0", "telegram_voice_encode_failed"),
 ])
-def test_quick_stop_and_encoder_failure_get_distinct_statuses(monkeypatch, tmp_path, chunks, status):
-    capture = SimpleNamespace(finish=lambda: chunks, rate=48000, channels=1)
+def test_quick_stop_and_encoder_failure_get_distinct_statuses(monkeypatch, tmp_path, pcm, status):
+    capture = SimpleNamespace(finish=lambda: pcm and io.BytesIO(pcm), rate=48000, channels=1)
     encode = Mock(side_effect=CalledProcessError(1, "ffmpeg"))
     monkeypatch.setattr(panel_voice, "encode_note", encode)
     monkeypatch.setattr(panel_voice, "data_path", lambda *parts: str(tmp_path.joinpath(*parts)))
     monkeypatch.setattr(panel_voice.wx, "CallAfter", lambda fn, *args: fn(*args))
     panel = SimpleNamespace(_voice_state="processing", IsBeingDeleted=lambda: False, _voice_token=1,
-                            _set_voice_state=Mock(), _send_voice=Mock())
+                            _voice_disk_full=False, _set_voice_state=Mock(), _send_voice=Mock())
     panel._voice_encoded = lambda *args: TelegramVoiceMixin._voice_encoded(panel, *args)
 
     TelegramVoiceMixin._encode_voice_worker(panel, 1, capture)
 
     panel._set_voice_state.assert_called_once_with("idle", status, focus="record")
     panel._send_voice.assert_not_called()
-    assert encode.call_count == int(bool(chunks))
+    assert encode.call_count == int(bool(pcm))
 
 
 def test_voice_intermediate_status_stays_visible_without_speech():
@@ -210,7 +319,9 @@ def test_playback_accepts_a_later_tdlib_file_update_and_uses_winzapp_output(tmp_
 def test_playback_decodes_real_ogg_and_notifies_only_after_sending_pcm(tmp_path, monkeypatch):
     import pyaudio
 
-    clip, _ = voice.encode_note([b"\0\0" * 1000], 16000, 1, tmp_path)
+    with tempfile.TemporaryFile(buffering=0) as pcm:
+        pcm.write(b"\0\0" * 1000)
+        clip, _ = voice.encode_note(pcm, 16000, 1, tmp_path)
     stream, output = Mock(), Mock()
     output.open.return_value = stream
     monkeypatch.setattr(pyaudio, "PyAudio", lambda: output)

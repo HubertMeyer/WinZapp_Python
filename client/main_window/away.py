@@ -108,6 +108,9 @@ class AwayMixin:
                      "locked_conversations_panel"):
             if getattr(getattr(self, attr, None), "_is_recording", False):
                 return True
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None and telegram.voice_recording_active():
+            return True
         playback = getattr(self, "_voice_playback_active", None)
         return bool(playback is not None and playback())
 

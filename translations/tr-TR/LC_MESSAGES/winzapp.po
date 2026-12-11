@@ -11068,7 +11068,8 @@ msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
 msgstr "Bu sohbette okunmamış mesaj yok."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/unread_navigation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: client/ui/unread_navigation.py
 msgctxt "no_unread_in_direction"
 msgid "No more unread items in this direction."
 msgstr "Bu yönde başka okunmamış öğe yok."
@@ -19659,6 +19660,17 @@ msgstr "Kullanıcı adı"
 msgctxt "telegram_video"
 msgid "Video"
 msgstr "Video"
+
+#. Telegram voice message: spoken when recording stopped by itself because the
+#. disk is almost full
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_disk_full"
+msgid ""
+"Recording stopped because the disk is almost full. Send what was recorded or"
+" discard it."
+msgstr ""
+"Disk neredeyse dolu olduğu için kayıt durduruldu. Kaydedilen kısmı gönderin "
+"veya silin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_voice_encode_failed"

@@ -14,7 +14,7 @@ from .long_text import length_limit
 from .panel_content import message_content_choices, openable_url
 from .panel_long_text import resend_kind
 from .panel_media_browser import media_sender
-from .panel_message_actions import copy_allowed, message_delete_scopes
+from .panel_message_actions import EDITABLE, copy_allowed, message_delete_scopes
 from .panel_profiles import profile_title
 from .panel_message_view import telegram_transcription_available
 from .panel_translation import configured_translation, telegram_translation_allowed, telegram_translation_available
@@ -275,7 +275,7 @@ class TelegramActionCatalogMixin:
                    "_toggle_message_pin", bool(properties.get("can_be_pinned") and not self._voice_pending()),
                    ("telegram_list.pin_message", "messages.ID_CTRL_SHIFT_P"), list_only=True),
             Action("edit_message", "edit_message", "_edit_selected_message",
-                   bool(selected and selected.kind == "messageText" and properties.get("can_be_edited")),
+                   bool(selected and selected.kind in EDITABLE and properties.get("can_be_edited")),
                    ("messages.ID_ALT_E",)),
             Action("resend_message", "resend_message", "_resend_selected_message",
                    bool(self._service and resend_kind(selected, length_limit(self._service))

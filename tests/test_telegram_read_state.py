@@ -54,6 +54,7 @@ class Panel(TelegramChatsMixin, TelegramHistoryMixin):
         self.messages_pane = SimpleNamespace(IsShown=lambda: pane)
         self._shown = shown
         self._messages = []
+        self._history_ready = self._history_at_latest = True
 
     def IsShownOnScreen(self):
         return self._shown
@@ -160,7 +161,9 @@ def test_only_the_first_history_page_of_an_opened_chat_reads_it():
     panel = SimpleNamespace(account_id="account", _current_chat=SimpleNamespace(key=KEY, last_preview=None),
                             _history_is_current=lambda *args: True, _history_ready=False, _history_dirty=False,
                             _removed_message_ids=set(), _messages=[], _refresh_messages=Mock(), _status_key="",
-                            _pending_message_jump=None, _read_chat_on_open=Mock(), _load_older_history=Mock())
+                            _pending_message_jump=None, _read_chat_on_open=Mock(), _load_older_history=Mock(),
+                            _gap_before=lambda page: 0, _load_unread_ahead=Mock(), _read_loaded_arrival=Mock(),
+                            _history_at_latest=True)
     panel._history_page = lambda future, key: TelegramHistoryMixin._history_page(panel, future, key)
     history = Future()
     history.set_result({"messages": [raw]})

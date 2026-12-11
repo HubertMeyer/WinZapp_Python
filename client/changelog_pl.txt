@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Czat Telegrama z wieloma nieprzeczytanymi wiadomościami otwiera się tam, gdzie się zaczynają. Alt+E edytuje też podpis wysłanego w Telegramie pliku, a edycja zachowuje formatowanie. Plik wysłany podczas odpowiadania jest odpowiedzią, a głosówki w Telegramie nie mają limitu długości.
+
 - Gdy na ekranie jest Telegram albo Wszystkie rozmowy, skrót, którego nie da się tam użyć, o tym mówi, a polecenia samego WhatsAppa proszą, by najpierw przejść do WhatsAppa. W Telegramie Ctrl+Alt+Shift+M po pytaniu oznacza wszystkie jego czaty jako przeczytane.
 
 - W Telegramie Ctrl+N albo przycisk Nowy czat pozwala też utworzyć grupę, dołączyć do grupy lub kanału przez link i szukać grup publicznych. W menu kontekstowym czatu jest tylko to, co dotyczy tego czatu.

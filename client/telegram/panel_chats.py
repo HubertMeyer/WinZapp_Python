@@ -13,7 +13,7 @@ from .panel_mentions import mention_entities
 from .list_rows import focus_row, focused_index, sync_rows
 from .panel_long_text import TelegramLongTextMixin
 from .membership_messages import MEMBERSHIP_MESSAGES
-from .models import emoji_choices
+from .models import SENDING_FAILED, emoji_choices
 from .panel_chat_actions import EMPTY_LISTS, chats_in_list
 from .panel_message_actions import copy_allowed
 from .panel_mute import muted_row_label
@@ -23,7 +23,7 @@ from .presentation import Row, chat_label, message_label, timeline_rows, timelin
 from .panel_read_state import TelegramReadStateMixin
 from ui.clipboard_text import read_clipboard_text
 from ui.conversation_panel.typing_row import typing_row_enabled
-from ui.unread_navigation import move_to_unread, play_unread_boundary
+from ui.unread_navigation import adjacent_unread, move_to_unread, play_unread_boundary
 
 
 class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
@@ -163,12 +163,14 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
     def _focus_unread_messages(self):
         if not self._require_open_chat():
             return
-        if not getattr(self, "_history_at_latest", True):
+        at_latest = getattr(self, "_history_at_latest", True)
+        if (self._unread_row is None and self._history_ready and not self._unread_anchored
+                and not (at_latest and self._unread_start_loaded(self._messages))):
             self._pending_message_jump = self._focus_unread_messages
             self.messages_list.SetFocus()
-            self._return_to_recent_history()
+            self._return_to_recent_history(self._unread_after or 0)
             return
-        if not self._history_ready or self._history_dirty or self._history_loading:
+        if at_latest and (not self._history_ready or self._history_dirty or self._history_loading):
             self._pending_message_jump = self._focus_unread_messages
             self.messages_list.SetFocus()
             if self._history_dirty and not self._history_loading:
@@ -197,20 +199,36 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
     def _jump_unread_message(self, direction, *, from_start=False):
         if not self._require_open_chat():
             return
-        if not self._history_at_latest and direction > 0:
+        at_latest = self._history_at_latest
+        if not at_latest and direction > 0 and self._unread_row is None and not self._unread_anchored:
             self._pending_message_jump = lambda: self._jump_unread_message(direction, from_start=True)
-            self._return_to_recent_history()
+            self._return_to_recent_history(self._unread_after or 0)
             return
-        if not self._history_ready or self._history_loading or self._history_dirty:
+        if at_latest and (not self._history_ready or self._history_loading or self._history_dirty):
             self._pending_message_jump = lambda: self._jump_unread_message(direction, from_start=from_start)
             if self._history_dirty and not self._history_loading:
                 self._schedule_history_refresh()
             return
         after = self._unread_after
+
+        def is_unread(row, index):
+            return (after is not None and row.message is not None
+                    and not row.message.is_outgoing and row.message.message_id > after)
+
+        def loaded(more):
+            if self.IsShownOnScreen() and self.messages_list.HasFocus():
+                if more:
+                    self._jump_unread_message(direction)
+                else:
+                    self.main_window.output(self.i18n.t("no_unread_in_direction"))
+
+        # The unread messages are loaded from their beginning, not yet to their end.
+        if (not at_latest and direction > 0
+                and adjacent_unread(self._message_rows, focused_index(self.messages_list), 1, is_unread) < 0
+                and self._load_newer_history(done=loaded)):
+            return
         move_to_unread(self.main_window, self.messages_list, self._message_rows, direction,
-                       lambda row, index: after is not None and row.message is not None
-                       and not row.message.is_outgoing and row.message.message_id > after,
-                       from_start=from_start)
+                       is_unread, from_start=from_start)
 
     def _jump_unread_chat(self, direction):
         move_to_unread(self.main_window, self.chats_list, self._chats, direction,
@@ -342,7 +360,10 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
         self._service.open_chat(chat.key)
         if chat.shows_ads:
             self._open_bot_chat(chat)
-        self._load_history()
+        if chat.key.topic_id is not None:
+            self._load_opened_topic(chat.key)
+        else:
+            self._load_history()
         if after_open is not None:
             after_open()
 
@@ -355,9 +376,12 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
         if self._current_chat is None:
             rows, first_unread = [], None
         else:
+            # Among messages that do not go back to it, the unread row would
+            # stand in the wrong place.
+            unread_after = self._unread_after if self._unread_start_loaded(self._messages) else None
             rows, first_unread = timeline_rows(self, self._current_chat, self._messages,
-                                           self._unread_after, self._unread_hint)
-            if typing_row_enabled(self.main_window.settings):
+                                           unread_after, self._unread_hint)
+            if self._history_at_latest and typing_row_enabled(self.main_window.settings):
                 activity = self._activity_text(self._current_chat)
                 if activity:
                     rows.append(Row(("activity", self._current_chat.key), activity))
@@ -588,15 +612,43 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
             if prompt.ShowModal() != wx.ID_OK or not still_available():
                 return
             caption = prompt.GetValue().strip()
+        reply_to = self._reply_to
         try:
-            future = self._send_document_with_caption(service, chat.key, path, caption)
+            future = self._send_document_with_caption(service, chat.key, path, caption, reply_to)
         except (OSError, ValueError):
             self._set_status("telegram_action_failed")
             return
         if future is None:
             return
         self._set_status("status_pending", announce=False)
-        self._after_operation(future, valid=still_available)
+
+        def failed():
+            if still_available():
+                self._set_status("telegram_action_failed")
+
+        def queued(result):
+            if isinstance(result, dict) and (result.get("sending_state") or {}).get("@type") == SENDING_FAILED:
+                failed()
+            else:
+                self._clear_sent_reply(chat.key, reply_to)
+
+        self._after_operation(future, queued, fallback=failed)
+
+    def _clear_sent_reply(self, key, reply_to):
+        """The file went as the reply to *reply_to*: the next message is not
+        one, also when the user has left the chat or begun another reply."""
+        if reply_to is None:
+            return
+        if self._current_chat is not None and self._current_chat.key == key:
+            if self._reply_to == reply_to:
+                self._reply_to = None
+                self.reply_status.SetLabel("")
+                self._refresh_action_buttons()
+        elif (draft := self._drafts.get(key)) is not None and draft[1] == reply_to:
+            if draft[0]:
+                self._drafts[key] = (draft[0], None)
+            else:
+                del self._drafts[key]
 
     def _on_back(self, event=None):
         if self._voice_pending():

@@ -11182,7 +11182,8 @@ msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
 msgstr "W tym czacie nie ma nieprzeczytanych wiadomości."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/unread_navigation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: client/ui/unread_navigation.py
 msgctxt "no_unread_in_direction"
 msgid "No more unread items in this direction."
 msgstr "Brak dalszych nieprzeczytanych w tym kierunku."
@@ -19898,6 +19899,17 @@ msgstr "Nazwa użytkownika"
 msgctxt "telegram_video"
 msgid "Video"
 msgstr "Film"
+
+#. Telegram voice message: spoken when recording stopped by itself because the
+#. disk is almost full
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_disk_full"
+msgid ""
+"Recording stopped because the disk is almost full. Send what was recorded or"
+" discard it."
+msgstr ""
+"Nagrywanie zatrzymane, bo na dysku prawie nie ma już miejsca. To, co się "
+"nagrało, możesz wysłać albo odrzucić."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_voice_encode_failed"

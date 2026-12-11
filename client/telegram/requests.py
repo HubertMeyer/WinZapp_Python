@@ -146,11 +146,12 @@ def download_file(file_id: int, *, wait: bool = False) -> dict:
             "offset": 0, "limit": 0, "synchronous": wait}
 
 
-def send_document(key: ChatKey, file_path: str, caption: str = "") -> dict:
+def send_document(key: ChatKey, file_path: str, caption: str = "", *,
+                  reply_to: int | ExternalReply | None = None) -> dict:
     path = Path(file_path)
     if not path.is_file():
         raise ValueError("attachment does not exist")
-    return {
+    result = {
         "@type": "sendMessage", "chat_id": _chat_id(key),
         **topic_fields(key),
         "input_message_content": {
@@ -161,6 +162,9 @@ def send_document(key: ChatKey, file_path: str, caption: str = "") -> dict:
             "caption": {"@type": "formattedText", "text": caption, "entities": []},
         },
     }
+    if reply_to is not None:
+        result["reply_to"] = input_reply(key, reply_to)
+    return result
 
 
 def send_voice_note(key: ChatKey, file_path: str, duration: int, *, reply_to: int | ExternalReply | None = None) -> dict:

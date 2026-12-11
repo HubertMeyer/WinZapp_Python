@@ -66,7 +66,8 @@ def length_limit(service, option=TEXT_LIMIT) -> int:
     return value if type(value) is int and value > 1 else default
 
 
-def _units_table(text):
+def units_table(text):
+    """The UTF-16 offset of each character of *text*, and of its end."""
     table = [0]
     for char in text:
         table.append(table[-1] + (2 if ord(char) > 0xFFFF else 1))
@@ -169,7 +170,7 @@ def split_text(text: str, limit: int, entities=()) -> list[TextPart]:
         raise ValueError("limit too small")
     if sent_length(text) <= limit:
         return [TextPart(text, tuple(entities), 0)]
-    table = _units_table(text)
+    table = units_table(text)
     spans = []
     for entity in entities:
         begin = bisect_left(table, entity["offset"])

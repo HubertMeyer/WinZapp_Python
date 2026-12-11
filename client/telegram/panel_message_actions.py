@@ -8,7 +8,10 @@ from urllib.parse import urlsplit
 
 import wx
 
+from .edited_text import kept_entities
+from .long_text import CAPTION_LIMIT, TEXT_LIMIT
 from .models import is_failed
+from .panel_long_text import MANUAL_ENTITIES
 from .requests import send_text
 from .panel_operations import accepts
 from .panel_dialogs import Choice, choose
@@ -33,6 +36,32 @@ def message_delete_scopes(chat, properties, message=None):
         (False, "can_be_deleted_only_for_self", "delete_for_me"),
         (True, "can_be_deleted_for_all_users", "delete_for_everyone"),
     ) if properties.get(permission) and (revoke or chat.kind != "chatTypeSupergroup"))
+
+
+# The messages with a text to edit: a message's own, or the caption of media.
+EDITABLE = frozenset({"messageText", "messageAnimation", "messageAudio", "messageDocument", "messagePhoto",
+                      "messageVideo", "messageVoiceNote"})
+
+
+def edit_request(key, raw, value):
+    """TDLib's request and fields that make *value* the text, or the caption,
+    of the message *raw*; what the user did not touch keeps its formatting."""
+    content = raw.get("content") or {}
+    is_text = content.get("@type") == "messageText"
+    previous = content.get("text" if is_text else "caption") or {}
+    old = previous.get("text") or ""
+    entities = kept_entities(old, value, [entity for entity in previous.get("entities") or ()
+                                          if (entity.get("type") or {}).get("@type") in MANUAL_ENTITIES])
+    if not is_text:
+        caption = {"@type": "formattedText", "text": value, "entities": entities} if value.strip() else None
+        return "editMessageCaption", {"caption": caption, "show_caption_above_media": bool(
+            content.get("show_caption_above_media"))}
+    edited = send_text(key, value, entities=entities)["input_message_content"]
+    edited["clear_draft"] = False
+    if options := content.get("link_preview_options"):
+        url = options.get("url")
+        edited["link_preview_options"] = {**options, "url": ""} if url and url in old and url not in value else options
+    return "editMessageText", {"input_message_content": edited}
 
 
 def message_identity(message):
@@ -239,21 +268,26 @@ class TelegramMessageActionsMixin:
         self._with_message_right(message, "can_be_pinned", update)
 
     def _edit_selected_message(self):
-        message = self._selected_message()
-        if message is None or message.kind != "messageText":
+        message, service = self._selected_message(), self._service
+        if message is None or service is None or message.kind not in EDITABLE:
             return
-        value = self._ask_edited_text(message.text)
-        if not value.strip() or value == message.text:
+        is_text = message.kind == "messageText"
+        value = self._ask_edited_text(message.text, TEXT_LIMIT if is_text else CAPTION_LIMIT)
+        if (value is None or value == message.text or is_text and not value.strip()
+                or service is not self._service):
             return
 
-        def edit(_):
-            content = send_text(message.key, value)["input_message_content"]
-            content["clear_draft"] = False
-            future = self._service.message_action(message.key, message.message_id, "editMessageText",
-                                                  input_message_content=content)
-            self._after_operation(future, "status_edited", failed="edit_message_failed")
+        def edit(raw):
+            # Also when the user has moved on: what was typed must not be lost.
+            if (raw.get("content") or {}).get("@type") != message.kind:
+                self._set_status("edit_message_failed")
+                return
+            operation, fields = edit_request(message.key, raw, value)
+            self._after_operation(service.message_action(message.key, message.message_id, operation, **fields),
+                                  "status_edited", failed="edit_message_failed")
 
-        self._with_message_right(message, "can_be_edited", edit)
+        self._after_operation(service.message_action(message.key, message.message_id, "getMessage"), edit,
+                              failed="edit_message_failed")
 
     def _delete_selected_message(self):
         message = self._selected_message()

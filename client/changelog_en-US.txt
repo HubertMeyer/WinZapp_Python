@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- A Telegram chat with many unread messages opens where they begin. Alt+E also edits the caption of a file you sent in Telegram, and an edit keeps the formatting. A file sent while replying is a reply, and Telegram voice messages have no length limit.
+
 - While Telegram or All conversations is on screen, a shortcut that cannot be used there says so, and commands for WhatsApp only ask you to switch to WhatsApp first. In Telegram, Ctrl+Alt+Shift+M marks all its chats as read, after a question.
 
 - In Telegram, Ctrl+N or the New chat button also creates a group, joins a group or channel by link, and searches public groups. The context menu of a chat keeps only what concerns that chat.

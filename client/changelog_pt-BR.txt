@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Uma conversa do Telegram com muitas mensagens não lidas abre onde elas começam. Alt+E também edita a legenda de um arquivo enviado no Telegram, e a edição mantém a formatação. Um arquivo enviado ao responder é uma resposta, e as mensagens de voz do Telegram não têm limite de duração.
+
 - Com o Telegram ou Todas as conversas na tela, um atalho que não pode ser usado ali avisa isso, e os comandos só do WhatsApp pedem para mudar antes para o WhatsApp. No Telegram, Ctrl+Alt+Shift+M marca todas as conversas dele como lidas, depois de perguntar.
 
 - No Telegram, Ctrl+N ou o botão Nova conversa também permite criar um grupo, entrar em um grupo ou canal por link e buscar grupos públicos. O menu de contexto de uma conversa traz só o que diz respeito a ela.

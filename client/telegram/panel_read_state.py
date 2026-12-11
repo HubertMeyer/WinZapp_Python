@@ -2,14 +2,15 @@
 conversation read (ui/conversation_panel/conversation_navigation.py,
 main_window/message_events.py, main_window/away.py).
 
-Opening a chat reads it. A message arriving in the open chat is read at once
-while the chat is on screen, WinZapp has been in front for 5 seconds, the user
-is not away and TDLib is not catching up after a start or a network drop. Back
-from away, the open chat is read, also when the key that brings the user back
-closes it. A message arriving while WinZapp is in the background stays unread
-until the user reaches it in the list (the focused row is viewed,
-panel_chats.py) or opens the chat again. In a forum topic only that topic is
-read (requests.view_messages). Ctrl+Alt+Shift+M reads every chat.
+Opening a chat reads it, the messages past the first page as they load. A
+message arriving in the open chat is read at once while the chat is on screen,
+WinZapp has been in front for 5 seconds, the user is not away, TDLib is not
+catching up after a start or a network drop and no unread message before it is
+still to be loaded. Back from away, the open chat is read, also when the key
+that brings the user back closes it. A message arriving while WinZapp is in
+the background stays unread until the user reaches it in the list (the focused
+row is viewed, panel_chats.py) or opens the chat again. In a forum topic only
+that topic is read (requests.view_messages). Ctrl+Alt+Shift+M reads every chat.
 """
 
 from __future__ import annotations
@@ -34,6 +35,11 @@ class TelegramReadStateMixin:
     #: (chat key, message id) that arrived while the user was away, to read
     #: when they come back.
     _read_after_away = None
+    #: Whether unread messages follow the newest one loaded (panel_history.py).
+    _unread_ahead = ""
+    #: A message that arrived before the unread ones above it were loaded, to
+    #: be read once they are.
+    _read_when_loaded = 0
 
     def _chat_on_screen_in_front(self):
         """The open chat is the one on screen, in the window in front."""
@@ -72,7 +78,18 @@ class TelegramReadStateMixin:
         if user_away(window):
             self._read_after_away = self._current_chat.key, message_id
             return
+        if self._unread_ahead or not self._history_ready:
+            # Read now, it would take with it the unread ones not loaded yet.
+            self._read_when_loaded = max(self._read_when_loaded, message_id)
+            return
         self._service.view_messages(self._current_chat.key, [message_id], force_read=True)
+
+    def _read_loaded_arrival(self):
+        """Read what arrived while the history loaded, once it is all there."""
+        if (self._read_when_loaded and self._history_at_latest
+                and any(message.message_id >= self._read_when_loaded for message in self._messages)):
+            self._read_when_loaded = 0
+            self._read_latest_messages()
 
     def read_open_chat_after_away(self):
         """Back from away: what came into the open chat meanwhile is read."""
@@ -115,9 +132,14 @@ class TelegramReadStateMixin:
     def _read_before_closing(self):
         """The key that ends being away can be the one closing the chat
         (Escape), and the return from away is handled after it: read what
-        came in while away now, while the chat is still open."""
+        came in while away now, while the chat is still open. So too what
+        arrived a moment ago and has not been shown yet."""
         pending, self._read_after_away = self._read_after_away, None
+        arrived, self._read_when_loaded = self._read_when_loaded, 0
         chat = self._current_chat
-        if (pending is not None and self._service is not None and chat is not None and pending[0] == chat.key
-                and not user_away(self.main_window)):
-            self._service.view_messages(chat.key, [pending[1]], force_read=True)
+        if self._service is None or chat is None or self._unread_ahead or not self._history_ready:
+            return
+        if pending is not None and pending[0] == chat.key and not user_away(self.main_window):
+            arrived = max(arrived, pending[1])
+        if arrived:
+            self._service.view_messages(chat.key, [arrived], force_read=True)

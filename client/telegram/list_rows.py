@@ -22,6 +22,17 @@ def focus_row(control, index, *, take_focus=False):
         control.SetFocus()
 
 
+def nearest_kept(previous, current, index):
+    """Where the cursor goes when its row (at *index* in *previous*) is gone:
+    to the nearest row above it that stayed, else below it, as in a WhatsApp
+    chat; -1 when none stayed."""
+    if not 0 <= index < len(previous):
+        return -1
+    indices = {row.key: position for position, row in enumerate(current)}
+    near = (*reversed(previous[:index]), *previous[index:])
+    return next((indices[row.key] for row in near if row.key in indices), -1)
+
+
 def sync_rows(control, previous, current, *, fallback=-1, text_limit=None):
     old_index = focused_index(control)
     old_key = previous[old_index].key if 0 <= old_index < len(previous) else None

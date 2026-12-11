@@ -10,12 +10,14 @@ from unittest.mock import Mock
 import pytest
 import wx
 
-from telegram.long_text import TEXT_LIMIT, length_limit, send_in_order, sent_length, split_text, utf16_units
+from telegram.long_text import (CAPTION_LIMIT, TEXT_LIMIT, length_limit, send_in_order, sent_length, split_text,
+                                utf16_units)
 from telegram.models import SENDING_FAILED as FAILED, ChatKey, ChatPreview, MessagePreview, message_from_td
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_long_text import resend_kind
 from telegram.panel_mentions import Mention, mention_entities
 from telegram.panel_message_actions import TelegramMessageActionsMixin, message_delete_scopes
+from telegram.panel_operations import TelegramOperationsMixin
 from telegram.presentation import chat_preview_label, message_label
 from tests.test_telegram_panel_commands import Panel as CommandsPanel
 from tests.test_telegram_service import make_service
@@ -225,9 +227,9 @@ class FakeService:
         self.sent.append(SimpleNamespace(key=key, text=text, reply_to=reply_to, entities=tuple(entities), future=future))
         return future
 
-    def send_document(self, key, path, caption=""):
+    def send_document(self, key, path, caption="", *, reply_to=None):
         future = Future()
-        self.sent.append(SimpleNamespace(key=key, document=path, caption=caption, future=future))
+        self.sent.append(SimpleNamespace(key=key, document=path, caption=caption, reply_to=reply_to, future=future))
         return future
 
     def accept_all(self):
@@ -394,6 +396,93 @@ def test_slow_mode_refuses_a_caption_that_would_need_a_message_of_its_own(now, t
     assert service.sent == [] and wx.MessageBox.call_args.args[0] == "slow 10"
 
 
+class AttachPanel(TelegramOperationsMixin, SendPanel):
+    def __init__(self, service):
+        SendPanel.__init__(self, "", service)
+        self._current_chat = replace(PRIVATE, can_send_documents=True)
+        self._voice_pending = Mock(return_value=False)
+
+    def IsBeingDeleted(self):
+        return False
+
+
+@pytest.fixture
+def chosen_file(monkeypatch, tmp_path):
+    """The file and caption dialogs, answered without opening a window."""
+    path = tmp_path / "plik.txt"
+    path.write_text("x")
+    caption = Mock(ShowModal=Mock(return_value=wx.ID_OK), GetValue=Mock(return_value="Podpis"))
+    prompt = Mock(__enter__=Mock(return_value=caption), __exit__=Mock(return_value=False))
+    monkeypatch.setattr(wx, "FileDialog", lambda *args, **kwargs: Mock(
+        ShowModal=Mock(return_value=wx.ID_OK), GetPath=Mock(return_value=str(path))))
+    monkeypatch.setattr(wx, "TextEntryDialog", lambda *args, **kwargs: prompt)
+    return SimpleNamespace(path=path, caption=caption)
+
+
+def test_a_file_sent_while_replying_is_the_reply_and_the_next_message_is_not(now, chosen_file):
+    service = FakeService()
+    panel = AttachPanel(service)
+    panel._on_attach()
+    assert service.sent[-1].document == str(chosen_file.path) and service.sent[-1].reply_to == 77
+    assert panel._reply_to == 77  # Not yet accepted.
+    service.accept_all()
+    assert panel._reply_to is None
+    panel.reply_status.SetLabel.assert_called_once_with("")
+    panel.composer.SetFocus.assert_not_called()
+    panel._on_attach()
+    assert service.sent[-1].reply_to is None
+
+
+def test_a_caption_too_long_and_its_file_are_both_the_reply(now, chosen_file):
+    chosen_file.caption.GetValue.return_value = "Podpis dłuższy niż limit"
+    service = FakeService(limit=20)
+    panel = AttachPanel(service)
+    panel._on_attach()
+    service.accept_all()
+    assert [item.reply_to for item in service.sent] == [77, None, 77]
+    assert panel._reply_to is None
+
+
+@pytest.mark.parametrize("failure", ["refused", "failed", "missing"])
+def test_a_file_that_did_not_go_keeps_the_reply(now, chosen_file, failure):
+    service = FakeService()
+    panel = AttachPanel(service)
+    if failure == "missing":
+        service.send_document = Mock(side_effect=ValueError)
+    panel._on_attach()
+    if failure == "refused":
+        service.sent[-1].future.set_exception(RuntimeError("x"))
+    elif failure == "failed":
+        service.sent[-1].future.set_result({"id": 1, "sending_state": {"@type": FAILED}})
+    assert panel._reply_to == 77
+    panel.reply_status.SetLabel.assert_not_called()
+    panel._set_status.assert_called_with("telegram_action_failed")
+
+
+def test_a_file_accepted_after_leaving_the_chat_takes_the_reply_out_of_its_draft(now, chosen_file):
+    service = FakeService()
+    panel = AttachPanel(service)
+    panel._on_attach()
+    other = ChatKey("telegram", "test", 11)
+    panel._current_chat, panel._reply_to = replace(PRIVATE, key=other), 5
+    panel._drafts = {KEY: ("Zaczęte", 77), other: ("Inne", 77)}
+    service.accept_all()
+    assert panel._drafts == {KEY: ("Zaczęte", None), other: ("Inne", 77)}
+    assert panel._reply_to == 5  # The reply begun in the other chat.
+    panel._drafts = {KEY: ("", 77)}
+    panel._clear_sent_reply(KEY, 77)
+    assert panel._drafts == {}
+
+
+def test_another_reply_begun_before_the_file_was_accepted_stays(now, chosen_file):
+    service = FakeService()
+    panel = AttachPanel(service)
+    panel._on_attach()
+    panel._reply_to = 78
+    service.accept_all()
+    assert panel._reply_to == 78
+
+
 def test_an_edit_too_long_is_refused_and_the_field_comes_back_with_the_text(monkeypatch):
     shown = []
     answers = iter([(wx.ID_OK, "x" * 25), (wx.ID_OK, "x" * 20)])
@@ -417,7 +506,15 @@ def test_an_edit_too_long_is_refused_and_the_field_comes_back_with_the_text(monk
     # Counted as Telegram counts it, once the ends are trimmed.
     answers = iter([(wx.ID_OK, " " + "x" * 20 + "\n\n")])
     assert panel._ask_edited_text("Stary tekst") == " " + "x" * 20 + "\n\n"
+    # A caption has a limit of its own.
+    panel._service.options["message_caption_length_max"] = 25
+    answers = iter([(wx.ID_OK, "x" * 25)])
+    assert panel._ask_edited_text("Stary tekst", CAPTION_LIMIT) == "x" * 25
     wx.MessageBox.assert_called_once()
+    # Emptied is not cancelled: it takes a caption away.
+    answers = iter([(wx.ID_OK, ""), (wx.ID_CANCEL, "x")])
+    assert panel._ask_edited_text("Stary tekst") == ""
+    assert panel._ask_edited_text("Stary tekst") is None
 
 
 # --- Failed messages ----------------------------------------------------------

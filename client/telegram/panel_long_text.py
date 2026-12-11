@@ -12,8 +12,8 @@ import wx
 
 from ui.conversation_panel.formatting import FormattingMixin
 
-from .long_text import (CAPTION_LIMIT, SendRefused, length_limit, queued_in_order, send_in_order, sent_length,
-                        split_text)
+from .long_text import (CAPTION_LIMIT, TEXT_LIMIT, SendRefused, length_limit, queued_in_order, send_in_order,
+                        sent_length, split_text)
 from .models import SENDING_FAILED, is_failed
 
 # The entities a sent text can carry (those TDLib lets a client set); links,
@@ -125,32 +125,36 @@ class TelegramLongTextMixin:
         self._set_status("telegram_action_failed", announce=False)
         self.main_window.output(self.i18n.t("telegram_parts_not_all_sent").format(sent=count, count=len(parts)))
 
-    def _send_document_with_caption(self, service, key, path, caption):
+    def _send_document_with_caption(self, service, key, path, caption, reply_to=None):
         """A caption too long for Telegram goes as text before the file, as in
-        Telegram Desktop, the file once TDLib accepted the text. None, after
-        saying why, where slow mode allows only one message at a time."""
+        Telegram Desktop, the file once TDLib accepted the text; the file and
+        the start of that text are the reply. None, after saying why, where
+        slow mode allows only one message at a time."""
         caption_limit = length_limit(service, CAPTION_LIMIT)
         if sent_length(caption) <= caption_limit:
-            return service.send_document(key, path, caption)
+            return service.send_document(key, path, caption, reply_to=reply_to)
         if not Path(path).is_file():
             raise ValueError("attachment does not exist")
         if not self._split_allowed(service, key, caption_limit):
             return None
         self.main_window.output(self.i18n.t("telegram_caption_sent_separately"))
         parts = split_text(caption, length_limit(service))
-        return queued_in_order([*(partial(service.send_text, key, part.text, entities=part.entities) for part in parts),
-                                partial(service.send_document, key, path)])
+        return queued_in_order([*(partial(service.send_text, key, part.text, entities=part.entities,
+                                          reply_to=reply_to if index == 0 else None)
+                                  for index, part in enumerate(parts)),
+                                partial(service.send_document, key, path, reply_to=reply_to)])
 
-    def _ask_edited_text(self, text):
+    def _ask_edited_text(self, text, option=TEXT_LIMIT):
         """The edit field, again with the same text while it is too long:
-        an edit cannot be split, and what was typed must not be lost."""
-        limit = length_limit(self._service)
+        an edit cannot be split, and what was typed must not be lost.
+        None when cancelled."""
+        limit = length_limit(self._service, option)
         title = self.i18n.t("edit_message")
         while True:
             with wx.TextEntryDialog(self, self.i18n.t("type_message").replace("&", ""), title, text,
                                     style=wx.OK | wx.CANCEL | wx.TE_MULTILINE) as dialog:
                 if dialog.ShowModal() != wx.ID_OK:
-                    return ""
+                    return None
                 text = dialog.GetValue()
             count = sent_length(text)
             if count <= limit:

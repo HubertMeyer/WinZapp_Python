@@ -9,9 +9,9 @@ import wx
 
 from app_paths import data_path
 from main_window.content_panels import refresh_navigation_labels
-from telegram.list_rows import focus_row, focused_index, sync_rows
+from telegram.list_rows import focus_row, focused_index, nearest_kept, sync_rows
 from telegram.modal_windows import end_windows
-from telegram.models import ChatKey, ChatPreview, ExternalReply, MessagePreview, forum_topic_id
+from telegram.models import SENDING_FAILED, ChatKey, ChatPreview, ExternalReply, MessagePreview, forum_topic_id
 from telegram.panel_audio_speed import TelegramAudioSpeedMixin
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin
 from telegram.panel_bot_chat import TelegramBotChatMixin
@@ -308,7 +308,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     for index, row in enumerate(rows, start=1)]
         previous, self._message_rows = self._message_rows, rows
         if previous != rows:
-            fallback = self._unread_row if self._unread_row is not None else len(rows) - 1
+            fallback = nearest_kept(previous, rows, focused_index(self.messages_list))
+            if fallback < 0:
+                fallback = self._unread_row if self._unread_row is not None else len(rows) - 1
             self._changing_message_rows = True
             try:
                 index = sync_rows(self.messages_list, previous, rows, fallback=fallback,
@@ -493,7 +495,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     self._read_arrived_message(data.get("id"), data.get("date"))
                 self._history_dirty = True
                 if self.IsShownOnScreen() and self.messages_pane.IsShown():
-                    self._schedule_history_refresh()
+                    if data.get("is_outgoing") and data.get("sending_state") and not self._history_at_latest:
+                        # Sent from here: as in Telegram, to the end, where it and the answers are.
+                        self._return_to_recent_history()
+                    else:
+                        self._schedule_history_refresh()
         elif event.kind in ("sent", "send_failed"):
             data = event.data or {}
             if (event.kind == "sent" and data.get("content_type") == "messageText"
@@ -505,8 +511,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             shared = self._observe_remote_send(event, current)
             if current:
                 old_id = data.get("old_message_id")
-                if old_id and data.get("new_message_id") != old_id:
-                    self._drop_history_messages([old_id])
+                new_id = data.get("new_message_id")
+                if old_id and new_id != old_id:
+                    self._replace_sent_message(old_id, new_id, "" if event.kind == "sent" else SENDING_FAILED)
                 self._schedule_history_refresh()
                 voice = self._observe_voice_send(data, event.kind == "sent")
                 if event.kind == "sent" and not shared:

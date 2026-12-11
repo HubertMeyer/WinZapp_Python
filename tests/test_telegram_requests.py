@@ -44,6 +44,8 @@ def test_document_is_local_file_and_never_uses_jid(tmp_path):
     document = payload["input_message_content"]["document"]
     assert document["@type"] == "inputDocument"
     assert document["document"] == {"@type": "inputFileLocal", "path": str(file)}
+    assert "reply_to" not in payload
+    assert send_document(TG, str(file), reply_to=90)["reply_to"] == send_text(TG, "x", reply_to=90)["reply_to"]
     with pytest.raises(ValueError):
         send_document(WA, str(file))
 

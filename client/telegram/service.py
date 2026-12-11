@@ -224,9 +224,10 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
     def download_file(self, file_id: int, *, wait: bool = False) -> Future:
         return self.request(download_file(file_id, wait=wait))
 
-    def send_document(self, key: ChatKey, file_path: str, caption: str = "") -> Future:
+    def send_document(self, key: ChatKey, file_path: str, caption: str = "", *,
+                      reply_to: int | ExternalReply | None = None) -> Future:
         self._check_account(key)
-        return self.request(send_document(key, file_path, caption))
+        return self.request(send_document(key, file_path, caption, reply_to=reply_to))
 
     def send_voice_note(self, key: ChatKey, file_path: str, duration: int, *, reply_to: int | ExternalReply | None = None) -> Future:
         self._check_account(key)
