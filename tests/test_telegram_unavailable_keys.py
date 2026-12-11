@@ -110,8 +110,11 @@ def test_a_command_key_with_nothing_to_do_says_so(monkeypatch, view, focus, mod,
     ("messages", "composer", CTRL, "="), ("chats", "chats_list", CTRL, wx.WXK_F4),
     ("messages", "composer", CTRL | SHIFT, wx.WXK_F2), ("chats", "chats_list", 0, wx.WXK_F1),
     ("messages", "composer", ALT, wx.WXK_F4), ("messages", "composer", ALT, wx.WXK_SPACE),
-    # Pausing audio is for either messenger's, whichever plays.
+    # Pausing audio is for either messenger's, whichever plays; offline mode is for both.
     ("messages", "messages_list", CTRL | ALT | SHIFT, "P"),
+    *((view, focus, CTRL | ALT | SHIFT, "O") for view, focus in (
+        ("messages", "messages_list"), ("messages", "composer"), ("messages", "button"), ("chats", "chats_list"),
+        ("chats", "chat_search"), ("calls", "call_list"))),
     # Opening a menu of the window from a list.
     ("chats", "chats_list", ALT, "C"), ("chats", "chats_list", ALT, "E"), ("messages", "messages_list", ALT, "P"),
     # Typing and editing.
@@ -299,6 +302,7 @@ def shared_list(provider, *, focus="list"):
     ("list", 0, wx.WXK_DOWN, False), ("list", SHIFT, wx.WXK_RETURN, False), ("list", CTRL | ALT, "0", False),
     ("search", 0, wx.WXK_DELETE, False), ("search", CTRL, "V", False), ("search", CTRL | ALT | SHIFT, "L", False),
     ("list", CTRL | ALT | SHIFT, "L", False), ("list", CTRL | ALT | SHIFT, "A", False),
+    ("list", CTRL | ALT | SHIFT, "O", False), ("search", CTRL | ALT | SHIFT, "O", False),
 ])
 def test_the_shared_list_says_so_too(provider, focus, mod, key, said):
     panel, window = shared_list(provider, focus=focus)

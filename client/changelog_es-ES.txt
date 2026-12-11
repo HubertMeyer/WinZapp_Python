@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Los mensajes nuevos de Telegram se leen y se muestran en las notificaciones de Windows con los mismos ajustes que en WhatsApp, y cuentan en el título de la ventana y en el icono de la bandeja. De una publicación en un canal que no está abierto solo suena el sonido. WinZapp avisa cuando se pierde o se recupera la conexión con Telegram, y el modo sin conexión también vale para Telegram.
+
 - En Telegram se pueden seleccionar varios chats o mensajes con las mismas teclas que en WhatsApp, empezando por Ctrl+Espacio. Las acciones en lote del menú contextual y sus atajos actúan entonces sobre todos.
 
 - Un chat de Telegram con muchos mensajes no leídos se abre donde empiezan. Alt+E también edita el pie de un archivo que enviaste en Telegram, y la edición conserva el formato. Un archivo enviado al responder es una respuesta, y los mensajes de voz de Telegram no tienen límite de duración.

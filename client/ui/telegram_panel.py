@@ -22,6 +22,7 @@ from telegram.panel_chat_actions import CHAT_LISTS, TelegramChatActionsMixin
 from telegram.panel_chat_filters import TelegramChatFiltersMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import MESSAGE_ROW_BUTTONS, TelegramCommandsMixin
+from telegram.panel_connection import TelegramConnectionMixin
 from telegram.panel_contacts import TelegramContactActionsMixin
 from telegram.panel_content import TelegramContentMixin
 from telegram.panel_downloads import TelegramDownloadsMixin
@@ -47,10 +48,13 @@ from telegram.panel_inline_bots import TelegramInlineBotsMixin
 from telegram.panel_mentions import TelegramMentionsMixin
 from telegram.panel_auto_translation import TelegramAutoTranslationMixin
 from telegram.panel_voice import TelegramVoiceMixin
-from telegram.message_sound import play_message_sound
+from telegram.message_notice import MessageNotices
+from telegram.reaction_notice import window_in_front
 from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
 from telegram.tdjson import TdJsonTransport
+from telegram.toasts import clear_all_toasts
+from telegram.unread_badge import TelegramUnreadBadgeMixin
 from ui.accessible import (AccessibleConversationFilter, AccessibleName as _AccessibleName,
                            AccessibleNewConversationButton, CompatListBoxMessagesCtrl)
 from ui.telegram_calls_pane import TelegramCallsPane
@@ -78,7 +82,7 @@ class _AccessibleRows(_AccessibleName):
 
 
 class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFiltersMixin, TelegramCallHistoryMixin,
-                    TelegramCommandsMixin, TelegramGroupsMixin, TelegramChannelsMixin,
+                    TelegramCommandsMixin, TelegramConnectionMixin, TelegramGroupsMixin, TelegramChannelsMixin,
                     TelegramBotButtonsMixin, TelegramBotChatMixin, TelegramContactActionsMixin,
                     TelegramContentMixin, TelegramForumMixin, TelegramGroupMembersMixin, TelegramGroupSearchMixin,
                     TelegramHistoryMixin, TelegramDownloadsMixin,
@@ -87,7 +91,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     TelegramMessageViewMixin, TelegramPrivateActionsMixin, TelegramSearchMixin,
                     TelegramTimelineNavigationMixin, TelegramTranslationMixin, TelegramMentionsMixin,
                     TelegramInlineBotsMixin,
-                    TelegramAutoTranslationMixin,
+                    TelegramAutoTranslationMixin, TelegramUnreadBadgeMixin,
                     TelegramVoiceMixin, TelegramPlaybackMixin, TelegramAudioSpeedMixin, wx.Panel):
     def __init__(self, main_window, parent, credentials: tuple[int, str]):
         super().__init__(parent)
@@ -118,6 +122,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._telegram_translation_pending = None
         self._inline_transcripts = set()
         self._context_waiter = None
+        self._message_notices = MessageNotices(self)
         self._init_chat_view()
         self._init_chat_actions()
         self._init_chat_filters()
@@ -371,13 +376,15 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         if target.IsShown() and self.IsShownOnScreen() and not target.HasFocus():
             target.SetFocus()
 
-    def _set_status(self, key: str, *, announce: bool = True, **fields) -> None:
-        """*fields* fill the text's {placeholders}."""
+    def _set_status(self, key: str, *, announce: bool = True, everywhere: bool = False, **fields) -> None:
+        """*fields* fill the text's {placeholders}. *everywhere*: say it also
+        while Telegram is not on screen."""
         self._status_key = key
         value = self.i18n.t(key).format(**fields) if fields else self.i18n.t(key)
         if self.status.GetLabel() != value:
             self.status.SetLabel(value)
-        if announce and (self.IsShownOnScreen() or self._chat_in_view("shared_chats") is not None):
+        if announce and ((everywhere and not getattr(self.main_window, "background_mode", False))
+                         or self.IsShownOnScreen() or self._chat_in_view("shared_chats") is not None):
             self.main_window.output(value)
 
     def _active_auth_field(self):
@@ -416,8 +423,10 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._connect()
 
     def _connect(self) -> None:
+        self._signed_out = False
         self._clear_auth_controls()
-        self._show_pane("auth")
+        if not self._voice_keeps_chat():
+            self._show_pane("auth")
         self._set_status("telegram_connecting")
         try:
             api_id, api_hash = self._credentials
@@ -441,11 +450,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.close()
         self._connect()
 
-    def _connection_problem(self, key: str) -> None:
+    def _connection_problem(self, key: str, *, announce=True, everywhere=False) -> None:
         self._clear_auth_controls()
         self.connect_button.Show()
         self._show_pane("auth")
-        self._set_status(key)
+        self._set_status(key, announce=announce, everywhere=everywhere)
 
     def _on_event_ui(self, generation: int, event: TelegramEvent) -> None:
         if self.IsBeingDeleted() or generation != self._connection_generation:
@@ -454,8 +463,10 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             combined = getattr(self.main_window, "combined_chats_panel", None)
             if combined is not None:
                 combined.directory_changed()
+            self._schedule_unread_badge()
         if event.kind == "authorization":
             self._authorization_state(event.data)
+            self.apply_offline_mode()
         elif event.kind == "chats":
             self._schedule_chat_refresh()
         elif event.kind == "forum_topics_changed":
@@ -463,10 +474,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         elif event.kind == "chat_action":
             self._handle_chat_action(event.data or {})
         elif event.kind == "message_notification":
-            try:
-                play_message_sound(self, event.data)
-            except Exception:
-                logging.debug("Telegram could not play the message notification sound", exc_info=True)
+            self._message_notices.notified(event.data)
+        elif event.kind == "notifications_removed":
+            toasts = getattr(self.main_window, "telegram_toasts", None)
+            if toasts is not None:
+                toasts.clear_notifications(event.data)
         elif event.kind == "unread_reactions":
             self._on_unread_reactions(event.data or {})
         elif event.kind == "presence" and self._active_chat_filter() == "online":
@@ -477,6 +489,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     and data.get("chat_id") == self._current_chat.key.chat_id):
                 return  # Views and reactions, which a channel's rows do not show.
             self._observe_call_history_change(event.kind, data)
+            if event.kind == "message":
+                self._message_notices.arrived(data)
             if event.kind == "message_changed":
                 ids = data.get("message_ids") or ([data["message_id"]] if data.get("message_id") else ())
                 self._invalidate_message_properties(data.get("chat_id"), ids)
@@ -506,6 +520,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                         self._schedule_history_refresh()
         elif event.kind in ("sent", "send_failed"):
             data = event.data or {}
+            if event.kind == "sent":
+                self._delete_sent_voice(data.get("chat_id"), data.get("old_message_id"))
             if (event.kind == "sent" and data.get("content_type") == "messageText"
                     and data.get("topic_id") and data.get("chat_id")):
                 self._remember_written_topic(ChatKey("telegram", self.account_id, data["chat_id"], data["topic_id"]))
@@ -513,6 +529,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             current = bool(chat and data.get("chat_id") == chat.key.chat_id
                            and chat.key.topic_id == (data.get("topic_id") or (1 if chat.is_forum else None)))
             shared = self._observe_bulk_send(event) or self._observe_remote_send(event, current)
+            if (event.kind == "send_failed" and not (
+                    (current or shared) and self.IsShownOnScreen() and window_in_front(self.main_window))):
+                self._message_notices.send_failed(data.get("message") or {})
             if current:
                 old_id = data.get("old_message_id")
                 new_id = data.get("new_message_id")
@@ -525,8 +544,10 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     self._confirm_sent()
                 elif event.kind == "send_failed" and not voice and not shared:
                     self._set_status("status_failed")
+        elif event.kind == "connection":
+            self._on_connection_state(event.data)
         elif event.kind == "error":
-            self._connection_problem("telegram_connection_error")
+            self._session_failed()
         elif event.kind == "file":
             data = event.data or {}
             self._audio_file_update(data)
@@ -580,8 +601,14 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             "authorizationStateWaitEmailCode": ("email_code", "telegram_email_code"),
         }
         if state == "authorizationStateReady":
-            self._set_status("telegram_connected")
-            self._show_pane("chats")
+            self._set_status("telegram_connected", everywhere=self._connection_lost)
+            self._connection_lost = False
+            clear_all_toasts(self.main_window)  # One that said the session had ended.
+            if self._voice_keeps_chat():
+                self._history_loading = False  # What the last session was asked for never comes.
+                self._schedule_history_refresh()
+            else:
+                self._show_pane("chats")
             if self.IsShownOnScreen():
                 self._refresh_chats()
             self._service.load_chats(archived=True)
@@ -599,14 +626,19 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self.auth_button.Show()
             self._show_pane("auth")
             self._set_status(key, announce=False)
+        elif state == "authorizationStateLoggingOut":
+            self._signed_out = True
         elif state == "authorizationStateClosed":
+            self._stop_connection_checks()
             self._cancel_history_refresh()
             self._drop_selections()
             self._service = None
             self._connection_generation += 1
+            clear_all_toasts(self.main_window)
+            self._refresh_unread_badge()
             end_windows()
-            self._connection_problem("telegram_disconnected")
-        elif state not in ("authorizationStateClosing", "authorizationStateLoggingOut"):
+            self._session_over("telegram_signed_out" if self._signed_out else "telegram_disconnected")
+        elif state != "authorizationStateClosing":
             self._connection_problem("telegram_auth_unsupported")
         if self.IsShownOnScreen():
             refresh_navigation_labels(self.main_window)
@@ -637,20 +669,24 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         elif success_key:
             self._set_status(success_key)
 
-    def close(self) -> None:
+    def close(self, *, keep_voice=False) -> None:
         self._connection_generation += 1
         self._history_generation += 1
         service, self._service = self._service, None
         if wx.IsMainThread():
-            self._release_ui_resources()
+            self._release_ui_resources(keep_voice)
         else:
-            wx.CallAfter(self._release_ui_resources)
+            wx.CallAfter(self._release_ui_resources, keep_voice)
         if service is not None:
             service.close()
 
-    def _release_ui_resources(self):
+    def _release_ui_resources(self, keep_voice=False):
         if self.IsBeingDeleted():
             return
+        clear_all_toasts(self.main_window)
+        self._refresh_unread_badge()
+        self._stop_connection_checks()
+        self._connection_lost = False
         self._cancel_history_refresh()
         self._cancel_chat_refresh()
         self._cancel_online_filter_refresh()
@@ -688,7 +724,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._pending_download_message = None
         self._pending_download_future = None
         self._stop_playback()
-        self._discard_voice()
+        if not keep_voice:
+            self._discard_voice()
 
     def on_hide(self) -> None:
         self._stop_sending_activity()

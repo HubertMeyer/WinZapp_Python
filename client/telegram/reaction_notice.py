@@ -5,15 +5,14 @@ _maybe_notify_reaction): the setting "Notify reactions to your messages",
 your own reactions never, muted and archived chats as WhatsApp treats them,
 WhatsApp's reaction sound, and in front of the user "Anna: reacted with 👍
 to: Who's in tomorrow?". Like a Telegram message, it also goes through the
-burst limit, and in the background it is the sound alone (unless quiet
-hours): a WhatsApp toast would answer to WhatsApp. TDLib has no
-notification for reactions, so the panel builds this from
-updateMessageUnreadReactions.
+burst limit, and in the background it is the sound alone, unless background
+notifications are off or Do Not Disturb is on. TDLib has no notification for
+reactions, so the panel builds this from updateMessageUnreadReactions.
 """
 
 from __future__ import annotations
 
-from core.notification_burst import notification_allowed
+from core.notification_burst import TELEGRAM_LIMITER, notification_allowed
 from core.quiet_hours import is_quiet_hours_active
 
 from .models import message_from_td
@@ -73,11 +72,12 @@ def announce_reactions(panel, chat, message_id, entries, message=None, *, speak=
     if ((getattr(chat, "is_muted", False) or getattr(chat, "archived", False))
             and not heard_while_muted_or_archived(panel, chat, in_front)):
         return False
-    if not notification_allowed(window):
+    if not in_front and (is_quiet_hours_active() or not window.settings.get("general", {}).get(
+            "notifications_enabled", True)):
+        return False
+    if not notification_allowed(window, TELEGRAM_LIMITER):
         return False
     if not in_front:
-        if is_quiet_hours_active():
-            return False
         window.reaction_received_sound.play()
         return True
     if not speak:

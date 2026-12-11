@@ -99,6 +99,9 @@ class AwayMixin:
 
     def _on_away_timer(self, event):
         self._refresh_away_state()
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None:
+            telegram.sync_online()
 
     def _away_busy(self) -> bool:
         """A call, a recording or a playing audio: present without touching a key."""

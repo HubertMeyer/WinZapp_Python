@@ -26,6 +26,7 @@ from main_window.content_panels import COMBINED_CHATS_COMMAND, SERVICE_NAVIGATIO
 from main_window.backlog_flood import held_status
 from main_window.whatsapp_only import whatsapp_only
 from core.profile_recovery import profile_is_local
+from telegram.unread_badge import telegram_unread
 from core.unread_badge import counts_toward_badge
 
 
@@ -1410,7 +1411,7 @@ class WindowChromeMixin:
           "WinZapp — Midzi (2) | modo offline"
           "WinZapp — Midzi (3) | baixando mídias"
         """
-        unread_chats = 0
+        unread_chats = len(telegram_unread(self))
         if not getattr(self, "_initial_sync_running", False):
             deleted = self._deleted_chats
             # Archived and muted conversations are left out by default (each
@@ -1420,7 +1421,7 @@ class WindowChromeMixin:
             # the user sees in the window title, which used to make the
             # title claim unread conversations that were not visible
             # anywhere in the main conversations list.
-            unread_chats = sum(
+            unread_chats += sum(
                 1 for jid, chat in list(self.chats.items())
                 if jid not in deleted
                 and counts_toward_badge(
@@ -1513,6 +1514,9 @@ class WindowChromeMixin:
                 # can uncheck, and showing it checked would make the next click
                 # a no-op from their point of view.
                 self._sync_offline_menu_item.Check(bool(self._user_offline))
+            telegram = getattr(self, "telegram_panel", None)
+            if telegram is not None:
+                telegram.apply_offline_mode()
         if wx.IsMainThread():
             _ui()
         else:

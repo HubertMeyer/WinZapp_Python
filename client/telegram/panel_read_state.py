@@ -20,6 +20,7 @@ import time
 import wx
 
 from .reaction_notice import window_in_front
+from .toasts import clear_all_toasts
 
 #: Seconds WinZapp must have been in front before a message arriving in the
 #: open chat counts as read: WhatsApp's guard against reading what came in
@@ -114,9 +115,14 @@ class TelegramReadStateMixin:
         if (not self._confirm_mark_all_read(count) or self._service is not service
                 or service.authorization_state != "authorizationStateReady"):
             return
+
+        def done(_):
+            clear_all_toasts(self.main_window)
+            self._refresh_unread_badge()
+            self._set_status("telegram_mark_all_read_done", count=count)
+
         chats, archive = service.read_all_chats()
-        self._after_operation(chats, lambda _: self._after_operation(
-            archive, lambda _: self._set_status("telegram_mark_all_read_done", count=count)))
+        self._after_operation(chats, lambda _: self._after_operation(archive, done))
 
     def _confirm_mark_all_read(self, count):
         """Always asked, unlike WhatsApp's: it cannot be undone. Escape is No."""

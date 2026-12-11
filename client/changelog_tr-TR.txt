@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Yeni Telegram mesajları WhatsApp ile aynı ayarlara göre okunur ve Windows bildirimlerinde gösterilir; pencere başlığında ve bildirim alanı simgesinde de sayılır. Açık olmayan bir kanaldaki gönderide yalnızca ses duyulur. WinZapp, Telegram bağlantısı koptuğunda ve geri geldiğinde haber verir, çevrimdışı mod Telegram'ı da kapsar.
+
 - Telegram'da birden çok sohbet veya mesaj, Ctrl+Boşluk ile başlayarak WhatsApp'taki tuşlarla seçilebilir. Bağlam menüsündeki toplu işlemler ve kısayolları o zaman hepsine uygulanır.
 
 - Çok sayıda okunmamış mesajı olan Telegram sohbeti, bunların başladığı yerde açılır. Alt+E, Telegram'da gönderdiğiniz dosyanın açıklamasını da düzenler ve düzenleme biçimlendirmeyi korur. Yanıtlarken gönderilen dosya yanıt olur, Telegram sesli mesajlarında süre sınırı yoktur.

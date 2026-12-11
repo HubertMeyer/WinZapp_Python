@@ -11527,6 +11527,7 @@ msgstr "Mesaj düzenlendi"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/message_events.py
+#: client/telegram/message_notice.py
 msgctxt "notif_hidden_message"
 msgid "New message"
 msgstr "Yeni mesaj"
@@ -18680,6 +18681,18 @@ msgctxt "telegram_connection_error"
 msgid "Telegram connection error."
 msgstr "Telegram bağlantı hatası."
 
+#. Spoken when the connection to Telegram has been down for a while
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connection_lost"
+msgid "No connection to Telegram."
+msgstr "Telegram bağlantısı yok."
+
+#. Spoken when the lost connection to Telegram is back
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connection_restored"
+msgid "Connection to Telegram restored."
+msgstr "Telegram bağlantısı yeniden kuruldu."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_contact_added"
 msgid "Contact added in Telegram."
@@ -19250,6 +19263,22 @@ msgctxt "telegram_no_topics"
 msgid "No topics are available."
 msgstr "Kullanılabilir konu yok."
 
+#. A Telegram file failed to send after its chat was left; {message} names it,
+#. e.g. 'document report.pdf'
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_not_sent"
+msgid "Not sent on Telegram: {message}. Chat: {chat}."
+msgstr "Telegram'da gönderilemedi: {message}. Sohbet: {chat}."
+
+#. Offline mode was turned on, but Telegram did not go offline
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_connection.py
+msgctxt "telegram_offline_failed"
+msgid "Telegram stays connected: offline mode covers only WhatsApp."
+msgstr ""
+"Telegram bağlı kalıyor: çevrimdışı mod yalnızca WhatsApp için geçerli."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
 msgctxt "telegram_older_topics"
 msgid "Show older topics"
@@ -19707,6 +19736,12 @@ msgctxt "telegram_shared_contact"
 msgid "Contact"
 msgstr "Kişi"
 
+#. Spoken when the Telegram session was ended from another device
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_signed_out"
+msgid "You have been signed out of Telegram."
+msgstr "Telegram oturumunuz kapatıldı."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_long_text.py
 #, python-brace-format
@@ -19850,7 +19885,7 @@ msgstr "Seçili sohbetlerin bildirimlerini aç"
 #: client/main_window/combined_chat_directory.py
 #: client/telegram/panel_bulk_chats.py client/telegram/panel_call_history.py
 #: client/telegram/panel_operations.py client/telegram/presentation.py
-#: client/ui/telegram_panel.py
+#: client/telegram/unread_badge.py client/ui/telegram_panel.py
 msgctxt "telegram_unnamed_chat"
 msgid "Unnamed chat"
 msgstr "Adsız sohbet"
@@ -19896,6 +19931,13 @@ msgstr "Mikrofon hiçbir ses kaydetmedi."
 msgctxt "telegram_voice_note"
 msgid "Voice message"
 msgstr "Sesli mesaj"
+
+#. Sending a recorded Telegram voice message while WinZapp's offline mode is
+#. on
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_offline"
+msgid "Offline mode is on. Send the voice message once you turn it off."
+msgstr "Çevrimdışı mod açık. Sesli mesajı, modu kapattıktan sonra gönderin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_voice_ready"

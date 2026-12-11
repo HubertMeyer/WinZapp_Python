@@ -71,7 +71,8 @@ class Telegram:
         self.window = Window(
             i18n=language, account_id="account", settings=self.settings, self_reference_label=lambda: "Me",
             output=lambda text, **_: self.spoken.append(text), remember_save_folder=Mock(),
-            conversations_panel=SimpleNamespace(selection_sound=self.sound), on_f1=Mock())
+            conversations_panel=SimpleNamespace(selection_sound=self.sound), on_f1=Mock(),
+            IsShown=lambda: True, IsIconized=lambda: False, IsActive=lambda: True, _update_title=Mock())
         self.panel = panel = TelegramPanel(self.window, frame, (1, "hash"))
         self.window.telegram_panel = panel
         self.service, self.transport, _ = make_service()

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- New Telegram messages are spoken and shown in Windows notifications under the same settings as WhatsApp's, and count in the window title and on the tray icon. A post in a channel that is not open only plays the sound. WinZapp says when the Telegram connection is lost or restored, and offline mode covers Telegram too.
+
 - Several Telegram chats or messages can be selected with the same keys as in WhatsApp, starting with Ctrl+Space. The bulk actions in the context menu and their shortcuts then work on all of them.
 
 - A Telegram chat with many unread messages opens where they begin. Alt+E also edits the caption of a file you sent in Telegram, and an edit keeps the formatting. A file sent while replying is a reply, and Telegram voice messages have no length limit.

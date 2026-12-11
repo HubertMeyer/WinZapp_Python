@@ -405,6 +405,9 @@ class AttachPanel(TelegramOperationsMixin, SendPanel):
     def IsBeingDeleted(self):
         return False
 
+    def IsShownOnScreen(self):
+        return True
+
 
 @pytest.fixture
 def chosen_file(monkeypatch, tmp_path):

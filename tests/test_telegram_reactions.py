@@ -487,6 +487,13 @@ def test_in_the_background_it_is_the_reaction_sound_alone(monkeypatch):
     window.reaction_received_sound.play.assert_not_called()
 
 
+@pytest.mark.parametrize("active, plays", [(False, 0), (True, 1)])
+def test_background_notifications_off_silence_a_reaction_in_the_background(active, plays):
+    window = notice_window(active=active, notifications_enabled=False)
+    reaction_notice.announce_reactions(notice_panel(PRIVATE, window), PRIVATE, 10, [ANNA_THUMB], td_message(PRIVATE))
+    assert window.reaction_received_sound.play.call_count == plays
+
+
 @pytest.mark.parametrize("chat, entries, general", [
     (PRIVATE, [ANNA_THUMB], {"notify_reactions": False}),  # WhatsApp's own setting.
     (SimpleNamespace(**{name: getattr(PRIVATE, name) for name in ("key", "title", "kind", "is_channel",

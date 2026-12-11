@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pytest
 import wx
 
-from telegram import panel_forum, presentation
+from telegram import message_notice, panel_forum, presentation
 from telegram.forum_topics import FIRST_PAGE
 from telegram.models import ChatKey
 from telegram.panel_chats import TelegramChatsMixin
@@ -191,7 +191,8 @@ class Panel(TelegramChatsMixin, TelegramForumMixin, TelegramHistoryMixin, Telegr
         for name in ("_update_message_actions", "_view_focused_message", "_apply_telegram_auto_translation",
                      "_observe_call_history_change", "_clear_search_after_open", "_refresh_mention_buttons",
                      "_refresh_chat_heading", "_refresh_action_buttons", "_show_pane", "_focus_opened_chat",
-                     "_dismiss_telegram_mentions", "_dismiss_inline_bot", "_stop_sending_activity", "_stop_playback"):
+                     "_dismiss_telegram_mentions", "_dismiss_inline_bot", "_stop_sending_activity", "_stop_playback",
+                     "_message_notices", "_schedule_unread_badge"):
             setattr(self, name, Mock())
         self._set_status = Mock(side_effect=lambda key, **options: setattr(self, "_status_key", key))
         self._voice_pending = lambda: False
@@ -387,6 +388,39 @@ def test_a_message_arriving_while_they_load_is_loaded_and_read_too(pages):
     assert len(server.requests) >= 4  # The third page brings the old newest one, without the new.
     assert panel.ids()[-1] == 1001 and panel._history_at_latest and server.viewed[-1] == 1001
     assert server.unread() == 0
+
+
+@pytest.mark.parametrize("unread, pages", [(0, 0), (200, 0), (200, 1), (200, 2), (200, 3)])
+@pytest.mark.parametrize("leaves", [False, True])
+@pytest.mark.parametrize("notified", ["never", "before", "after"])
+def test_a_message_arriving_while_they_load_is_announced_once(monkeypatch, unread, pages, leaves, notified):
+    monkeypatch.setattr(message_notice, "play_foreground_sound", Mock())
+    monkeypatch.setattr(message_notice, "sender_label", lambda *args: "")
+    monkeypatch.setattr(message_notice, "message_body", lambda panel, message, chat: message.text)
+    server = Server(1000, unread)
+    panel = opening(server)
+    vars(panel.main_window).update(IsShown=lambda: True, IsIconized=lambda: False, IsActive=lambda: True)
+    panel.messages_pane.IsShownOnScreen = lambda: True
+    panel._message_notices = message_notice.MessageNotices(panel)
+    server.service.message_is_new = lambda date: True
+    server.service.authorization_state = "authorizationStateReady"
+
+    def notify():
+        server.service.process({"@type": "updateNotificationGroup", "notification_sound_id": "1", "added_notifications": [{
+            "id": 3, "type": {"@type": "notificationTypeNewMessage", "message": server.raw(1001)}}]})
+
+    if pages:
+        server.pump(pages)
+    server.arrives()
+    if notified == "before":
+        notify()
+    if leaves:
+        panel._close_current_chat()
+    server.settle()
+    if notified == "after":
+        notify()
+    panel.main_window.output.assert_called_once_with("text 1001")
+    message_notice.play_foreground_sound.assert_called_once()
 
 
 def test_a_message_that_just_arrived_is_read_also_when_the_chat_is_closed_at_once():

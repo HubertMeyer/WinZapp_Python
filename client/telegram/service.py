@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import Future
 from dataclasses import dataclass
+import logging
 from time import monotonic, time
 from threading import Event, Lock, Thread
 from typing import Callable
@@ -51,6 +52,8 @@ class TelegramEvent:
 #: Seconds after the connection is ready before unread reactions count as
 #: news: before that TDLib is still handing over what changed while away.
 REACTIONS_SETTLE_SECONDS = 3.0
+#: Failures to receive in a row after which the session is given up.
+RECEIVE_ATTEMPTS = 5
 #: A message dated this many seconds before the connection became ready is
 #: one TDLib is catching up on, as WhatsApp judges its own (message_events.py).
 CATCH_UP_SECONDS = 60
@@ -80,6 +83,8 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         self._connection_state = None
         self._reactions_live_after = None
         self._connected_at = None
+        self.offline = False
+        self.online = False
 
     def start(self) -> None:
         if self._thread is not None:
@@ -109,8 +114,10 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
     def close(self, timeout: float = 5.0) -> None:
         if self._thread is None:
             return
-        self.request({"@type": "close"})
-        self._closed.wait(timeout)
+        if not self._stop.is_set():  # The receiver still runs and will see it closed.
+            self.set_online(False)
+            self.request({"@type": "close"})
+            self._closed.wait(timeout)
         self._stop.set()
         self._thread.join(0.5)
         with self._lock:
@@ -119,6 +126,21 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         for future in pending:
             if not future.done():
                 future.set_exception(TelegramError("Telegram closed"))
+
+    def set_offline(self, offline: bool) -> Future:
+        """Close TDLib's connections, or let it connect again. What is sent
+        while offline waits in its database, also over a restart."""
+        self.offline = offline
+        return self.request({"@type": "setNetworkType", "type": {
+            "@type": "networkTypeNone" if offline else "networkTypeOther"}})
+
+    def set_online(self, online: bool) -> None:
+        """Show the user as online, or not. While they are online only on
+        another device, TDLib holds its notifications back."""
+        if online != self.online:
+            self.online = online
+            self.request({"@type": "setOption", "name": "online", "value": {
+                "@type": "optionValueBoolean", "value": online}})
 
     def submit_phone(self, phone: str) -> Future:
         return self.request({"@type": "setAuthenticationPhoneNumber", "phone_number": phone})
@@ -374,15 +396,7 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
             if self._store_scope_mute(response.get("scope"), response.get("notification_settings")):
                 self._chats_changed()
         elif kind == "updateNotificationGroup":
-            audible = [item for item in response.get("added_notifications") or ()
-                       if not item.get("is_silent") and (item.get("type") or {}).get("@type")
-                       in ("notificationTypeNewMessage", "notificationTypeNewPushMessage")]
-            if (self.authorization_state == "authorizationStateReady"
-                    and response.get("notification_sound_id") not in (0, "0", None) and audible):
-                # Its chat and forum topic tell whether it is in the open chat.
-                message = (audible[-1].get("type") or {}).get("message") or {}
-                self._emit(TelegramEvent("message_notification", {
-                    "chat_id": response.get("chat_id"), "topic_id": forum_topic_id(message)}))
+            self._emit_message_notifications(response)
         elif kind == "updateNewMessage":
             message = response.get("message")
             self._remember_latest_topic_message(message)
@@ -395,6 +409,7 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         elif kind == "updateConnectionState":
             self._connection_state = (response.get("state") or {}).get("@type")
             self._settle_connection()
+            self._emit(TelegramEvent("connection", self._connection_state))
         elif kind in ("updateMessageUnreadReactions", "updateChatUnreadReactionCount"):
             count = response.get("unread_reaction_count", 0)
             with self._lock:
@@ -442,6 +457,12 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         self._reactions_live_after = monotonic() + REACTIONS_SETTLE_SECONDS if ready else None
         self._connected_at = time() if ready else None
 
+    def message_is_new(self, date) -> bool:
+        """Whether to announce a message: not one TDLib catches up on after a
+        start or a network drop (WhatsApp's rule, message_events.py)."""
+        return (self.authorization_state == "authorizationStateReady"
+                and (type(date) is not int or date >= (self._connected_at or time()) - CATCH_UP_SECONDS))
+
     def message_is_live(self, date) -> bool:
         """Whether a new message is arriving now, rather than TDLib handing
         over what was missed during a start or a network drop: the connection
@@ -477,6 +498,19 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
             delay = self._slow_mode.get(group_id, 0)
         return 0 if status in ("chatMemberStatusCreator", "chatMemberStatusAdministrator") else delay
 
+    def _emit_message_notifications(self, response):
+        soundless = response.get("notification_sound_id") in (0, "0", None)
+        for item in response.get("added_notifications") or ():
+            content = item.get("type") or {}
+            message = content.get("message")
+            if (content.get("@type") == "notificationTypeNewMessage" and message
+                    and self.authorization_state == "authorizationStateReady"):
+                self._emit(TelegramEvent("message_notification", {
+                    "message": message, "silent": soundless or bool(item.get("is_silent")),
+                    "show_preview": content.get("show_preview", True), "notification_id": item.get("id")}))
+        if removed := frozenset(response.get("removed_notification_ids") or ()):
+            self._emit(TelegramEvent("notifications_removed", removed))
+
     def _emit_send_outcome(self, kind, response):
         message = response.get("message") or {}
         data = {
@@ -488,6 +522,8 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         topic = forum_topic_id(message)
         if topic is not None:
             data["topic_id"] = topic
+        if kind == "send_failed":
+            data["message"] = message
         self._emit(TelegramEvent(kind, data))
 
     def _chats_changed(self) -> None:
@@ -505,14 +541,32 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
             pass
 
     def _receive_loop(self) -> None:
+        failures = 0
         while not self._stop.is_set():
             try:
                 response = self.transport.receive(0.25)
-                if response is not None:
-                    self.process(response)
-            except Exception:
-                self._emit(TelegramEvent("error", "tdlib_connection_failed"))
+                failures = 0
+            except Exception as error:
+                failures += 1
+                logging.warning("[telegram] receiving failed: %s", type(error).__name__)
+                if failures < RECEIVE_ATTEMPTS:
+                    self._stop.wait(0.2)
+                    continue
                 self._stop.set()
+                try:  # TDLib lets go of its database, so that a new session can open it.
+                    self.transport.send({"@type": "close"})
+                except Exception:
+                    logging.warning("[telegram] could not close the failed session")
+                self._emit(TelegramEvent("error", "tdlib_connection_failed"))
+                break
+            if response is None:
+                continue
+            try:
+                self.process(response)
+            except Exception as error:
+                # One update lost, not the whole session. Its content is never logged.
+                logging.warning("[telegram] %s could not be processed: %s",
+                                response.get("@type"), type(error).__name__)
         with self._lock:
             pending = list(self._pending.values())
             self._pending.clear()

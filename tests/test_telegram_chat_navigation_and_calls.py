@@ -1,4 +1,5 @@
 from dataclasses import replace
+from functools import partial
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -74,6 +75,7 @@ def test_quick_chat_uses_selected_telegram_row_and_leaves_existing_whatsapp_slot
     window.save_settings.assert_called_once_with()
     window.output.assert_called_once_with("1: Forum, Topic", interrupt=True)
     panel._service.chat.return_value = selected
+    panel._open_chat_by_key = partial(TelegramQuickChatsMixin._open_chat_by_key, panel)
     TelegramQuickChatsMixin._open_telegram_quick_chat(panel, 1)
     panel._service.chat.assert_called_once_with(selected.key)
     panel._open_chat_preview.assert_called_once_with(selected)

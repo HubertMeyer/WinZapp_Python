@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import os
 
 import wx
 
@@ -622,8 +623,10 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
         self._set_status("status_pending", announce=False)
 
         def failed():
-            if still_available():
+            if still_available() and self.IsShownOnScreen():
                 self._set_status("telegram_action_failed")
+            else:
+                self._message_notices.not_sent(chat.key, os.path.basename(path))
 
         def queued(result):
             if isinstance(result, dict) and (result.get("sending_state") or {}).get("@type") == SENDING_FAILED:

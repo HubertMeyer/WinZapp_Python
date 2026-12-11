@@ -22,6 +22,7 @@ class TelegramVoiceMixin:
         self._voice_clip = None
         self._voice_send_id = None
         self._voice_events = {}
+        self._voices_left = {}  # (chat id, message id) -> the file Telegram is still to send.
         self._voice_supported = is_available() and encoder_path().is_file()
         self._voice_send_after_encoding = False
         self._voice_disk_full = False
@@ -204,6 +205,10 @@ class TelegramVoiceMixin:
                 pass
 
     def _send_voice(self):
+        if getattr(self.main_window, "_user_offline", False):
+            # Not sent until offline mode ends, it would hold the chat open all that time.
+            self._set_voice_state("ready", "telegram_voice_offline", focus="send_voice")
+            return
         path, duration = self._voice_clip
         self._voice_send_id = None
         self._voice_events.clear()
@@ -235,6 +240,23 @@ class TelegramVoiceMixin:
             self._finish_voice_send(True)
         elif self._voice_send_id in self._voice_events:
             self._finish_voice_send(self._voice_events[self._voice_send_id])
+        elif getattr(self.main_window, "_user_offline", False):
+            self._leave_voice_to_telegram()
+
+    def _leave_voice_to_telegram(self):
+        """Let go of the chat of a voice message being sent. TDLib sends it by
+        itself once offline mode ends, or the session is started again."""
+        if self._voice_state == "sending" and self._voice_send_id is not None:
+            self._voices_left[self._current_chat.key.chat_id, self._voice_send_id] = self._voice_clip[0]
+            self._voice_clip = None
+            self._finish_voice_send(True, "status_pending")
+
+    def _delete_sent_voice(self, chat_id, message_id):
+        if (path := self._voices_left.pop((chat_id, message_id), None)) is not None:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def _observe_voice_send(self, data, succeeded):
         if self._voice_state != "sending" or not data.get("old_message_id"):
@@ -247,7 +269,7 @@ class TelegramVoiceMixin:
             return True
         return False
 
-    def _finish_voice_send(self, succeeded):
+    def _finish_voice_send(self, succeeded, status="status_sent"):
         self._voice_events.clear()
         self._voice_send_id = None
         if succeeded:
@@ -255,7 +277,7 @@ class TelegramVoiceMixin:
                 self._reply_to = None
                 self.reply_status.SetLabel("")
             self._clear_voice_clip()
-            self._set_voice_state("idle", "status_sent", announce=False)
+            self._set_voice_state("idle", status, announce=False)
         else:
             self._set_voice_state("ready", "telegram_voice_send_failed", focus="send_voice")
         self._voice_reply_target = None

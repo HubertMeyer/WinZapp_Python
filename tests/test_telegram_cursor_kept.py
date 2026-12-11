@@ -87,13 +87,16 @@ class Panel(TelegramHistoryMixin):
         self._messages = [message(item) for item in ids]
         self._refresh_messages()
         for name in ("_invalidate_message_properties", "_observe_call_history_change", "_schedule_history_refresh",
-                     "_confirm_sent", "_set_status"):
+                     "_confirm_sent", "_set_status", "_delete_sent_voice", "_message_notices"):
             setattr(self, name, Mock())
         self._observe_bulk_send = self._observe_remote_send = self._observe_voice_send = Mock(return_value=False)
         if focus is not None:
             self.messages_list.Focus(self.keys().index(focus))
 
     def IsBeingDeleted(self):
+        return False
+
+    def IsShownOnScreen(self):
         return False
 
     def _refresh_messages(self):

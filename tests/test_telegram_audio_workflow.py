@@ -58,6 +58,7 @@ def test_voice_send_waits_for_server_update_and_keeps_reply_and_audio_on_failure
     panel._voice_state = "sending"
     panel._voice_send_id = None
     panel._voice_events = {}
+    panel.main_window = SimpleNamespace()
     panel._voice_clip = (clip, 3)
     request_result = Future()
     request_result.set_result({"id": 88, "sending_state": {"@type": "messageSendingStatePending"}})

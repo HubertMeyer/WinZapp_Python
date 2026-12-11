@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .chat_mute import raw_chat_is_muted
+from .chat_mute import chat_is_muted, raw_chat_is_muted
 from .forum_topics import forum_topic_preview, usable_topic
 from .membership_messages import membership_user_ids
 from .models import ChatKey, ChatPreview, chat_from_td, forum_topic_id, is_channel_chat, sort_chats
@@ -119,6 +119,21 @@ class TelegramDirectoryMixin:
                                     bool(raw.get("is_marked_as_unread"))))
             return entries
 
+    def unread_chats(self, *, channels=False) -> list[tuple[str, int, bool, bool]]:
+        """Title, unread messages, whether archived and whether muted, of each
+        conversation with unread messages, the latest first."""
+        with self._lock:
+            unread = []
+            for raw in self._chats.values():
+                count = raw.get("unread_count") or 0
+                position = self._position(raw, chat_list()) or self._position(raw, chat_list(True))
+                kind = raw.get("type") or {}
+                if count > 0 and position is not None and self._in_shared_list(kind, channels):
+                    unread.append((int(position["order"]), (
+                        self._display_title(raw), count, not self._has_position(raw, False),
+                        raw_chat_is_muted(raw, self._is_channel(raw), self._muted_scopes))))
+            return [chat for _, chat in sorted(unread, key=lambda item: -item[0])]
+
     def unread_chat_count(self) -> int:
         """Unread chats in the main list and the archive, channels included.
         TDLib counts the chats it has not loaded here too."""
@@ -146,6 +161,16 @@ class TelegramDirectoryMixin:
             return frozenset(chat_id for chat_id, raw in self._chats.items()
                              if raw_chat_is_muted(raw, self._is_channel(raw), self._muted_scopes)
                              and not (own is not None and (raw.get("type") or {}).get("user_id") == own))
+
+    def topic_is_loaded(self, key: ChatKey) -> bool:
+        with self._lock:
+            return (key.chat_id, key.topic_id) in self._forum_topics
+
+    def chat_is_muted(self, chat: ChatPreview) -> bool:
+        """A forum topic may have a mute of its own."""
+        with self._lock:
+            topic = self._forum_topics.get((chat.key.chat_id, chat.key.topic_id)) or {}
+        return chat_is_muted(topic.get("notification_settings"), chat.is_muted)
 
     def combined_chat_preview(self, key: ChatKey, known_revision, *, show_channels=False):
         self._check_account(key)
@@ -238,7 +263,8 @@ class TelegramDirectoryMixin:
             stored = self._forum_topics.get(key)
             if stored is None:
                 return False
-            for name in ("last_read_inbox_message_id", "last_read_outbox_message_id", "is_pinned"):
+            for name in ("last_read_inbox_message_id", "last_read_outbox_message_id", "is_pinned",
+                         "notification_settings"):
                 if name in fields:
                     stored[name] = fields[name]
             return True

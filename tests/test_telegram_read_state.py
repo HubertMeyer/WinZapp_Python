@@ -98,6 +98,7 @@ class EventPanel(Panel):
         super().__init__(**options)
         self._connection_generation = 1
         self._observe_call_history_change = Mock()
+        self._message_notices = Mock()
         self._unread_after = None
         self._unread_hint = 0
         self._history_dirty = False
@@ -335,7 +336,8 @@ def test_reading_every_chat_covers_the_archive_and_the_chats_marked_by_hand():
 class AllChatsPanel(TelegramReadStateMixin, TelegramOperationsMixin):
     def __init__(self, unread=5, answer=True):
         self.i18n = SimpleNamespace(t=lambda key: key + " {count}" if key.endswith("confirm") else key)
-        self.main_window = SimpleNamespace(output=Mock())
+        self.main_window = SimpleNamespace(output=Mock(), telegram_toasts=Mock())
+        self._refresh_unread_badge = Mock()
         self.chats, self.archive = Future(), Future()
         self._service = SimpleNamespace(
             authorization_state="authorizationStateReady", unread_chat_count=lambda: unread,
@@ -363,8 +365,11 @@ def test_every_chat_is_read_after_a_yes_and_said_once_both_lists_are_done(at_onc
     panel._service.read_all_chats.assert_called_once_with()
     panel.chats.set_result({"@type": "ok"})
     assert panel.said == []
+    panel.main_window.telegram_toasts.clear_all.assert_not_called()
     panel.archive.set_result({"@type": "ok"})
     assert panel.said == [("telegram_mark_all_read_done", {"count": 5})]
+    panel.main_window.telegram_toasts.clear_all.assert_called_once_with()
+    panel._refresh_unread_badge.assert_called_once_with()
 
 
 @pytest.mark.parametrize("failing", ["chats", "archive"])
@@ -377,6 +382,7 @@ def test_a_list_that_could_not_be_read_is_reported(at_once, failing):
         else:
             getattr(panel, name).set_result({})
     assert panel.said == [("telegram_action_failed", {})]
+    panel.main_window.telegram_toasts.clear_all.assert_not_called()
 
 
 def test_no_reads_nothing():
@@ -427,6 +433,7 @@ def test_a_late_answer_for_another_account_is_not_said(at_once):
     panel.chats.set_result({})
     panel.archive.set_result({})
     assert panel.said == []
+    panel.main_window.telegram_toasts.clear_all.assert_not_called()
 
 
 @pytest.mark.parametrize("button, confirmed", [(wx.ID_OK, True), (wx.ID_CANCEL, False)])
