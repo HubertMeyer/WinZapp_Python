@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from concurrent.futures import Future
 from dataclasses import dataclass
-from time import monotonic
+from time import monotonic, time
 from threading import Event, Lock, Thread
 from typing import Callable
 
 from .chat_mute import TelegramMuteServiceMixin
 from .models import ChatKey, ExternalReply, forum_topic_id
+from .reactions import unread_entries
 from .requests import (add_reaction, available_reactions, chat_request, close_chat, download_file,
                        forward_message, get_history, load_chats, message_request, open_chat,
                        open_message_content, send_document, send_inline_result, send_text, send_voice_note,
@@ -40,6 +41,14 @@ class TelegramEvent:
     data: object
 
 
+#: Seconds after the connection is ready before unread reactions count as
+#: news: before that TDLib is still handing over what changed while away.
+REACTIONS_SETTLE_SECONDS = 3.0
+#: A message dated this many seconds before the connection became ready is
+#: one TDLib is catching up on, as WhatsApp judges its own (message_events.py).
+CATCH_UP_SECONDS = 60
+
+
 class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
     def __init__(self, transport, account_id: str, parameters: dict,
                  on_event: Callable[[TelegramEvent], None]):
@@ -58,6 +67,9 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
         self._all_chats_load: Future | None = None
         self._init_directory()
         self.authorization_state = "unknown"
+        self._connection_state = None
+        self._reactions_live_after = None
+        self._connected_at = None
 
     def start(self) -> None:
         if self._thread is not None:
@@ -246,6 +258,7 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
                     self._stop.set()
                 self._emit(TelegramEvent("authorization", state))
                 if state == "authorizationStateReady":
+                    self._settle_connection()
                     self.request({"@type": "setOption", "name": "notification_group_count_max",
                                   "value": {"@type": "optionValueInteger", "value": 25}})
                     self.load_chats()
@@ -350,6 +363,23 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
             self._emit_send_outcome("sent", response)
         elif kind == "updateMessageSendFailed":
             self._emit_send_outcome("send_failed", response)
+        elif kind == "updateConnectionState":
+            self._connection_state = (response.get("state") or {}).get("@type")
+            self._settle_connection()
+        elif kind in ("updateMessageUnreadReactions", "updateChatUnreadReactionCount"):
+            count = response.get("unread_reaction_count", 0)
+            with self._lock:
+                chat = self._chats.get(response.get("chat_id"))
+                previous = chat.get("unread_reaction_count") if chat is not None else None
+                if chat is not None:
+                    chat["unread_reaction_count"] = count
+            if kind == "updateMessageUnreadReactions":
+                # The chat's messages with unread reactions, before and after:
+                # a reaction to a message that had none raises the count.
+                self._emit(TelegramEvent("unread_reactions", {
+                    "chat_id": response.get("chat_id"), "message_id": response.get("message_id"),
+                    "reactions": unread_entries(response.get("unread_reactions")),
+                    "count": count, "previous_count": previous, "live": self._reactions_live()}))
         elif kind in ("updateMessageContent", "updateMessageContentOpened", "updateMessageEdited", "updateDeleteMessages",
                       "updateMessageIsPinned", "updateMessageInteractionInfo"):
             if kind in ("updateMessageContent", "updateMessageEdited") and self._remember_last_message_edit(response):
@@ -370,6 +400,33 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
                 "id": file.get("id"),
                 "local": file.get("local"),
             }))
+
+    def unread_reaction_count(self, key: ChatKey) -> int:
+        """Messages of the chat with reactions you have not seen."""
+        self._check_account(key)
+        with self._lock:
+            value = (self._chats.get(key.chat_id) or {}).get("unread_reaction_count")
+        return value if type(value) is int and value > 0 else 0
+
+    def _settle_connection(self):
+        ready = self._connection_state in (None, "connectionStateReady")
+        self._reactions_live_after = monotonic() + REACTIONS_SETTLE_SECONDS if ready else None
+        self._connected_at = time() if ready else None
+
+    def message_is_live(self, date) -> bool:
+        """Whether a new message is arriving now, rather than TDLib handing
+        over what was missed during a start or a network drop: the connection
+        has settled, and the message is not dated well before it came up."""
+        connected_at = self._connected_at
+        return (self._reactions_live() and connected_at is not None
+                and (type(date) is not int or date >= connected_at - CATCH_UP_SECONDS))
+
+    def _reactions_live(self) -> bool:
+        """Whether a change of unread reactions is happening now, rather than
+        catching up after the start or a reconnection."""
+        live_after = self._reactions_live_after
+        return (self.authorization_state == "authorizationStateReady"
+                and live_after is not None and monotonic() >= live_after)
 
     def _emit_send_outcome(self, kind, response):
         message = response.get("message") or {}

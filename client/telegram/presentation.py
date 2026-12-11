@@ -13,6 +13,7 @@ from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 from .call_history import call_label
 from .membership_messages import CONTACT_REGISTERED, is_membership_message, membership_text
 from .models import ChatPreview, MessagePreview
+from .reactions import known_reactor_names, reaction_parts, row_clause, sender_dict
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,10 +28,28 @@ def posted_by_channel(chat, message) -> bool:
                 and message.sender_id == chat.key.chat_id)
 
 
+def own_label(window) -> str:
+    label = getattr(window, "self_reference_label", None)
+    return label() if label else window.i18n.t("ui_self_reference_eu")
+
+
+def reactor_name(service, key) -> str:
+    return service.member_name(sender_dict(key)) if service is not None else ""
+
+
+def message_reaction_parts(panel, message) -> list[str]:
+    """Each emoji with the names of everyone who used it, when TDLib named
+    them all, else with its count (WhatsApp's wording)."""
+    service = panel._service
+    own_user_id = getattr(service, "own_user_id", None)
+    label = own_label(panel.main_window)
+    return reaction_parts(message, panel.i18n.t, lambda detail: known_reactor_names(
+        detail, own_user_id, lambda key: reactor_name(service, key), label))
+
+
 def sender_label(window, service, chat, message) -> str:
     if message.is_outgoing:
-        label = getattr(window, "self_reference_label", None)
-        return label() if label else window.i18n.t("ui_self_reference_eu")
+        return own_label(window)
     if posted_by_channel(chat, message):
         return ""  # The channel's name is already the name of its list.
     if message.sender_id is not None and service is not None:
@@ -171,8 +190,7 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     # In a channel the counts keep changing, and each change would make a
     # screen reader read the focused post again.
     if message.reactions and not (chat is not None and chat.is_channel):
-        reactions = ", ".join(f"{emoji}, {count} {i18n.t('total_label')}" for emoji, count in message.reactions)
-        row += f". {i18n.t('reactions_label')} {reactions}."
+        row += row_clause(message_reaction_parts(panel, message), i18n.t)
     return row
 
 

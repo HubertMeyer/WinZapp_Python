@@ -6,6 +6,7 @@ import wx
 
 from .list_rows import focused_index
 from .models import message_from_td
+from .panel_read_state import TelegramReadStateMixin
 
 
 def merge_history(messages, incoming, deleted):
@@ -14,7 +15,7 @@ def merge_history(messages, incoming, deleted):
     return sorted(by_id.values(), key=lambda message: (message.date, message.message_id))
 
 
-class TelegramHistoryMixin:
+class TelegramHistoryMixin(TelegramReadStateMixin):
     def _reset_history(self):
         self._cancel_history_refresh()
         self._history_generation += 1
@@ -80,6 +81,8 @@ class TelegramHistoryMixin:
         self._messages = merge_history(self._messages, page, self._removed_message_ids)
         self._history_ready = True
         self._refresh_messages()
+        if opening:
+            self._read_chat_on_open()
         if self._status_key == "telegram_loading_messages":
             self._set_status("telegram_connected" if self._messages else "telegram_no_messages", announce=False)
         if opening and 0 < len(self._messages) < 5:

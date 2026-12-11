@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Rândul unui mesaj Telegram spune cine a reacționat, iar butonul Reacții de sub listă îi arată pe toți. Alt+Shift+E citește reacțiile recente, iar o reacție la mesajul tău este anunțată ca în WhatsApp. Deschiderea unei conversații Telegram o marchează ca citită și pe celelalte dispozitive.
+
 - Alt+Shift+S dezactivează sunetul unei conversații Telegram pentru perioada aleasă sau îi reactivează notificările. Rândurile acestor conversații spun acest lucru, în lista comună pentru ambele servicii.
 
 - Canalele Telegram: Ctrl+Shift+D deschide Informații despre canal. Dacă poți modifica un canal, îi editezi numele, descrierea și reacțiile permise. Alt+Shift+D pe o postare adaugă la informațiile mesajului vizualizările, redirecționările și comentariile.

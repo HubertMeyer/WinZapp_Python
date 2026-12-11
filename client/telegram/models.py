@@ -10,6 +10,7 @@ from .channel_info import can_change_channel_info
 from .chat_mute import raw_chat_is_muted
 from .membership_messages import membership_user_ids
 from .message_links import message_links
+from .reactions import ReactionDetail, reaction_fields
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +141,10 @@ class MessagePreview:
     mime_type: str = ""
     membership_user_ids: tuple[int, ...] = ()
     chosen_reactions: tuple[str, ...] = ()
+    reaction_details: tuple[ReactionDetail, ...] = ()
+    can_list_reactions: bool = False
+    reaction_tags: bool = False
+    unread_reactions: tuple[tuple[str, tuple[str, int]], ...] = ()
     content_detail: str = ""
     via_bot_id: int | None = None
 
@@ -365,6 +370,7 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         call=call_record(content, bool(raw.get("is_outgoing"))),
         membership_user_ids=membership_user_ids(raw),
         chosen_reactions=chosen_reactions,
+        **reaction_fields(raw),
         content_detail=preview_detail(content_type, content),
         via_bot_id=raw.get("via_bot_user_id") if isinstance(raw.get("via_bot_user_id"), int) else None,
     )

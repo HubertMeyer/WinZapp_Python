@@ -19,12 +19,13 @@ from .panel_mute import muted_row_label
 from .panel_operations import accepts
 from .panel_search import filter_chats
 from .presentation import Row, chat_label, message_label, timeline_rows, timeline_unread
+from .panel_read_state import TelegramReadStateMixin
 from ui.clipboard_text import read_clipboard_text
 from ui.conversation_panel.typing_row import typing_row_enabled
 from ui.unread_navigation import move_to_unread, play_unread_boundary
 
 
-class TelegramChatsMixin:
+class TelegramChatsMixin(TelegramReadStateMixin):
     def _init_chat_view(self):
         self._chat_rows = []
         self._message_rows = []
@@ -374,7 +375,9 @@ class TelegramChatsMixin:
             return
 
         last_id = self._current_chat.last_read_inbox_id
-        message_ids = [message.message_id] if not message.is_outgoing else []
+        # Your own message is viewed for its unread reactions: that is what
+        # clears Telegram's "new reaction" mark, here and on your other devices.
+        message_ids = [message.message_id] if not message.is_outgoing or message.unread_reactions else []
         # Consume hidden service notices up to the focused message. At the
         # visible end, include any trailing notices from the current page.
         at_end = not any(row.message is not None for row in self._message_rows[index + 1:])
@@ -383,7 +386,8 @@ class TelegramChatsMixin:
                       and last_id < item.message_id and (item.message_id <= message.message_id or at_end)]
         message_ids.extend(hidden_ids)
         if message_ids:
-            target = message.key, tuple(sorted(message_ids))
+            # New reactions to the same message of yours are viewed again.
+            target = message.key, tuple(sorted(message_ids)), message.unread_reactions if message.is_outgoing else ()
             if target != self._last_viewed_message:
                 self._last_viewed_message = target
                 self._service.view_messages(target[0], list(target[1]))
@@ -617,6 +621,7 @@ class TelegramChatsMixin:
                 self._drafts[key] = (draft, self._reply_to)
             else:
                 self._drafts.pop(key, None)
+            self._read_before_closing()
             self._service.close_chat(key)
         self._current_chat = None
         self._refresh_mention_buttons()

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- A linha de uma mensagem do Telegram diz quem reagiu, e o botão Reações abaixo da lista mostra todos. Alt+Shift+E lê as reações recentes, e uma reação à sua mensagem é anunciada como no WhatsApp. Abrir uma conversa do Telegram a marca como lida também nos seus outros dispositivos.
+
 - Alt+Shift+S silencia uma conversa do Telegram pelo tempo escolhido ou reativa as notificações dela. As linhas das conversas silenciadas indicam isso; em Todas as conversas, nos dois serviços.
 
 - Canais do Telegram: Ctrl+Shift+D abre Dados do canal. Se você pode alterar o canal, edita o nome, a descrição e as reações permitidas. Alt+Shift+D em uma publicação inclui visualizações, encaminhamentos e comentários nos dados da mensagem.

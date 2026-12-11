@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram mesaj satırı kimlerin tepki verdiğini söyler, listenin altındaki Tepkiler düğmesi hepsini gösterir. Alt+Shift+E son tepkileri okur, mesajınıza verilen tepki WhatsApp'taki gibi duyurulur. Bir Telegram sohbetini açmak onu diğer cihazlarınızda da okundu olarak işaretler.
+
 - Alt+Shift+S bir Telegram sohbetini seçtiğiniz süre için sessize alır veya bildirimlerini yeniden açar. Sessize alınan sohbetlerin satırları bunu belirtir; Tüm sohbetler listesinde her iki hizmet için de geçerlidir.
 
 - Telegram kanalları: Ctrl+Shift+D Kanal bilgisi penceresini açar. Kanalı değiştirme yetkiniz varsa adını, açıklamasını ve izin verilen tepkileri düzenleyebilirsiniz. Bir gönderide Alt+Shift+D görüntülenme, iletme ve yorum sayılarını da gösterir.

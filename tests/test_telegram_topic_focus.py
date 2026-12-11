@@ -279,6 +279,7 @@ def test_other_bot_preview_and_delayed_focus_do_not_enter_current_history():
     panel = SimpleNamespace(account_id="local", _current_chat=SimpleNamespace(key=key, last_preview=foreign),
                             _history_is_current=lambda *args: True, _history_ready=False, _history_dirty=False,
                             _removed_message_ids=set(), _messages=[], _refresh_messages=Mock(), _status_key="",
+                            _read_chat_on_open=Mock(),
                             _pending_message_jump=jump, messages_list=Mock(HasFocus=lambda: False),
                             IsShownOnScreen=lambda: True)
     panel._history_page = lambda future, key: TelegramHistoryMixin._history_page(panel, future, key)

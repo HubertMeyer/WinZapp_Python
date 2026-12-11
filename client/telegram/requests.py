@@ -125,8 +125,13 @@ def available_reactions(key: ChatKey, message_id: int) -> dict:
 def view_messages(key: ChatKey, message_ids: list[int], *, force_read=False) -> dict:
     if not message_ids or any(value <= 0 for value in message_ids):
         raise ValueError("invalid viewed messages")
-    return {"@type": "viewMessages", "chat_id": _chat_id(key),
-            "message_ids": message_ids, "force_read": force_read}
+    request = {"@type": "viewMessages", "chat_id": _chat_id(key),
+               "message_ids": message_ids, "force_read": force_read}
+    if key.topic_id is not None:
+        # Read in the topic only; guessed from the chat, the whole forum up
+        # to these messages would be read.
+        request["source"] = {"@type": "messageSourceForumTopicHistory"}
+    return request
 
 
 def download_file(file_id: int, *, wait: bool = False) -> dict:

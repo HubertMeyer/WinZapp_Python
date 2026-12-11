@@ -13012,7 +13012,8 @@ msgstr ""
 "&Usar reacciones rápidas fijas: elegir el emoji de cada una de las 12 "
 "posiciones, en lugar de ordenarlas por las más usadas"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_reactions.py
 #: client/ui/conversation_panel/message_list.py
 #: client/ui/conversation_panel/message_rendering.py
 #: client/ui/conversations.py
@@ -19302,6 +19303,13 @@ msgctxt "telegram_reactions"
 msgid "Reactions"
 msgstr "Reacciones"
 
+#. Reactions list: people Telegram does not name
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_reactions_others"
+msgid "Others who reacted with {emoji}: {count}."
+msgstr "Otras personas que reaccionaron con {emoji}: {count}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_received"
 msgid "Received"
@@ -19677,7 +19685,7 @@ msgctxt "token_save_failed"
 msgid "Failed to save the user token."
 msgstr "Error al guardar el token de usuario."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/message_list.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "total_label"

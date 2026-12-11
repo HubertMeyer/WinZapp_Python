@@ -9,6 +9,8 @@ from ui.dialogs.confirmation_prefs import CONFIRM_CLEAR_CHAT, confirmation_enabl
 from ui.dialogs.delete_chat_confirm import confirm_delete_chat
 
 from .list_rows import focus_row, focused_index
+from .panel_reactions import read_chat_reactions
+from .reactions import reactions_left_unread
 from .requests import chat_list
 
 
@@ -187,7 +189,10 @@ class TelegramChatActionsMixin:
         if chat is None or chat.key in self._chat_update_pending:
             return
         service = self._service
-        mark_read = bool(chat.is_marked_as_unread or chat.unread_count)
+        # A chat with only reactions you have not seen is marked read too.
+        mark_read = bool(chat.is_marked_as_unread or chat.unread_count or reactions_left_unread(service, chat.key))
+        if mark_read:
+            read_chat_reactions(service, chat.key)
 
         def set_marker():
             if mark_read and not chat.is_marked_as_unread:

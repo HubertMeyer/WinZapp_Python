@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Wiersz wiadomości Telegrama podaje, kto zareagował, a przycisk Reakcje pod listą pokazuje wszystkich. Alt+Shift+E czyta ostatnie reakcje, a o reakcji na twoją wiadomość WinZapp mówi tak jak w WhatsAppie. Otwarcie czatu Telegrama oznacza go jako przeczytany także na innych urządzeniach.
+
 - Alt+Shift+S wycisza czat Telegrama na wybrany czas albo przywraca jego powiadomienia. Wiersze wyciszonych czatów o tym mówią, a we Wszystkich rozmowach dotyczy to obu komunikatorów.
 
 - Kanały Telegrama: Ctrl+Shift+D otwiera Informacje o kanale. Jeśli możesz zmieniać kanał, edytujesz jego nazwę, opis i dozwolone reakcje. Alt+Shift+D na wpisie podaje też liczbę wyświetleń, przekazań i komentarzy.

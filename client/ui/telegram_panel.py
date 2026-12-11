@@ -123,6 +123,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._init_presence()
         self._init_chat_search()
         self._init_message_actions()
+        self._init_reactions()
         self._init_voice()
         self._init_playback()
         self._build_ui()
@@ -450,6 +451,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                 play_message_sound(self, event.data)
             except Exception:
                 logging.debug("Telegram could not play the message notification sound", exc_info=True)
+        elif event.kind == "unread_reactions":
+            self._on_unread_reactions(event.data or {})
         elif event.kind == "presence" and self._active_chat_filter() == "online":
             self._schedule_chat_refresh()
         elif event.kind in ("message", "message_changed"):
@@ -477,6 +480,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     if self._unread_after is None:
                         self._unread_after = self._current_chat.last_read_inbox_id
                     self._unread_hint = max(1, self._unread_hint)
+                    self._read_arrived_message(data.get("id"), data.get("date"))
                 self._history_dirty = True
                 if self.IsShownOnScreen() and self.messages_pane.IsShown():
                     self._schedule_history_refresh()
@@ -631,6 +635,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._reset_presence()
         self._init_forum_view()
         self._reaction_pending = False
+        self._unread_reaction_tracker.clear()
         self._adding_contact.clear()
         self._saving_to_telegram = False
         self._voice_recognition.clear()

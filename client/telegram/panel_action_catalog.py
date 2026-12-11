@@ -18,6 +18,7 @@ from .panel_message_view import telegram_transcription_available
 from .panel_translation import configured_translation, telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
 from .presentation import posted_by_channel
+from .reactions import reactions_left_unread
 
 
 SHARED_CHAT_ACTIONS = frozenset((
@@ -151,7 +152,8 @@ class TelegramActionCatalogMixin:
                    args=("phone", view), submenu="telegram_share_menu"),
             Action("chat_pin", "unpin_chat" if chat and chat.is_pinned else "pin_chat", "_toggle_chat_pin",
                    idle, ("chats.ID_PIN_LIST",), args=(view,)),
-            Action("chat_read", "mark_as_read" if chat and (chat.unread_count or chat.is_marked_as_unread)
+            Action("chat_read", "mark_as_read" if chat and (chat.unread_count or chat.is_marked_as_unread
+                                                            or reactions_left_unread(self._service, chat.key))
                    else "mark_as_unread", "_toggle_chat_read", idle, ("chats.ID_TOGGLE_READ_LIST",), args=(view,)),
             self._mute_action(chat, view),
             Action("chat_archive", "unarchive_chat" if chat and chat.archived else "archive_chat", "_move_chat_archive",

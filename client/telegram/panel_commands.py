@@ -17,9 +17,12 @@ from .panel_mute import TelegramMuteMixin
 from .panel_operations import accepts
 from .panel_quick_chats import TelegramQuickChatsMixin
 from .panel_bookmarks import TelegramBookmarksMixin
+from .panel_reactions import TelegramReactionsMixin
 
 
-MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_attachment", "speed")
+# In Tab order after the message list and its links; Reactions first, as it
+# belongs to the message rather than to what it contains.
+MESSAGE_ROW_BUTTONS = ("reactions", "bot_buttons", "open_attachment", "speed")
 _LIST_KEYS = (wx.WXK_UP, wx.WXK_DOWN, wx.WXK_LEFT, wx.WXK_RIGHT, wx.WXK_HOME, wx.WXK_END,
               wx.WXK_PAGEUP, wx.WXK_PAGEDOWN)
 
@@ -39,8 +42,8 @@ def telegram_chord(event):
     return mod, key
 
 
-class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramMuteMixin,
-                            TelegramActionCatalogMixin):
+class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramReactionsMixin,
+                            TelegramMuteMixin, TelegramActionCatalogMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -124,6 +127,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             *(Action(key, label, "_jump_unread_message", self._current_chat is not None,
                      (key,), list_only=True, args=(direction,))
               for key, label, direction in UNREAD_MESSAGE_SHORTCUTS),
+            *self._reaction_actions(selected),
             *self._selected_message_actions(selected, properties),
             *self._telegram_bookmark_actions(selected),
             # Native, so that where one cannot attach the shortcut does not reach Switch account.
@@ -212,6 +216,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         label = self.i18n.t(action.label).replace("&", "")
         if action.label.startswith("shortcut_") and ": " in label:
             return label.split(": ", 1)[1]
+        if action.label == "recent_reactions":
+            # "Recent reactions:" heads WhatsApp's spoken list; here it names a command.
+            return label.rstrip(": ")
         return label
 
     def _action_bindings(self, action):
@@ -348,9 +355,11 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                 layout_changed = self._refresh_bot_button_list(action.enabled) or layout_changed
                 continue
             if button is not None:
-                label = self._action_label(action)
+                label = self._reactions_button_label() if action.name == "reactions" else self._action_label(action)
                 if button.GetLabel() != label:
                     button.SetLabel(label)
+                    # Who reacted changes its length, so it is laid out again, as in WhatsApp.
+                    layout_changed = layout_changed or action.name == "reactions"
                 shown = self._action_button_shown(action)
                 if action.name == "speed":
                     shown = self._speed_button_visible()

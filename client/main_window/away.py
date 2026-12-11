@@ -132,6 +132,12 @@ class AwayMixin:
         logging.info("[away] back")
         self._sync_online_presence()
         self._read_open_conversation_after_away()
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None:
+            try:
+                telegram.read_open_chat_after_away()
+            except Exception:
+                logging.exception("[away] could not read the open Telegram chat")
 
     def _read_open_conversation_after_away(self):
         """What landed in the open conversation while away is read now."""
