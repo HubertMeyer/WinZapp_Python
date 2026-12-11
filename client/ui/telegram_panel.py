@@ -49,13 +49,14 @@ from telegram.panel_mentions import TelegramMentionsMixin
 from telegram.panel_auto_translation import TelegramAutoTranslationMixin
 from telegram.panel_voice import TelegramVoiceMixin
 from telegram.message_notice import MessageNotices
+from telegram.pasted_pictures import discard_old
 from telegram.reaction_notice import window_in_front
 from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
 from telegram.tdjson import TdJsonTransport
 from telegram.toasts import clear_all_toasts
 from telegram.unread_badge import TelegramUnreadBadgeMixin
-from ui.accessible import (AccessibleConversationFilter, AccessibleName as _AccessibleName,
+from ui.accessible import (AccessibleConversationFilter, AccessibleEmojiButton, AccessibleName as _AccessibleName,
                            AccessibleNewConversationButton, CompatListBoxMessagesCtrl)
 from ui.telegram_calls_pane import TelegramCallsPane
 from version import __version__
@@ -208,6 +209,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._build_bot_sponsor(message_sizer)
         self.chat_heading = wx.StaticText(self.messages_pane, label="")
         message_sizer.Add(self.chat_heading, 0, wx.EXPAND | wx.ALL, 5)
+        self._init_find(self.messages_pane, message_sizer)
         self._message_list_mode = self._configured_list_mode()
         self.messages_list = self._new_messages_list(self._message_list_mode)
         self._message_sizer = message_sizer
@@ -225,10 +227,12 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.composer.Bind(wx.EVT_TEXT_ENTER, self._on_send_text)
         self.composer.Bind(wx.EVT_TEXT, self._on_telegram_composer_changed)
         self.composer.Bind(wx.EVT_TEXT, self._on_composer_text)
+        self.composer.Bind(wx.EVT_TEXT_PASTE, self._on_paste)
         self.composer.Bind(wx.EVT_KEY_DOWN, self._composer_key)
         message_sizer.Add(self.composer, 0, wx.EXPAND | wx.ALL, 5)
         self._init_telegram_mentions(self.messages_pane, message_sizer)
         self._init_inline_bots(self.messages_pane, message_sizer)
+        self._init_attachments(self.messages_pane, message_sizer)
         actions = wx.WrapSizer(wx.HORIZONTAL)
         self.send_button = wx.Button(self.messages_pane, label=i18n.t("send_message"))
         self.send_button.Bind(wx.EVT_BUTTON, self._on_send_text)
@@ -251,9 +255,15 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                 message_sizer.Insert(row_actions_index + index, button, 0, flags, 5)
             else:
                 actions.Add(button, 0, wx.ALL, 4)
+        # As in WhatsApp, Emoji comes first after the field.
+        emoji = self._action_buttons["emoji"]
+        emoji.SetAccessible(AccessibleEmojiButton())
+        emoji.MoveBeforeInTabOrder(self.send_button)
+        actions.Detach(emoji)
+        actions.Insert(0, emoji, 0, wx.ALL, 4)
         # Right after Send, in this order: Record takes the place of Send while the
         # field is empty, and a recording keeps its controls next to the field.
-        previous, position = self.send_button, 1
+        previous, position = self.send_button, 2
         for name in ("record", "pause_voice", "send_voice", "discard_voice", "attach"):
             if (button := self._action_buttons.get(name)) is not None:
                 actions.Detach(button)
@@ -302,6 +312,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
 
     def _on_messages_focus(self, event):
         event.Skip()
+        self._release_held_reply()
         index = focused_index(self.messages_list)
         self._play_unread_cue(index)
         self._view_focused_message(index)
@@ -428,6 +439,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         if not self._voice_keeps_chat():
             self._show_pane("auth")
         self._set_status("telegram_connecting")
+        discard_old()
         try:
             api_id, api_hash = self._credentials
             session = TelegramSession(data_path())
@@ -521,6 +533,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         elif event.kind in ("sent", "send_failed"):
             data = event.data or {}
             if event.kind == "sent":
+                self._pasted_picture_sent(data)
                 self._delete_sent_voice(data.get("chat_id"), data.get("old_message_id"))
             if (event.kind == "sent" and data.get("content_type") == "messageText"
                     and data.get("topic_id") and data.get("chat_id")):
@@ -691,6 +704,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._cancel_chat_refresh()
         self._cancel_online_filter_refresh()
         self._drop_selections()
+        self._drop_staged_files()
         self._bulk_sends = {}
         self._init_call_history()
         self.calls_pane.reset()
@@ -753,6 +767,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.public_search_button.SetLabel(i18n.t("telegram_search_public"))
         self.new_chat_button.SetLabel(i18n.t("new_conversation"))
         self.chat_filter_button.SetLabel(i18n.t("conv_filter_label"))
+        self._refresh_attachment_labels()
+        self._refresh_find_labels()
         chat_list_key = CHAT_LISTS[self._open_list]
         self.chats_accessible.label = i18n.t(chat_list_key)
         self.messages_accessible.label = i18n.t("messages")

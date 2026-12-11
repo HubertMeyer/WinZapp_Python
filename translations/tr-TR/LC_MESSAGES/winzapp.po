@@ -503,7 +503,7 @@ msgid "Add members to group"
 msgstr "Gruba üye ekle"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/status_panel.py
-#: client/ui/conversations.py
+#: client/telegram/panel_attachments.py client/ui/conversations.py
 msgctxt "add_more_files"
 msgid "Add more &files"
 msgstr "Daha fazla &dosya ekle"
@@ -2129,6 +2129,7 @@ msgid "WPPConnect version outdated"
 msgstr "WPPConnect sürümü eski"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/sync.py
+#: client/telegram/panel_attachments.py
 #: client/ui/conversation_panel/attachments.py
 #: client/ui/conversation_panel/message_menu.py
 #: client/ui/dialogs/contact_removal.py client/ui/dialogs/new_contact.py
@@ -2206,7 +2207,8 @@ msgctxt "attachment_audio_file"
 msgid "Audio"
 msgstr "Ses"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py client/ui/conversations.py
 msgctxt "attachment_caption_hint"
 msgid "Add a caption..."
 msgstr "Açıklama ekleyin..."
@@ -4414,8 +4416,7 @@ msgctxt "channels_mute"
 msgid "M&ute notifications"
 msgstr "B&ildirimleri sessize al"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
-#: client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
 msgctxt "channels_muted"
 msgid "muted"
 msgstr "sessiz"
@@ -10014,6 +10015,7 @@ msgid "Could not send the file. Error: {error}"
 msgstr "Dosya gönderilemedi. Hata: {error}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
 #: client/ui/conversation_panel/attachments.py
 #, python-brace-format
 msgctxt "media_too_large"
@@ -10322,7 +10324,7 @@ msgctxt "message_recovered_from_quote_label"
 msgid "(recovered from a reply)"
 msgstr "(bir yanıttan kurtarıldı)"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
 #: client/ui/conversation_panel/message_search.py
 msgctxt "message_search_cleared"
 msgid "Message search cleared"
@@ -10548,7 +10550,7 @@ msgid "Mute for how long?"
 msgstr "Ne kadar süreyle sessize alınsın?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
-#: client/main_window/chat_list.py client/telegram/panel_chats.py
+#: client/main_window/chat_list.py
 msgctxt "muted"
 msgid "muted"
 msgstr "sessize alındı"
@@ -13066,7 +13068,7 @@ msgid "This chat was locked on your phone, so it was closed."
 msgstr "Bu sohbet telefonunuzda kilitlendiği için kapatıldı."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/status_tab/status_composer.py
+#: client/status_tab/status_composer.py client/telegram/panel_attachments.py
 #: client/ui/conversation_panel/attachments.py
 msgctxt "remove_attachment"
 msgid "Remove attachment"
@@ -13446,8 +13448,7 @@ msgctxt "search_conversations"
 msgid "Search chats"
 msgstr "Sohbetlerde ara"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_media_browser.py client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
 msgctxt "search_in_conv"
 msgid "Search in chat"
 msgstr "Sohbette ara"
@@ -13468,7 +13469,7 @@ msgctxt "search_next_result"
 msgid "Next result"
 msgstr "Sonraki sonuç"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
 #: client/ui/conversation_panel/message_search.py
 msgctxt "search_no_results"
 msgid "No results found."
@@ -13507,7 +13508,7 @@ msgctxt "search_prev_result"
 msgid "Previous result"
 msgstr "Önceki sonuç"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
 #: client/ui/conversation_panel/message_search.py
 #, python-brace-format
 msgctxt "search_result"
@@ -13602,7 +13603,8 @@ msgctxt "self_chat_name"
 msgid "Me (messages to myself)"
 msgstr "Kendim (kendime mesajlar)"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py client/ui/conversations.py
 #: client/ui/dialogs/attach_contact_dialog.py
 #: client/ui/dialogs/new_poll_dialog.py
 msgctxt "send_attachment"
@@ -13619,8 +13621,8 @@ msgstr ""
 " WinZapp'i ve WhatsApp bağlantısını güncelleyip tekrar deneyin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_long_text.py client/ui/conversations.py
-#: client/ui/telegram_panel.py
+#: client/telegram/panel_attachments.py client/telegram/panel_long_text.py
+#: client/ui/conversations.py client/ui/telegram_panel.py
 msgctxt "send_message"
 msgid "Send message"
 msgstr "Mesaj gönder"
@@ -18062,11 +18064,6 @@ msgctxt "telegram_attachment"
 msgid "Telegram attachment"
 msgstr "Telegram eki"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
-msgctxt "telegram_attachment_caption"
-msgid "Attachment caption (optional)"
-msgstr "Ek açıklaması (isteğe bağlı)"
-
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_attachment_open_failed"
 msgid "Could not open the attachment. Use Save attachment if available."
@@ -18368,13 +18365,28 @@ msgctxt "telegram_calls_list_ongoing"
 msgid "Ongoing calls"
 msgstr "Devam eden aramalar"
 
+#. Keyboard help: Escape while files wait to be sent
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_cancel_attachments"
+msgid "Cancel sending files"
+msgstr "Dosya göndermekten vazgeç"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_cancel_reply"
 msgid "Cancel reply"
 msgstr "Yanıtı iptal et"
 
+#. Spoken when a folder, or a file that was deleted meanwhile, is pasted into
+#. a Telegram chat; {names} lists them
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_long_text.py
+#: client/telegram/panel_attachments.py
+#, python-brace-format
+msgctxt "telegram_cannot_be_sent"
+msgid "Cannot be sent: {names}"
+msgstr "Gönderilemiyor: {names}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
 msgctxt "telegram_caption_sent_separately"
 msgid ""
 "The caption is too long for Telegram. It will be sent as text before the "
@@ -18621,11 +18633,6 @@ msgstr ""
 "yeniden deneyin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
-msgctxt "telegram_choose_attachment"
-msgid "Choose a file to send"
-msgstr "Gönderilecek dosyayı seçin"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 msgctxt "telegram_choose_reaction"
 msgid "Choose a reaction"
 msgstr "Bir tepki seçin"
@@ -18831,6 +18838,31 @@ msgstr "E-posta adresi"
 msgctxt "telegram_email_code"
 msgid "Email login code"
 msgstr "E-posta giriş kodu"
+
+#. Spoken when files chosen or pasted cannot be sent in this Telegram chat;
+#. {names} lists the files
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+#, python-brace-format
+msgctxt "telegram_files_not_allowed"
+msgid "This chat does not accept files of this kind: {names}"
+msgstr "Bu sohbet bu tür dosyaları kabul etmiyor: {names}"
+
+#. Spoken when Telegram refused files; {names} lists them
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+#, python-brace-format
+msgctxt "telegram_files_not_sent"
+msgid "Telegram did not send: {names}"
+msgstr "Telegram şunları göndermedi: {names}"
+
+#. Spoken when a command cannot be used in a Telegram chat because files
+#. chosen there are not sent yet
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+msgctxt "telegram_files_waiting"
+msgid "First send the attached files or press Escape to cancel them."
+msgstr "Önce ekli dosyaları gönderin veya Escape ile vazgeçin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_filter_bots"
@@ -19651,6 +19683,11 @@ msgctxt "telegram_search_public"
 msgid "Search Telegram"
 msgstr "Telegram'da ara"
 
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
+msgctxt "telegram_searching"
+msgid "Searching..."
+msgstr "Aranıyor..."
+
 #. Telegram F1 and Ctrl+F1 help, for the chat list and the message list
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_selection_help"
@@ -19741,6 +19778,18 @@ msgstr "Kişi"
 msgctxt "telegram_signed_out"
 msgid "You have been signed out of Telegram."
 msgstr "Telegram oturumunuz kapatıldı."
+
+#. Shown when several files are about to be sent to a Telegram group with slow
+#. mode
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+msgctxt "telegram_slow_mode_files"
+msgid ""
+"Slow mode is on in this group, so you can send only one file at a time. "
+"Remove the other files."
+msgstr ""
+"Bu grupta yavaş mod açık, bu yüzden bir seferde yalnızca bir dosya "
+"gönderebilirsiniz. Diğer dosyaları kaldırın."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_long_text.py
@@ -25570,6 +25619,14 @@ msgstr "&Evet"
 msgctxt "yesterday_at"
 msgid "Yesterday at {time}"
 msgstr "Dün {time}"
+
+#~ msgctxt "telegram_attachment_caption"
+#~ msgid "Attachment caption (optional)"
+#~ msgstr "Ek açıklaması (isteğe bağlı)"
+
+#~ msgctxt "telegram_choose_attachment"
+#~ msgid "Choose a file to send"
+#~ msgstr "Gönderilecek dosyayı seçin"
 
 #~ msgctxt "pinned_messages_choose"
 #~ msgid "Select a pinned message and press Enter to go to it in the history."

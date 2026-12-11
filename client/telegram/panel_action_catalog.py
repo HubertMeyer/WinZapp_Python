@@ -128,6 +128,16 @@ class TelegramActionCatalogMixin:
         return Action("auto_translation", label or "translation_auto_on", "_toggle_telegram_auto_translation",
                       bool(label and self._service), args=(view,))
 
+    def _chat_list_actions(self, ready):
+        # About the whole list, so by its controls rather than in a chat's menu.
+        # In an open chat too, as in WhatsApp.
+        return (
+            Action("new_chat", "new_conversation", "_on_new_telegram_chat", ready and not self._voice_pending(),
+                   ("chats.ID_CTRL_N",), context=False),
+            Action("search_chats", "search_conversations", "_focus_chat_search", ready, ("chats.ID_CTRL_F",),
+                   context=False),
+        )
+
     def _chat_actions(self, view="chats"):
         chat = self._selected_chat() if view == "chats" else self._chat_in_view(view)
         profile = self._profile_for(view)
@@ -138,11 +148,7 @@ class TelegramActionCatalogMixin:
             Action("paste_chat_text", "paste_text_in_chat", "_paste_selected_chat_text",
                    view == "chats" and ready and self._can_paste_chat_text(chat),
                    ("chats.paste_text",), chat_list_only=True),
-            # About the whole list, so by its controls rather than in a chat's menu.
-            Action("new_chat", "new_conversation", "_on_new_telegram_chat", ready and not self._voice_pending(),
-                   ("chats.ID_CTRL_N",), context=False),
-            Action("search_chats", "search_conversations", "_focus_chat_search", ready, ("chats.ID_CTRL_F",),
-                   context=False),
+            *self._chat_list_actions(ready),
             *(Action(key, label, "_jump_unread_chat", ready, (key,), chat_list_only=True,
                      args=(direction,)) for key, label, direction in UNREAD_CHAT_SHORTCUTS),
             Action("search_public", "telegram_search_public", "_on_search_public", ready, context=False),
@@ -257,14 +263,16 @@ class TelegramActionCatalogMixin:
             Action("add_contact", "add_contact", "_on_add_contact",
                    self._can_add_contact(contact_profile), args=(contact_view,)),
             # Ctrl+Shift+D, as in a WhatsApp chat, unless it discards a recording.
-            Action("group_info", profile_title(chat), "_on_profile", bool(group or channel and self._service),
+            Action("group_info", profile_title(chat), "_on_profile",
+                   bool(group or channel and self._service or self._profile_for("current")),
                    () if self._voice_pending() else ("messages.ID_CTRL_SHIFT_D",), args=("current",)),
             self._people_action(chat, "current", bool(self._service)),
             *self._forum_actions(chat),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=("current",)),
             Action("sender_media", "telegram_sender_media", "_browse_sender_media",
                    bool(media_sender(selected) and not channel_post)),
-            Action("search_in_chat", "search_in_conv", "_search_in_telegram_chat", bool(chat), ("messages.ID_CTRL_SHIFT_F",)),
+            Action("search_in_chat", "search_in_conv", "_open_find", bool(chat), ("messages.ID_CTRL_SHIFT_F",)),
+            *self._chat_list_actions(bool(self._service)),
             self._group_membership_action(chat, "current"),
             self._mute_action(chat, "current"),
             Action("chat_clear", "clear_chat", "_clear_chat", self._can_clear_chat(chat), ("messages.ID_CTRL_SHIFT_L",),

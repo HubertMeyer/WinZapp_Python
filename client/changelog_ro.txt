@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Într-o conversație Telegram, Ctrl+Shift+A atașează mai multe fișiere deodată, iar Ctrl+V lipește fișiere sau o imagine, cu o singură descriere. Ctrl+. inserează un emoji, Ctrl+Shift+F caută în conversație, iar un răspuns la un mesaj vechi spune la ce răspunde.
+
 - Mesajele Telegram noi sunt citite și apar în notificările Windows după aceleași setări ca în WhatsApp și sunt numărate în titlul ferestrei și pe pictograma din zona de notificare. La o postare într-un canal care nu este deschis se aude doar sunetul. WinZapp anunță când conexiunea cu Telegram se pierde sau revine, iar modul offline se aplică și la Telegram.
 
 - În Telegram se pot selecta mai multe conversații sau mesaje cu aceleași taste ca în WhatsApp, începând cu Ctrl+Spațiu. Acțiunile în masă din meniul contextual și comenzile lor rapide se aplică atunci tuturor.

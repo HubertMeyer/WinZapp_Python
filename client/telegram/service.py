@@ -10,11 +10,12 @@ from threading import Event, Lock, Thread
 from typing import Callable
 
 from .chat_mute import TelegramMuteServiceMixin
+from .media_files import OutgoingFile
 from .models import ChatKey, ExternalReply, forum_topic_id
 from .reactions import unread_entries
 from .requests import (add_reaction, available_reactions, chat_request, close_chat, download_file,
                        forward_message, get_history, load_chats, message_request, open_chat,
-                       open_message_content, read_chat_list, send_document, send_inline_result, send_text,
+                       open_message_content, read_chat_list, send_file, send_inline_result, send_text,
                        send_voice_note, view_messages)
 from .service_directory import TelegramDirectoryMixin
 
@@ -246,10 +247,10 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
     def download_file(self, file_id: int, *, wait: bool = False) -> Future:
         return self.request(download_file(file_id, wait=wait))
 
-    def send_document(self, key: ChatKey, file_path: str, caption: str = "", *,
-                      reply_to: int | ExternalReply | None = None) -> Future:
+    def send_file(self, key: ChatKey, file: OutgoingFile, caption: str = "", *,
+                  reply_to: int | ExternalReply | None = None) -> Future:
         self._check_account(key)
-        return self.request(send_document(key, file_path, caption, reply_to=reply_to))
+        return self.request(send_file(key, file, caption, reply_to=reply_to))
 
     def send_voice_note(self, key: ChatKey, file_path: str, duration: int, *, reply_to: int | ExternalReply | None = None) -> Future:
         self._check_account(key)

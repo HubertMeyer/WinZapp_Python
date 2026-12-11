@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .bot_buttons import BotButton, message_bot_buttons
 from .call_history import CallRecord, call_record
@@ -148,6 +148,10 @@ class MessagePreview:
     unread_reactions: tuple[tuple[str, tuple[str, int]], ...] = ()
     content_detail: str = ""
     via_bot_id: int | None = None
+    reply_quote: str = ""  # The part of a message this one answers that its author chose.
+    reply_source: MessagePreview | None = None  # The message of another chat or topic that this one answers.
+    reply_author: str = ""  # Its author, where Telegram tells the name only.
+    link_preview: tuple[str, str] = ("", "")  # The title and description of the page the text links to.
 
 
 SENDING_FAILED = "messageSendingStateFailed"
@@ -384,4 +388,31 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         **reaction_fields(raw),
         content_detail=preview_detail(content_type, content),
         via_bot_id=raw.get("via_bot_user_id") if isinstance(raw.get("via_bot_user_id"), int) else None,
+        **_reply_fields(reply, key),
+        link_preview=_link_preview(content),
     )
+
+
+def _link_preview(content):
+    preview = content.get("link_preview") or {}
+    return preview.get("title") or "", (preview.get("description") or {}).get("text") or ""
+
+
+def _reply_fields(reply, key):
+    """What a message tells itself of the one it answers: the part quoted and,
+    from another chat or topic, its author and content."""
+    if reply.get("@type") != "messageReplyToMessage":
+        return {}
+    quote, origin = reply.get("quote") or {}, reply.get("origin") or {}
+    text = (quote.get("text") or {}).get("text") or ""
+    fields = {"reply_quote": text} if quote.get("is_manual") else {}
+    if origin:
+        kind = origin.get("@type")
+        sender = {"@type": "messageSenderUser", "user_id": origin.get("sender_user_id")} if kind == (
+            "messageOriginUser") else {"@type": "messageSenderChat", "chat_id": origin.get(
+                "sender_chat_id" if kind == "messageOriginChat" else "chat_id")}
+        source = message_from_td({"id": 0, "chat_id": reply.get("chat_id") or 0, "sender_id": sender,
+                                  "content": reply.get("content") or {}}, key.account_id)
+        fields.update(reply_source=replace(source, text=source.text or text),
+                      reply_author=origin.get("sender_name") or "")
+    return fields

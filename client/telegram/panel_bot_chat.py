@@ -238,8 +238,9 @@ class TelegramBotChatMixin:
             title = self.i18n.t("telegram_bot_commands")
             picked = choose(self, title, title, [Choice(command, label) for command, label in options])
             if picked and self._bot_chat_visible(service, chat.key):
-                self.composer.SetFocus()
-                self.composer.WriteText(picked[0])
+                field = self._writing_field()
+                field.SetFocus()
+                field.WriteText(picked[0])
 
         request = service.request({"@type": "getUserFullInfo", "user_id": profile.user_id})
         self._after_operation(request, display, valid=lambda: self._bot_chat_visible(service, chat.key))

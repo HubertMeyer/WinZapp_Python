@@ -303,7 +303,7 @@ def test_the_send_button_is_there_only_with_something_to_send(can_send, sending,
     panel = SimpleNamespace(
         _current_chat=ChatPreview(key, "News", "", 0, 0, can_send, "chatTypeSupergroup", is_channel=True),
         _sending=sending, _voice_pending=lambda: voice, _composer_has_text=lambda: bool(text.strip()),
-        _focus_after_hidden_button=Mock(), messages_pane=Mock(),
+        _staged_files=(), _focus_after_hidden_button=Mock(), messages_pane=Mock(),
         send_button=Mock(IsShown=lambda: not shown, IsEnabled=lambda: not enabled, HasFocus=lambda: True))
     TelegramPanel._refresh_send_button(panel)
     assert panel._composer_had_text == bool(text.strip())

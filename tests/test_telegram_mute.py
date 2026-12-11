@@ -18,7 +18,7 @@ from telegram.chat_mute import (
 )
 from telegram.models import ChatKey, ChatPreview, chat_from_td
 from telegram.panel_chats import TelegramChatsMixin
-from telegram.panel_mute import can_mute, mute_status, muted_row_label
+from telegram.panel_mute import can_mute, mute_status, suffixed_row_label
 from tests.test_telegram_panel_commands import Panel
 from tests.test_telegram_service import make_service
 from ui.combined_chats import CombinedChatsPanel
@@ -157,8 +157,8 @@ def test_set_chat_mute_sends_the_chats_whole_settings(service):
 
 
 def test_row_ends_with_whatsapps_muted_word_even_after_a_long_post():
-    assert muted_row_label("Anna Hello 12:00", "muted") == "Anna Hello 12:00 (muted)"
-    label = muted_row_label("News " + "a" * 900, "muted")
+    assert suffixed_row_label("Anna Hello 12:00", "muted") == "Anna Hello 12:00 (muted)"
+    label = suffixed_row_label("News " + "a" * 900, "muted")
     assert label.endswith(" (muted)") and utf16_units(label) <= ROW_TEXT_UNITS
     panel = SimpleNamespace(i18n=SimpleNamespace(t=lambda key: key), _activity_text=lambda chat, **_: "typing",
                             main_window=SimpleNamespace(settings={}), _open_list="chats", _service=None)

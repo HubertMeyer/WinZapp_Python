@@ -8,6 +8,7 @@ import wx
 
 from .list_rows import focused_index
 from .models import message_from_td
+from .panel_quotes import TelegramQuotesMixin
 from .panel_read_state import TelegramReadStateMixin
 from .panel_selection import TelegramSelectionMixin
 
@@ -24,7 +25,7 @@ MAX_UNREAD_FILL = 500
 MAX_FILL_PAGES = 6
 
 
-class TelegramHistoryMixin(TelegramReadStateMixin, TelegramSelectionMixin):
+class TelegramHistoryMixin(TelegramQuotesMixin, TelegramReadStateMixin, TelegramSelectionMixin):
     def _reset_history(self):
         self._cancel_history_refresh()
         self._history_generation += 1
@@ -45,6 +46,7 @@ class TelegramHistoryMixin(TelegramReadStateMixin, TelegramSelectionMixin):
         self._quote_path = []
         self._filter_jump_token = None
         self._removed_message_ids = set()
+        self._reset_quotes()
         self._messages = []
 
     def _schedule_history_refresh(self):

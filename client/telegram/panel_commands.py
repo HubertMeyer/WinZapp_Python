@@ -7,13 +7,16 @@ import wx
 from core.keyboard_shortcuts import SECTION, binding_for
 from core.reaction_shortcuts import THUMBS_UP
 from core.shortcut_catalog import SHORTCUTS, UNREAD_MESSAGE_SHORTCUTS
+from ui.dialogs.emoji_picker import choose_and_insert_emoji
 from ui.shortcut_bindings import event_chord, make_shortcut_table
 from ui.shortcut_names import shortcut_name
 
 from .list_rows import focus_row, focused_index
 from .panel_action_catalog import Action, TelegramActionCatalogMixin
+from .panel_attachments import attachable_kinds
 from .panel_bulk_chats import TelegramBulkChatsMixin
 from .panel_bulk_messages import TelegramBulkMessagesMixin
+from .panel_find import TelegramFindMixin
 from .panel_message_actions import copy_allowed, message_identity
 from .panel_mute import TelegramMuteMixin
 from .panel_operations import accepts
@@ -53,7 +56,7 @@ def _keeps_to_list(chord):
 
 class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramReactionsMixin,
                             TelegramMuteMixin, TelegramBulkMessagesMixin, TelegramBulkChatsMixin,
-                            TelegramUnavailableKeysMixin, TelegramActionCatalogMixin):
+                            TelegramUnavailableKeysMixin, TelegramFindMixin, TelegramActionCatalogMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -111,7 +114,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         selected = self._selected_message()
         can_send = bool(self._service and self._current_chat and accepts(self._current_chat, "messageText"))
         can_voice = bool(self._service and self._current_chat and accepts(self._current_chat, "messageVoiceNote"))
-        can_document = bool(self._service and self._current_chat and accepts(self._current_chat, "messageDocument"))
+        can_attach = bool(self._service and attachable_kinds(self._current_chat))
         voice_state = self._voice_state
         recording = voice_state in ("recording", "paused")
         playback = self._playback
@@ -123,11 +126,22 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                          and not selected.send_state and not self._reaction_pending)
         return (
             *self._selection_actions(view), *self._bulk_message_actions(),
+            Action("find_next", "search_next_result", "_find_next", self._current_chat is not None,
+                   ("messages.ID_F3",), context=False),
+            Action("find_previous", "search_prev_result", "_find_previous", self._current_chat is not None,
+                   ("messages.ID_SHIFT_F3",), context=False),
+            # Before Back, whose Escape they take.
+            Action("close_find", "search_close", "_escape_find", self._escape_closes_find(),
+                   ("messages.ID_ESC",), context=False),
+            Action("cancel_attachments", "telegram_cancel_attachments", "_cancel_attachments", bool(self._staged_files),
+                   ("messages.ID_ESC",), context=False),
             Action("send_text", "send_message", "_on_send_text", can_send, ("composer.send",), composer_only=True),
             Action("newline", "shortcut_newline", "_insert_composer_newline", can_send,
                    ("composer.newline",), composer_only=True),
             Action("paste_message_text", "shortcut_paste", "_paste_message_list_text",
-                   can_send and not self._voice_pending(), ("message_list.paste",), list_only=True),
+                   (can_send or can_attach) and not self._voice_pending(), ("message_list.paste",), list_only=True),
+            Action("emoji", "emoji_button", "_insert_emoji", can_send or bool(self._staged_files),
+                   ("messages.ID_CTRL_PERIOD",), button=True, context=False, native=True),
             Action("reply", "telegram_reply", "_on_reply", can_reply,
                    ("messages.ID_ALT_R",), button=True),
             Action("cancel_reply", "telegram_cancel_reply", "_cancel_reply", self._reply_to is not None),
@@ -142,7 +156,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             *self._selected_message_actions(selected, properties),
             *self._telegram_bookmark_actions(selected),
             # Native, so that where one cannot attach the shortcut does not reach Switch account.
-            Action("attach", "add_attachment", "_on_attach", can_document,
+            Action("attach", "add_attachment", "_on_attach", can_attach,
                    ("messages.ID_CTRL_SHIFT_A",), button=True, context=False, native=True),
             Action("download", "save_as", "_on_download", bool(
                 self._service and can_copy and selected.file_id and self._pending_file_id is None),
@@ -170,7 +184,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             Action("seek_end", "telegram_audio_seek_end", "_seek", seeking,
                    ("message_list.end",), list_only=True, args=(0, "end")),
             Action("record", "telegram_stop_recording" if recording else "record_voice_message",
-                   "_voice_record_or_stop", bool(can_voice and self._voice_available()
+                   "_voice_record_or_stop", bool(can_voice and self._voice_available() and not self._staged_files
                                                  and (voice_state == "idle" or recording)),
                    ("messages.ID_CTRL_R",) if voice_state == "idle" else (), button=True, context=False),
             Action("pause_voice", "resume_recording" if voice_state == "paused" else "pause_recording",
@@ -341,6 +355,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                 return
         event.Skip()
 
+    def _insert_emoji(self):
+        choose_and_insert_emoji(self, self._writing_field(), self.i18n)
+
     def _insert_composer_newline(self):
         self.composer.WriteText("\n")
 
@@ -398,7 +415,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         if action.name == "record" and not self._voice_pending():
             return not self._composer_has_text()  # Send takes its place.
         if action.name == "attach":
-            return not self._voice_pending()
+            return not self._voice_pending() and not self._staged_files
+        if action.name == "emoji":
+            return not self._staged_files
         return True
 
     def _composer_has_text(self):
@@ -407,8 +426,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
 
     def _focus_after_hidden_button(self, in_message_row=False):
         """Hand the focus on from a button that is being hidden."""
-        if not in_message_row and self.composer.IsEnabled():
-            self.composer.SetFocus()
+        if not in_message_row and (field := self._writing_field()).IsEnabled():
+            field.SetFocus()
         else:
             self.messages_list.SetFocus()
 

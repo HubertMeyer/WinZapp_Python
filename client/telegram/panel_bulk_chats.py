@@ -52,7 +52,7 @@ class TelegramBulkChatsMixin(TelegramSelectionMixin):
         """The "Bulk actions" submenu while chats are selected, and always
         there as keys: with nothing selected they say so, as in WhatsApp."""
         selected = bool(self._selected_items("chats"))
-        archive = "unarchive_selected_chats" if self._open_list == "archive" else "archive_selected_chats"
+        archive = "unarchive_selected_chats" if self._archived_selected() else "archive_selected_chats"
 
         def action(name, label, handler, *keys, args=()):
             return Action(name, label, handler, True, keys, chat_list_only=True, context=selected, args=args,
@@ -76,6 +76,11 @@ class TelegramBulkChatsMixin(TelegramSelectionMixin):
         """Also those the search or a filter hides now, as in WhatsApp."""
         previews = (self._service.chat(key) for key in self._selected_items("chats")) if self._service else ()
         return [chat for chat in previews if chat is not None]
+
+    def _archived_selected(self):
+        """Whether the command takes chats out of the archive: a search finds archived ones too."""
+        chats = self._selected_chat_previews()
+        return all(chat.archived for chat in chats) if chats else self._open_list == "archive"
 
     def _selection_has_unread(self):
         return any(chat.unread_count or chat.is_marked_as_unread or reactions_left_unread(self._service, chat.key)
@@ -123,7 +128,7 @@ class TelegramBulkChatsMixin(TelegramSelectionMixin):
 
     def _archive_selected_chats(self):
         chats, service = self._bulk_chats(), self._service
-        archived = self._open_list == "archive"
+        archived = self._archived_selected()
         if chats and self._confirm_unlisted(
                 chats, "unarchive_selected_chats" if archived else "archive_selected_chats"):
             self._change_selected_chats(

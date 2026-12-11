@@ -294,6 +294,37 @@ def test_unread_navigation_uses_the_same_command_for_keys_and_help():
         handler.assert_called_once_with(1)
 
 
+@pytest.mark.parametrize("staging, field", [(False, "composer"), (True, "caption")])
+def test_ctrl_period_inserts_an_emoji_where_one_writes(monkeypatch, staging, field):
+    from telegram import panel_commands
+
+    panel = Panel()
+    panel.composer, panel._caption_field = "composer", "caption"
+    panel._staged_files = ["file"] if staging else []
+    picker = Mock()
+    monkeypatch.setattr(panel_commands, "choose_and_insert_emoji", picker)
+    chord = (wx.ACCEL_CTRL, ord("."))
+    for place in ({"in_composer": True}, {"in_message_list": True}):
+        assert panel._find_action_for_key("messages", chord, **place) == "emoji"
+    panel._run_action("messages", "emoji")
+    picker.assert_called_once_with(panel, field, panel.i18n)
+    action = next(action for action in panel._actions("messages") if action.name == "emoji")
+    assert panel._action_button_shown(action) == (not staging)
+    assert panel._action_label_with_shortcut(action) in panel.telegram_help_lines("messages")
+
+
+def test_there_is_no_emoji_to_insert_where_one_cannot_write(monkeypatch):
+    from dataclasses import replace
+    from telegram import panel_commands
+
+    panel = Panel()
+    panel._current_chat = replace(panel._current_chat, can_send=False)
+    monkeypatch.setattr(panel_commands, "choose_and_insert_emoji", Mock())
+    assert panel._find_action_for_key("messages", (wx.ACCEL_CTRL, ord("."))) is None
+    panel._run_action("messages", "emoji")
+    panel_commands.choose_and_insert_emoji.assert_not_called()
+
+
 @pytest.mark.parametrize("name, enabled, voice_state, text, field_enabled, shown", [
     ("record", True, "idle", "", True, True),
     ("record", True, "idle", "Hi", True, False),  # Send takes its place.

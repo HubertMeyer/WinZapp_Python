@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- V chatu Telegramu Ctrl+Shift+A připojí více souborů najednou a Ctrl+V vloží soubory nebo obrázek, s jedním popiskem. Ctrl+. vloží emoji, Ctrl+Shift+F prohledá chat a odpověď na starou zprávu uvede, na co odpovídá.
+
 - Nové zprávy Telegramu se čtou a zobrazují v oznámeních Windows podle stejných nastavení jako ve WhatsAppu a počítají se v titulku okna i na ikoně v oznamovací oblasti. U příspěvku v kanálu, který není otevřený, zazní jen zvuk. WinZapp oznámí ztrátu a obnovení spojení s Telegramem a režim offline platí i pro Telegram.
 
 - V Telegramu lze vybrat více chatů nebo zpráv stejnými klávesami jako ve WhatsAppu, počínaje Ctrl+Mezerník. Hromadné akce v místní nabídce a jejich zkratky pak platí pro všechny.

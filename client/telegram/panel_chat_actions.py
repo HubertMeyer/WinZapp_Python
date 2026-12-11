@@ -19,11 +19,14 @@ CHAT_LISTS = {"chats": "conversations", "archive": "archived_chats", "channels":
 EMPTY_LISTS = {"archive": "telegram_archive_empty", "channels": "channels_none"}
 
 
-def chats_in_list(service, name, *, show_channels=False):
-    """The chats *name* shows. The archive keeps its channels."""
+def chats_in_list(service, name, *, show_channels=False, searching=False):
+    """The chats *name* shows. The archive keeps its channels. A search finds
+    the archived chats too, after the others, as in WhatsApp."""
     if name == "archive":
         return service.chats(archived=True)
-    return service.chats(channels=True if name == "channels" else None if show_channels else False)
+    channels = True if name == "channels" else None if show_channels else False
+    chats = service.chats(channels=channels)
+    return [*chats, *service.chats(archived=True, channels=channels)] if searching else chats
 
 
 class TelegramChatActionsMixin:

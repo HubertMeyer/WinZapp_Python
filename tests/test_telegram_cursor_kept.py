@@ -79,6 +79,7 @@ class Panel(TelegramHistoryMixin):
         self._history_generation = 0
         self._reset_history()
         self._message_list_mode = "classic"
+        self._pasted_picture_sent = Mock()
         self.main_window = SimpleNamespace(settings={}, combined_chats_panel=None)
         self.messages_list = NativeList()
         self._unread = unread

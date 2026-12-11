@@ -70,7 +70,6 @@ class KeyPanel(Panel):
     ("messages", "composer", ALT | SHIFT, "P", TELEGRAM),
     ("messages", "composer", ALT | SHIFT, "Y", TELEGRAM),
     ("messages", "composer", ALT, "U", TELEGRAM),
-    ("messages", "messages_list", 0, wx.WXK_F3, TELEGRAM),
     ("messages", "button", CTRL | SHIFT, "H", TELEGRAM),
     ("chats", "chats_list", CTRL | SHIFT, "T", TELEGRAM),
     ("chats", "chats_list", ALT | SHIFT, "P", TELEGRAM),
@@ -81,7 +80,7 @@ class KeyPanel(Panel):
     ("chats", "chats_list", 0, wx.WXK_DELETE, HERE),
     ("chats", "chats_list", CTRL | SHIFT, "L", HERE),
     ("chats", "chats_list", CTRL, "V", HERE),
-    ("messages", "composer", CTRL, "N", HERE),
+    ("messages", "composer", CTRL | SHIFT, "D", HERE),  # Nothing is known of the contact.
     ("messages", "composer", ALT | SHIFT, "D", HERE),  # A command of the message list.
     ("messages", "composer", CTRL | SHIFT, "1", HERE),  # So is removing a bookmark.
     ("messages", "messages_list", 0, wx.WXK_DELETE, HERE),
@@ -196,6 +195,7 @@ def test_what_has_to_wait_for_the_voice_message_says_so():
     assert panel.press("messages", "composer", CTRL, "W") == "voice sending"
     assert panel.press("messages", "composer", CTRL, "R") == "voice sending"
     assert panel.press("chats", "chats_list", CTRL, "N") == "voice sending"
+    assert panel.press("messages", "composer", CTRL, "N") == "voice sending"
     panel._voice_state = "idle"
     assert panel.press("chats", "chats_list", CTRL, "W") == HERE
 
@@ -217,7 +217,7 @@ def key_event(mod, key):
 
 @pytest.mark.parametrize("name", ["_telegram_mentions", "_inline_bot_list"])
 @pytest.mark.parametrize("mod, key, said, ran", [
-    (ALT | SHIFT, "P", TELEGRAM, None), (ALT | SHIFT, "D", HERE, None), (0, wx.WXK_F3, TELEGRAM, None),
+    (ALT | SHIFT, "P", TELEGRAM, None), (ALT | SHIFT, "D", HERE, None), (ALT, "U", TELEGRAM, None),
     (CTRL, "W", None, "back"),  # As from the message field.
     (0, wx.WXK_DOWN, None, None), (0, "A", None, None), (SHIFT, "A", None, None), (0, wx.WXK_TAB, None, None),
     (CTRL | ALT | SHIFT, "S", None, None), (CTRL, ",", None, None),

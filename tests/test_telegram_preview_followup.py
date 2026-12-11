@@ -118,6 +118,7 @@ class MentionPanel(TelegramMentionsMixin):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.composer = wx.TextCtrl(parent, style=wx.TE_MULTILINE)
         self.composer.Bind(wx.EVT_TEXT, lambda event: self._update_telegram_mentions())
+        self._writing_field = lambda: self.composer
         self._init_telegram_mentions(parent, sizer)
         parent.SetSizer(sizer)
 

@@ -5,16 +5,14 @@ background, under the same settings. No windows."""
 import time
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import Mock
 
 import pytest
-import wx
 
 from core.notification_burst import NotificationBurstLimiter, notification_allowed
 from telegram import message_notice
 from telegram.message_notice import MessageNotices
 from telegram.models import ChatKey, ChatPreview
-from telegram.panel_chats import TelegramChatsMixin
 from telegram.service import CATCH_UP_SECONDS, TelegramEvent
 from telegram.toasts import ToastTarget
 from tests.test_telegram_service import make_service
@@ -564,42 +562,3 @@ def test_the_panel_announces_a_failed_file_the_user_cannot_see(current, shared, 
     TelegramPanel._on_event_ui(panel, 1, TelegramEvent("send_failed", {
         "chat_id": ANNA, "old_message_id": 10, "new_message_id": 11, "message": raw}))
     assert panel._message_notices.send_failed.call_args_list == ([((raw,),)] if announced else [])
-
-
-class AttachPanel(TelegramChatsMixin):
-    def __init__(self):
-        self.i18n = SimpleNamespace(t=lambda key: key)
-        self._current_chat = replace(CHATS[GROUP], can_send_documents=True)
-        self._reply_to = None
-        self.shown = True
-        self._service, self._message_notices, self._set_status = Mock(), Mock(), Mock()
-        self._send_document_with_caption = Mock()
-
-    IsShownOnScreen = lambda self: self.shown  # noqa: E731
-    _voice_pending = lambda self: False  # noqa: E731
-
-    def _after_operation(self, future, sent, *, fallback):
-        self.sent, self.fail = sent, fallback
-
-
-@pytest.mark.parametrize("leave, in_sight", [
-    (lambda panel: None, True),
-    (lambda panel: setattr(panel, "_current_chat", CHATS[ANNA]), False),
-    (lambda panel: setattr(panel, "shown", False), False),
-])
-def test_a_file_telegram_refuses_at_once_is_announced_too(monkeypatch, leave, in_sight):
-    dialog = MagicMock(ShowModal=lambda: wx.ID_OK, GetPath=lambda: "C:/files/plan.pdf", GetValue=lambda: "")
-    dialog.__enter__.return_value = dialog
-    monkeypatch.setattr("telegram.panel_chats.wx.FileDialog", lambda *args, **kw: dialog)
-    monkeypatch.setattr("telegram.panel_chats.wx.TextEntryDialog", lambda *args, **kw: dialog)
-    panel = AttachPanel()
-    panel._on_attach()
-    leave(panel)
-    panel._set_status.reset_mock()
-    panel.fail()
-    if in_sight:
-        panel._set_status.assert_called_once_with("telegram_action_failed")
-        panel._message_notices.not_sent.assert_not_called()
-    else:
-        panel._message_notices.not_sent.assert_called_once_with(CHATS[GROUP].key, "plan.pdf")
-        panel._set_status.assert_not_called()

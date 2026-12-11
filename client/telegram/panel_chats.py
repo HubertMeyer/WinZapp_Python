@@ -3,24 +3,25 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import os
 
 import wx
 
 from core.listed_chats import channels_listed
 from core.unread_types import show_unread_separator_row, unread_boundary_tone, unread_count_label
 
+from .panel_attachments import TelegramAttachmentsMixin
 from .panel_mentions import mention_entities
 from .list_rows import focus_row, focused_index
 from .panel_long_text import TelegramLongTextMixin
 from .membership_messages import MEMBERSHIP_MESSAGES
-from .models import SENDING_FAILED, emoji_choices
+from .models import emoji_choices
 from .panel_chat_actions import EMPTY_LISTS, chats_in_list
 from .panel_message_actions import copy_allowed
-from .panel_mute import muted_row_label
+from .panel_mute import suffixed_row_label
 from .panel_operations import accepts
-from .panel_search import filter_chats
+from .panel_search import empty_list_key, filter_chats
 from .presentation import Row, chat_label, message_label, timeline_rows, timeline_unread
+from .panel_quotes import TelegramQuotesMixin
 from .panel_read_state import TelegramReadStateMixin
 from .panel_selection import TelegramSelectionMixin
 from ui.clipboard_text import read_clipboard_text
@@ -28,7 +29,8 @@ from ui.conversation_panel.typing_row import typing_row_enabled
 from ui.unread_navigation import adjacent_unread, move_to_unread, play_unread_boundary
 
 
-class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, TelegramSelectionMixin):
+class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, TelegramQuotesMixin, TelegramReadStateMixin,
+                         TelegramSelectionMixin):
     def _init_chat_view(self):
         self._chat_rows = []
         self._message_rows = []
@@ -65,8 +67,9 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
     def _focus_composer(self):
         if not self._require_open_chat():
             return
-        if self.composer.IsEnabled():
-            self.composer.SetFocus()
+        field = self._writing_field()
+        if field.IsEnabled():
+            field.SetFocus()
         else:
             self.main_window.output(self.i18n.t("telegram_command_unavailable_here"), interrupt=True)
 
@@ -87,21 +90,25 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
             self._open_chat_preview(chat, after_open=lambda: self._paste_open_chat_text(chat.key, text))
 
     def _paste_message_list_text(self):
-        if self._current_chat is not None and (text := read_clipboard_text()):
+        if self._current_chat is None or self._paste_files():
+            return
+        if text := read_clipboard_text():
             self._paste_open_chat_text(self._current_chat.key, text)
 
     def _paste_open_chat_text(self, key, text, *, overwrite=False):
         chat = self._current_chat
         if not (chat and (chat.key == key or key.topic_id is None and replace(chat.key, topic_id=None) == key)
-                and accepts(chat, "messageText")
-                and self.composer.IsShownOnScreen() and self.composer.IsEnabled() and self.composer.IsEditable()):
+                and accepts(chat, "messageText")):
             return False
-        self.composer.SetFocus()
+        field = self._writing_field()
+        if not (field.IsShownOnScreen() and field.IsEnabled() and field.IsEditable()):
+            return False
+        field.SetFocus()
         if overwrite:
-            self.composer.SetValue(text)
-            self.composer.SetInsertionPointEnd()
+            field.SetValue(text)
+            field.SetInsertionPointEnd()
         else:
-            self.composer.WriteText(text)
+            field.WriteText(text)
         return True
 
     def _focus_messages(self):
@@ -246,12 +253,13 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
         label = chat_label(self, chat)
         if activity:
             label = f"{label}, {activity}"
-        if not chat.is_muted:
-            return label
-        # A channel row takes the word WhatsApp's channel list uses, which
-        # agrees with "channel" where the language has gender.
-        word = self.i18n.t("channels_muted") if chat.is_channel else self.i18n.t("muted")
-        return muted_row_label(label, word)
+        # In the order of a WhatsApp chat's row. A muted channel takes the
+        # word WhatsApp's channel list uses, which agrees with "channel" where
+        # the language has gender.
+        words = (("archived_suffix", chat.archived and self._open_list != "archive"),
+                 ("pinned_suffix", chat.is_pinned),
+                 ("channels_muted" if chat.is_channel else "muted", chat.is_muted))
+        return suffixed_row_label(label, *(self.i18n.t(key) for key, shown in words if shown))
 
     def _schedule_chat_refresh(self):
         if self.IsShownOnScreen() and self._chat_refresh_call is None:
@@ -270,14 +278,17 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
     def _refresh_chats(self, *, restore_key=None):
         if self._service is None or self._service.authorization_state != "authorizationStateReady":
             return
-        chats = chats_in_list(self._service, self._open_list,
-                              show_channels=channels_listed(self.main_window.settings))
+        settings = self.main_window.settings
+        query = self.chat_search.GetValue().strip()
+        chats = chats_in_list(self._service, self._open_list, show_channels=channels_listed(settings),
+                              searching=bool(query))
         self._prune_selected_chats(chats)
         chats = self._filtered_chat_types(chats)
-        options = self.main_window.settings.get("user_interface", {})
-        chats = filter_chats(chats, self.chat_search.GetValue(), options.get("search_normalization", "off"),
+        chats = filter_chats(chats, query, settings.get("general", {}).get("search_normalization"),
                              self._service.chat_identity)
         rows = [Row(chat.key, self._chat_label(chat)) for chat in chats]
+        if not rows and (key := empty_list_key(query, self._active_chat_filter())):
+            rows = [Row(("empty",), self.i18n.t(key))]  # Not a chat: self._chats stays empty.
         self._chats = chats
         self._show_chat_rows(rows)
         if self._status_key in EMPTY_LISTS.values() and (chats or self._status_key != EMPTY_LISTS.get(self._open_list)):
@@ -386,6 +397,7 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
                     rows.append(Row(("activity", self._current_chat.key), activity))
         self._unread_row = first_unread
         self._set_message_rows(rows)
+        self._request_quotes()
         self._update_message_actions()
         self._view_focused_message(focused_index(self.messages_list))
         self._apply_telegram_auto_translation(self._current_chat)
@@ -424,6 +436,7 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
         if self._changing_message_rows:
             return
         self._play_unread_cue(event.GetIndex())
+        self._release_held_reply(event.GetIndex())
         self._sound_selected_row("messages", event.GetIndex())
         self._view_focused_message(event.GetIndex())
         self._update_message_actions()
@@ -454,7 +467,8 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
         # Another chat's draft is put in with ChangeValue, which sends no change event, so
         # the field's handler compares with the state the buttons were last built for.
         self._composer_had_text = typed = self._composer_has_text()
-        shown = bool(chat and accepts(chat, "messageText") and not self._voice_pending() and typed)
+        shown = bool(chat and accepts(chat, "messageText") and not self._voice_pending() and typed
+                     and not self._staged_files)
         if self.send_button.IsShown() != shown:
             if self.send_button.HasFocus() and not shown:
                 self._focus_after_hidden_button()
@@ -501,7 +515,7 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
         self._reply_to = message.message_id
         label = self.i18n.t("telegram_replying")
         self.reply_status.SetLabel(label)
-        self.composer.SetFocus()
+        self._writing_field().SetFocus()
         self.main_window.output(label)
         self._refresh_action_buttons()
 
@@ -509,7 +523,7 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
         self._reply_to = None
         self.reply_status.SetLabel("")
         self._refresh_action_buttons()
-        self.composer.SetFocus()
+        self._writing_field().SetFocus()
 
     def _copy_message(self, event=None):
         message = self._selected_message()
@@ -583,59 +597,6 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
 
         future.add_done_callback(lambda result: wx.CallAfter(finish, result))
 
-    def _on_attach(self, event=None):
-        service, chat = self._service, self._current_chat
-        if service is None or chat is None or not accepts(chat, "messageDocument"):
-            return
-        if self._voice_pending():
-            # As when switching chats: say why rather than open the file picker.
-            self.main_window.output(self.i18n.t(self._voice_busy_status()))
-            return
-
-        def still_available():
-            current = self._current_chat
-            return bool(service is self._service and current and current.key == chat.key
-                        and accepts(current, "messageDocument"))
-
-        dialog = wx.FileDialog(self, self.i18n.t("telegram_choose_attachment"),
-                               style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-        try:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            path = dialog.GetPath()
-        finally:
-            dialog.Destroy()
-        if not still_available():
-            return
-        with wx.TextEntryDialog(self, self.i18n.t("telegram_attachment_caption"),
-                                self.i18n.t("telegram_choose_attachment"), style=wx.OK | wx.CANCEL | wx.TE_MULTILINE) as prompt:
-            if prompt.ShowModal() != wx.ID_OK or not still_available():
-                return
-            caption = prompt.GetValue().strip()
-        reply_to = self._reply_to
-        try:
-            future = self._send_document_with_caption(service, chat.key, path, caption, reply_to)
-        except (OSError, ValueError):
-            self._set_status("telegram_action_failed")
-            return
-        if future is None:
-            return
-        self._set_status("status_pending", announce=False)
-
-        def failed():
-            if still_available() and self.IsShownOnScreen():
-                self._set_status("telegram_action_failed")
-            else:
-                self._message_notices.not_sent(chat.key, os.path.basename(path))
-
-        def queued(result):
-            if isinstance(result, dict) and (result.get("sending_state") or {}).get("@type") == SENDING_FAILED:
-                failed()
-            else:
-                self._clear_sent_reply(chat.key, reply_to)
-
-        self._after_operation(future, queued, fallback=failed)
-
     def _clear_sent_reply(self, key, reply_to):
         """The file went as the reply to *reply_to*: the next message is not
         one, also when the user has left the chat or begun another reply."""
@@ -665,6 +626,8 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, Telegram
 
     def _close_current_chat(self):
         getattr(self, "_telegram_temporary_bookmarks", {}).clear()
+        self._leave_staged_files()
+        self._hide_find()
         self._dismiss_telegram_mentions()
         self._dismiss_inline_bot()
         self._bot_menu_followup = None

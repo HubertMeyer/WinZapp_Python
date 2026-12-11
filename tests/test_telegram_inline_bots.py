@@ -79,7 +79,7 @@ def test_a_search_button_writes_the_bot_and_the_query_in_the_field():
     assert message.via_bot_id == 5
     panel = SimpleNamespace(_service=SimpleNamespace(user_identity={5: bot}.get), _inline_bot_ids={},
                             _paste_open_chat_text=Mock(return_value=True), i18n=SimpleNamespace(t=lambda k: k + " {bot}"),
-                            main_window=SimpleNamespace(output=Mock()))
+                            main_window=SimpleNamespace(output=Mock()), _refuse_while_files_wait=lambda: False)
     TelegramInlineBotsMixin._start_inline_query(panel, message, ".s ")
     panel._paste_open_chat_text.assert_called_once_with(KEY, "@ExampleBot .s ", overwrite=True)
     assert panel._inline_bot_ids == {"examplebot": 5}
@@ -352,7 +352,7 @@ def test_a_bot_search_is_not_sent_as_typing(inline_panel, text, typing):
 @pytest.mark.parametrize("overwrite", [True, False])
 def test_a_search_button_replaces_the_field_and_a_paste_adds_to_it(overwrite):
     composer = Mock(IsShownOnScreen=lambda: True, IsEnabled=lambda: True, IsEditable=lambda: True)
-    panel = SimpleNamespace(_current_chat=bot_chat(), composer=composer)
+    panel = SimpleNamespace(_current_chat=bot_chat(), _writing_field=lambda: composer)
     assert TelegramChatsMixin._paste_open_chat_text(panel, KEY, "@ExampleBot .s ", overwrite=overwrite)
     composer.SetFocus.assert_called_once_with()
     if overwrite:

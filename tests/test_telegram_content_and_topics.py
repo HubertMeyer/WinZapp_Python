@@ -8,6 +8,7 @@ import wx
 from telegram.bot_buttons import bot_draft_prompts, inline_buttons, message_bot_buttons
 from telegram.bot_chat import bot_advertisements, bot_commands
 from telegram.forum_topics import forum_list_fields, forum_next_cursor, forum_topic_preview
+from telegram.media_files import OutgoingFile
 from telegram.models import ChatKey, ChatPreview, MessagePreview, message_from_td
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin, available_bot_buttons
 from telegram.panel_chat_filters import filter_chat_type
@@ -16,7 +17,7 @@ from telegram.panel_contacts import add_contact_request
 from telegram.panel_content import TelegramContentMixin, message_content_choices, openable_url
 from telegram.panel_media_browser import media_search_fields, media_sender
 from telegram.profiles import Profile, user_profile
-from telegram.requests import chat_request, get_history, send_document, send_text, send_voice_note
+from telegram.requests import chat_request, get_history, send_file, send_text, send_voice_note
 
 
 KEY = ChatKey("telegram", "test", -100005)
@@ -242,7 +243,7 @@ def test_forum_history_and_all_outgoing_message_types_use_the_selected_topic(tmp
     history = get_history(key, before_message_id=50)
     assert history["@type"] == "getForumTopicHistory" and history["forum_topic_id"] == 17
     assert "only_local" not in history
-    for payload in (send_text(key, "Example"), send_document(key, str(source)), send_voice_note(key, str(source), 2)):
+    for payload in (send_text(key, "Example"), send_file(key, OutgoingFile(str(source))), send_voice_note(key, str(source), 2)):
         assert payload["topic_id"] == topic
     msg = message_from_td({"chat_id": KEY.chat_id, "id": 1, "topic_id": topic}, KEY.account_id)
     assert msg.key == key

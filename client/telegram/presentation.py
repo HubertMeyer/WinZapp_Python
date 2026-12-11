@@ -5,8 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from core.chat_row_text import name_with_unread, unread_position
+from core.combined_chats import shorten
 from core.locale_format import preview_time_text
 from core.unread_types import show_unread_separator_row, unread_boundary_tone, unread_count_label
+from core.utils import link_preview_text
 from ui.conversation_panel.formatting import FormattingMixin
 from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 
@@ -58,6 +60,10 @@ def sender_label(window, service, chat, message) -> str:
             return name
     return chat.title if chat is not None and chat.kind == "chatTypePrivate" else ""
 
+
+# A description is often a whole post: more of it would push the message's own
+# text out of a list row cut at 511 characters.
+_LINK_DESCRIPTION_UNITS = 200
 
 _CONTENT_LABELS = {
     "messageAnimation": "telegram_animation",
@@ -119,7 +125,9 @@ def chat_label(panel, chat: ChatPreview) -> str:
         title = f"{title}, {i18n.t('telegram_bot_label')}"
     elif chat.is_channel and panel._open_list != "channels":
         title = f"{title}, {i18n.t('telegram_channel_label')}"
-    name = name_with_unread(title, chat.unread_count, i18n, unread_position(panel.main_window.settings))
+    # One marked unread by hand counts as one unread message, as in WhatsApp.
+    unread = chat.unread_count or int(chat.is_marked_as_unread)
+    name = name_with_unread(title, unread, i18n, unread_position(panel.main_window.settings))
     last = chat.last_preview
     separator = ", " if last is not None and is_membership_message(last, chat) else " "
     return separator.join(part for part in (name, chat_preview_label(panel, chat)) if part)
@@ -165,13 +173,23 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     i18n = panel.i18n
     membership = is_membership_message(message, chat)
     sender = "" if membership else sender_label(window, panel._service, chat, message)
-    quoted_sender = sender_label(window, panel._service, chat, quoted) if quoted else ""
+    quoted = quoted or message.reply_source
+    quoted_sender, quoted_text = "", message.reply_quote
+    if quoted is not None:
+        here = chat if quoted.key.chat_id == message.key.chat_id else None
+        quoted_sender = sender_label(window, panel._service, here, quoted) or message.reply_author
+        if not quoted_text and (quoted.kind or quoted.text):
+            quoted_text = message_body(panel, quoted, chat=here)
     replying = i18n.t("replying_to").format(name=quoted_sender) if quoted_sender else ""
     hide_sender = not sender or (message.is_outgoing and hide_own_sender_enabled(window.settings))
     body = message_body(panel, message, chat=chat)
     translate = getattr(panel, "_telegram_translated_body", None)
     if translate is not None:
         body = translate(chat, message, body)
+    if message.kind == "messageText" and any(message.link_preview):
+        title, description = message.link_preview
+        body = link_preview_text({"title": title, "description": shorten(description, _LINK_DESCRIPTION_UNITS)}, body,
+                                 window)
     lead = row_lead(sender, replying, body, hide_sender)
     parts = [f"{i18n.t('message_pinned')}, {lead}" if message.is_pinned else lead]
     # First rather than after the date: a classic list row is cut at 511
@@ -192,8 +210,8 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     if message.forwarded:
         forwarded = i18n.t("telegram_forwarded")
         parts.append(f"{forwarded}, {message.forward_author}" if message.forward_author else forwarded)
-    if quoted:
-        parts.append(f"{i18n.t('quoted_message_label')}: {message_body(panel, quoted, chat=chat)}")
+    if quoted_text:
+        parts.append(f"{i18n.t('quoted_message_label')}: {quoted_text}")
     row = ", ".join(parts)
     # In a channel the counts keep changing, and each change would make a
     # screen reader read the focused post again.
@@ -218,12 +236,13 @@ def timeline_unread(messages, unread_after, unread_hint):
 def timeline_rows(panel, chat, messages, unread_after, unread_hint):
     visible, first, count = timeline_unread(messages, unread_after, unread_hint)
     by_id = {message.message_id: message for message in messages}
+    quote_of = getattr(panel, "_quote_of", lambda message: None)
     settings = getattr(panel.main_window, "settings", None)
     separate = show_unread_separator_row(settings)
     prefix = unread_count_label(count, panel.i18n.t) if count and not unread_boundary_tone(settings) else ""
     rows = []
     for index, message in enumerate(visible):
-        quote = by_id.get(message.reply_to_message_id)
+        quote = by_id.get(message.reply_to_message_id) or quote_of(message)
         label = message_label(panel, chat, message, quote)
         if index == first and separate:
             rows.append(Row(("unread", chat.key), prefix))

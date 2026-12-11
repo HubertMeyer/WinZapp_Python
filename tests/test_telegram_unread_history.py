@@ -192,7 +192,7 @@ class Panel(TelegramChatsMixin, TelegramForumMixin, TelegramHistoryMixin, Telegr
                      "_observe_call_history_change", "_clear_search_after_open", "_refresh_mention_buttons",
                      "_refresh_chat_heading", "_refresh_action_buttons", "_show_pane", "_focus_opened_chat",
                      "_dismiss_telegram_mentions", "_dismiss_inline_bot", "_stop_sending_activity", "_stop_playback",
-                     "_message_notices", "_schedule_unread_badge"):
+                     "_hide_find", "_message_notices", "_schedule_unread_badge"):
             setattr(self, name, Mock())
         self._set_status = Mock(side_effect=lambda key, **options: setattr(self, "_status_key", key))
         self._voice_pending = lambda: False

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .media_files import DOCUMENT, OutgoingFile
 from .models import ChatKey, ExternalReply
 
 
@@ -146,19 +147,22 @@ def download_file(file_id: int, *, wait: bool = False) -> dict:
             "offset": 0, "limit": 0, "synchronous": wait}
 
 
-def send_document(key: ChatKey, file_path: str, caption: str = "", *,
-                  reply_to: int | ExternalReply | None = None) -> dict:
-    path = Path(file_path)
+def send_file(key: ChatKey, file: OutgoingFile, caption: str = "", *,
+              reply_to: int | ExternalReply | None = None) -> dict:
+    path = Path(file.path)
     if not path.is_file():
         raise ValueError("attachment does not exist")
+    kind = file.kind.removeprefix("message")  # inputMessagePhoto holds photo:inputPhoto, which holds photo, and so on.
+    field = kind.lower()
+    details = {"disable_content_type_detection": True} if file.kind == DOCUMENT else file.details
     result = {
         "@type": "sendMessage", "chat_id": _chat_id(key),
         **topic_fields(key),
         "input_message_content": {
-            "@type": "inputMessageDocument",
-            "document": {"@type": "inputDocument", "document": {
+            "@type": f"inputMessage{kind}",
+            field: {"@type": f"input{kind}", field: {
                 "@type": "inputFileLocal", "path": str(path.resolve()),
-            }, "disable_content_type_detection": True},
+            }, **details},
             "caption": {"@type": "formattedText", "text": caption, "entities": []},
         },
     }

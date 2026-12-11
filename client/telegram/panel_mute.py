@@ -19,11 +19,11 @@ def can_mute(chat) -> bool:
     return bool(chat and not chat.is_self and (chat.member_chat or not chat.has_membership))
 
 
-def muted_row_label(label: str, word: str) -> str:
-    """*word* last, as in a muted WhatsApp chat's row. A long last post is
-    shortened so that the native row, which keeps ROW_TEXT_UNITS, still ends
-    with it."""
-    suffix = f" ({word})"
+def suffixed_row_label(label: str, *words: str) -> str:
+    """*words* last ("pinned", "muted"), as in a WhatsApp chat's row. A long
+    last post is shortened so that the native row, which keeps ROW_TEXT_UNITS,
+    still ends with them."""
+    suffix = "".join(f" ({word})" for word in words)
     return shorten(label, ROW_TEXT_UNITS - utf16_units(suffix)) + suffix
 
 

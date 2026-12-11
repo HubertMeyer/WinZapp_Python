@@ -54,6 +54,7 @@ def key_event(chord):
     event.SetControlDown(bool(chord[0] & CTRL))
     event.SetShiftDown(bool(chord[0] & SHIFT))
     event.SetAltDown(bool(chord[0] & ALT))
+    event.GetRawKeyCode = lambda: 0  # Never set by wx in a made event: now and then Delete typed a letter.
     return event
 
 

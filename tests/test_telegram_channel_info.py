@@ -196,6 +196,38 @@ def test_ctrl_shift_d_in_an_open_channel_shows_its_info_unless_it_discards_a_rec
     assert panel._find_action_for_key("messages", chord, in_composer=True) == "discard_voice"
 
 
+def test_ctrl_shift_d_in_a_private_chat_shows_the_contacts_info():
+    panel = Panel()
+    panel._sponsor = None
+    panel._service.can_view_group_members = lambda key: False
+    chat = panel._current_chat = replace(channel(), kind="chatTypePrivate", is_channel=False)
+    assert chat.kind == "chatTypePrivate" and not chat.is_group
+    chord = (wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("D"))
+    assert panel._find_action_for_key("messages", chord, in_composer=True) is None
+    panel._profile_for = lambda view: chat if view == "current" else None
+    for place in ({"in_message_list": True}, {"in_composer": True}):
+        assert panel._find_action_for_key("messages", chord, **place) == "group_info"
+    info = next(action for action in panel._actions("messages") if action.name == "group_info")
+    assert info.label == "telegram_profile" and info.args == ("current",) and info.context
+    panel._voice_state = "recording"
+    assert panel._find_action_for_key("messages", chord, in_composer=True) == "discard_voice"
+
+
+@pytest.mark.parametrize("key, name, handler", [("N", "new_chat", "_on_new_telegram_chat"),
+                                                ("F", "search_chats", "_focus_chat_search")])
+def test_new_chat_and_chat_search_work_in_an_open_chat(key, name, handler):
+    panel = Panel()
+    panel._sponsor = None
+    panel._service.can_view_group_members = lambda key: False
+    panel._current_chat = channel()
+    for place in ({"in_message_list": True}, {"in_composer": True}):
+        assert panel._find_action_for_key("messages", (wx.ACCEL_CTRL, ord(key)), **place) == name
+    setattr(panel, handler, Mock())
+    panel._run_action("messages", name)
+    getattr(panel, handler).assert_called_once_with()
+    assert next(action for action in panel._actions("messages") if action.name == name).context is False
+
+
 # The edit requests
 
 #: What the edit dialog starts from for a channel whose reactions are SOME.
