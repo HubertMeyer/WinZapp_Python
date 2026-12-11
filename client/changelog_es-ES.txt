@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- El menú Cuentas tiene WhatsApp junto a Telegram, así que desde el menú también puedes volver a tus chats de WhatsApp.
+
 - Los chats de acceso rápido muestran las asignaciones y permiten elegir servicio en la lista compartida. Telegram admite marcadores de mensajes permanentes y temporales.
 
 - Mostrar canales en la lista de chats, en Configuración > Interfaz > Chats, incluye los canales de Telegram que sigues en la lista normal y en Todos los chats. Enter abre las publicaciones del canal. Alt+9 abre la lista de canales. Esta opción está activada de forma predeterminada en los perfiles nuevos. Los perfiles existentes conservan la opción guardada.

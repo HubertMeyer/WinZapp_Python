@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- The Accounts menu has WhatsApp next to Telegram, so you can go back to your WhatsApp chats from the menu too.
+
 - Quick chats show current assignments and offer a choice of service in the combined list. Telegram supports permanent and temporary message bookmarks.
 
 - Show channels in the chat list, under Settings > Interface > Chats, includes followed Telegram channels in its regular chat list and in All conversations. Enter opens the channel posts. Alt+9 opens the Channels list. This option is on by default for new profiles. Existing profiles keep their saved choice.

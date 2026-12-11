@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- V nabídce Účty je vedle Telegramu i WhatsApp, takže se z nabídky vrátíte i k chatům WhatsAppu.
+
 - Rychlé chaty zobrazují přiřazení a ve společném seznamu umožňují vybrat službu. Telegram podporuje trvalé a dočasné záložky zpráv.
 
 - Volba Zobrazovat kanály v seznamu chatů v Nastavení > Rozhraní > Chaty zobrazí sledované kanály Telegramu v jeho běžném seznamu i ve společném seznamu. Enter otevře příspěvky kanálu, Alt+9 otevře seznam kanálů. V nových profilech je tato volba ve výchozím nastavení zapnutá. Ve stávajících profilech zůstává uložená volba.

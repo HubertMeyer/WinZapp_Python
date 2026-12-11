@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Nel menu Account c'è WhatsApp accanto a Telegram, così dal menu puoi anche tornare alle chat di WhatsApp.
+
 - Le chat rapide mostrano le assegnazioni e consentono di scegliere il servizio nell’elenco condiviso. Telegram supporta i segnalibri permanenti e temporanei.
 
 - Mostra i canali nell’elenco delle chat, in Impostazioni > Interfaccia > Chat, mostra i canali Telegram seguiti nell’elenco normale e in Tutte le conversazioni. Invio apre i post del canale. Alt+9 apre l’elenco dei canali. L’opzione è attiva per impostazione predefinita nei nuovi profili. I profili esistenti conservano la scelta salvata.

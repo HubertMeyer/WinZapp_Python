@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- W menu Konta obok Telegrama jest WhatsApp, więc z menu możesz też wrócić do czatów WhatsAppa.
+
 - Szybkie czaty pokazują aktualne przypisania i pozwalają wybrać komunikator na wspólnej liście. Telegram obsługuje stałe i tymczasowe zakładki wiadomości.
 
 - W Ustawienia > Interfejs > Czaty opcja „Pokaż kanały na liście czatów” dodaje obserwowane kanały Telegrama do jego zwykłej listy oraz do Wszystkich rozmów. Enter otwiera wpisy kanału. Alt+9 otwiera listę samych kanałów. W nowych profilach ta opcja jest domyślnie włączona. Istniejące profile zachowują zapisany wybór.
