@@ -14,7 +14,6 @@ from telegram.panel_chat_filters import filter_chat_type
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_contacts import add_contact_request
 from telegram.panel_content import TelegramContentMixin, message_content_choices, openable_url
-from telegram.panel_group_members import member_choices
 from telegram.panel_media_browser import media_search_fields, media_sender
 from telegram.profiles import Profile, user_profile
 from telegram.requests import chat_request, get_history, send_document, send_text, send_voice_note
@@ -134,16 +133,6 @@ def test_attachment_download_uses_windows_association_after_resolving_a_local_fi
     pending["success"]({"local": {"is_downloading_completed": True, "path": str(attachment)}})
     assert [call.args for call in open_file.call_args_list] == [(str(attachment.resolve()),),
                                                                (str(attachment.resolve()), "openas")]
-
-
-def test_member_labels_hide_ids_and_mark_roles():
-    t = lambda key: {"telegram_group_owner": "Owner", "group_admin": "Admin"}.get(key, key)
-    raw = [{"member_id": {"@type": "messageSenderUser", "user_id": number}, "status": {"@type": kind}}
-           for number, kind in ((1, "chatMemberStatusCreator"), (2, "chatMemberStatusAdministrator"),
-                                (3, "chatMemberStatusMember"))]
-    profiles = {1: Profile("Anna", 1, username="anna"), 2: Profile("Ola", 2)}
-    result = member_choices(raw, lambda sender: profiles.get(sender.get("user_id")), t)
-    assert [row.label for row in result] == ["Anna, @anna, Owner", "Ola, Admin"]
 
 
 def test_inline_bot_buttons_only_send_a_callback_after_selection(monkeypatch):

@@ -581,6 +581,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._cancel_history_refresh()
             self._service = None
             self._connection_generation += 1
+            self._close_people()
             self._connection_problem("telegram_disconnected")
         elif state not in ("authorizationStateClosing", "authorizationStateLoggingOut"):
             self._connection_problem("telegram_auth_unsupported")
@@ -644,6 +645,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._telegram_auto_language = None
         self.__dict__.pop("_telegram_auto_results", None)
         self.__dict__.pop("_telegram_auto_retry", None)
+        self._close_people()
         self._dismiss_telegram_mentions()
         self._dismiss_inline_bot()
         self._inline_bot_ids.clear()

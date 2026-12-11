@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- W Telegramie Lista członków grupy, a w kanale, który prowadzisz, Administratorzy i obserwujący, otwierają listę osób z wyszukiwaniem. Możesz z niej napisać do osoby, obejrzeć profil, dodać kontakt albo kogoś usunąć.
+
 - Tekst za długi na jedną wiadomość Telegrama jest wysyłany w kilku częściach. Wiadomość Telegrama, której nie udało się wysłać, zaczyna się od „Nie wysłano”, a Ctrl+Shift+Y próbuje wysłać ją ponownie.
 
 - Wiersz wiadomości Telegrama podaje, kto zareagował, a przycisk Reakcje pod listą pokazuje wszystkich. Alt+Shift+E czyta ostatnie reakcje, a o reakcji na twoją wiadomość WinZapp mówi tak jak w WhatsAppie. Otwarcie czatu Telegrama oznacza go jako przeczytany także na innych urządzeniach.

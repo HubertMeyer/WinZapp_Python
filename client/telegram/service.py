@@ -18,8 +18,15 @@ from .requests import (add_reaction, available_reactions, chat_request, close_ch
 from .service_directory import TelegramDirectoryMixin
 
 
+#: TDLib's or Telegram's refusal to let this account remove somebody.
+RIGHTS_ERRORS = frozenset(("CHAT_ADMIN_REQUIRED", "USER_ADMIN_INVALID", "Not enough rights",
+                           "Not enough rights to restrict/unrestrict chat member"))
+#: The only failure texts kept; any other might quote what was asked.
+KNOWN_REASONS = RIGHTS_ERRORS | {"TO_LANG_INVALID", "TRANSLATE_REQ_QUOTA_EXCEEDED", "TRANSLATION_TIMEOUT"}
+
+
 class TelegramError(RuntimeError):
-    """A TDLib failure with a numeric status and known translation reasons."""
+    """A TDLib failure with a numeric status and a reason from KNOWN_REASONS."""
 
     def __init__(self, message, *, code=None, reason=None):
         super().__init__(message)
@@ -30,7 +37,7 @@ class TelegramError(RuntimeError):
     def from_response(cls, response):
         code = response.get("code")
         reason = response.get("message") if code in (400, 500) else None
-        if reason not in ("TO_LANG_INVALID", "TRANSLATE_REQ_QUOTA_EXCEEDED", "TRANSLATION_TIMEOUT"):
+        if reason not in KNOWN_REASONS:
             reason = None
         return cls("Telegram rejected the request", code=code if type(code) is int else None, reason=reason)
 

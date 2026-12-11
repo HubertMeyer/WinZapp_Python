@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- V Telegramu otevře Členové skupiny a u kanálu, který spravujete, Správci a sledující seznam osob s hledáním. Můžete z něj osobě napsat, zobrazit profil, přidat kontakt nebo někoho odebrat.
+
 - Text příliš dlouhý pro jednu zprávu Telegramu se odešle po částech. Neodeslaná zpráva Telegramu začíná slovy „Odeslání selhalo“ a Ctrl+Shift+Y ji zkusí odeslat znovu.
 
 - Řádek zprávy v Telegramu jmenuje, kdo reagoval, a tlačítko Reakce pod seznamem ukáže všechny. Alt+Shift+E přečte poslední reakce a reakce na vaši zprávu se oznamuje jako ve WhatsAppu. Otevření chatu Telegramu ho označí jako přečtený i na ostatních zařízeních.

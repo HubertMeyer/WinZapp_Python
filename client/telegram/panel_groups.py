@@ -46,8 +46,8 @@ def membership_words(chat):
 
 
 class TelegramGroupsMixin:
-    def _text_answer(self, caption, prompt, default=""):
-        with wx.TextEntryDialog(self, self.i18n.t(prompt).replace("&", ""),
+    def _text_answer(self, caption, prompt, default="", *, parent=None):
+        with wx.TextEntryDialog(parent or self, self.i18n.t(prompt).replace("&", ""),
                                 self.i18n.t(caption).replace("&", ""), default) as dialog:
             return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
 

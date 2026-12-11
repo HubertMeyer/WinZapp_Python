@@ -419,6 +419,7 @@ msgid "Add attachment"
 msgstr "Add attachment"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 #: client/ui/dialogs/conversation_data_dialog.py
 msgctxt "add_contact"
 msgid "Add &contact"
@@ -4088,21 +4089,21 @@ msgctxt "channel_people_count"
 msgid "Admins: {admins}. People listed: {count}."
 msgstr "Admins: {admins}. People listed: {count}."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
 #: client/ui/dialogs/channel_admins.py
 msgctxt "channel_people_list"
 msgid "&People"
 msgstr "&People"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/dialogs/channel_admins.py
+#: client/telegram/panel_group_members.py client/ui/dialogs/channel_admins.py
 #, python-brace-format
 msgctxt "channel_people_title"
 msgid "Admins and followers of {name}"
 msgstr "Admins and followers of {name}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/dialogs/channel_admins.py
+#: client/telegram/panel_group_members.py client/ui/dialogs/channel_admins.py
 msgctxt "channel_people_unavailable"
 msgid "The channel's followers could not be read."
 msgstr "The channel's followers could not be read."
@@ -4128,7 +4129,7 @@ msgctxt "channel_read_only"
 msgid "This channel is read-only"
 msgstr "This channel is read-only"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 #: client/ui/dialogs/channel_admins.py
 msgctxt "channel_role_admin"
 msgid "admin"
@@ -4140,7 +4141,7 @@ msgctxt "channel_role_follower"
 msgid "follower"
 msgstr "follower"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 #: client/ui/dialogs/channel_admins.py
 msgctxt "channel_role_owner"
 msgid "owner"
@@ -5328,7 +5329,7 @@ msgstr "Clear selected chats"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/account_ui.py
 #: client/main.py client/main_window/window_chrome.py client/status_panel.py
 #: client/status_tab/status_composer.py client/status_tab/status_dialogs.py
-#: client/telegram/panel_dialogs.py
+#: client/telegram/panel_dialogs.py client/telegram/people_dialog.py
 #: client/ui/conversation_panel/message_data.py
 #: client/ui/dialogs/call_participants.py
 #: client/ui/dialogs/channel_insights_dialog.py
@@ -8291,7 +8292,7 @@ msgctxt "group_activity_comma"
 msgid "{first}, {second}"
 msgstr "{first}, {second}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 #: client/ui/dialogs/conversation_data_dialog.py
 msgctxt "group_admin"
 msgid "admin"
@@ -9574,6 +9575,7 @@ msgid "list selection"
 msgstr "list selection"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/calls_panel.py
+#: client/telegram/panel_group_members.py client/telegram/people_dialog.py
 #: client/ui/dialogs/call_invite.py client/ui/dialogs/call_participants.py
 #: client/ui/dialogs/cart_dialog.py client/ui/dialogs/channel_admins.py
 #: client/ui/dialogs/channel_insights_dialog.py client/ui/dialogs/channels.py
@@ -11016,7 +11018,8 @@ msgctxt "no_replies_found"
 msgid "No replies to you found."
 msgstr "No replies to you found."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_search.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py client/telegram/panel_search.py
 #: client/ui/contacts_panel.py client/ui/dialogs/new_conversation.py
 msgctxt "no_results"
 msgid "No results found."
@@ -13027,6 +13030,7 @@ msgid "Remove link preview"
 msgstr "Remove link preview"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 #: client/ui/dialogs/conversation_data_dialog.py
 msgctxt "remove_member"
 msgid "Remove member"
@@ -14604,6 +14608,7 @@ msgid "End"
 msgstr "End"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+#: client/telegram/panel_group_members.py
 msgctxt "shortcut_key_enter"
 msgid "Enter"
 msgstr "Enter"
@@ -17941,6 +17946,7 @@ msgstr "Interface"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_call_history.py
+#: client/telegram/panel_group_members.py
 msgctxt "telegram_action_failed"
 msgid "Telegram could not complete this action."
 msgstr "Telegram could not complete this action."
@@ -18488,6 +18494,7 @@ msgid "Copy public link"
 msgstr "Copy public link"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 msgctxt "telegram_copy_username"
 msgid "Copy username"
 msgstr "Copy username"
@@ -18513,6 +18520,13 @@ msgstr "Delete the selected message?"
 msgctxt "telegram_delete_prompt"
 msgid "Choose who can still see the message after deletion."
 msgstr "Choose who can still see the message after deletion."
+
+#. Telegram people window: in place of the name of a person whose account was
+#. deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+msgctxt "telegram_deleted_account"
+msgid "Deleted account"
+msgstr "Deleted account"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_dice"
@@ -18637,6 +18651,7 @@ msgid "Group members"
 msgstr "Group members"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 msgctxt "telegram_group_members_unavailable"
 msgid "Telegram did not provide the member list."
 msgstr "Telegram did not provide the member list."
@@ -18646,7 +18661,7 @@ msgctxt "telegram_group_membership"
 msgid "Join or leave group"
 msgstr "Join or leave group"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 msgctxt "telegram_group_owner"
 msgid "Group owner"
 msgstr "Group owner"
@@ -18873,12 +18888,6 @@ msgid "Load more results"
 msgstr "Load more results"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_members.py
-msgctxt "telegram_more_members"
-msgid "Load more members"
-msgstr "Load more members"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_more_to_search"
 msgid ""
 "No match in the messages checked. Press the shortcut again to continue."
@@ -19017,6 +19026,130 @@ msgstr ""
 msgctxt "telegram_password"
 msgid "Two-step verification password"
 msgstr "Two-step verification password"
+
+#. Telegram people window: menu command, removes the selected person and bans
+#. them from coming back
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_block"
+msgid "Remove and block"
+msgstr "Remove and block"
+
+#. Telegram people window: question before removing and banning a person;
+#. {name} is their row: name, @username and role with commas
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_block_confirm"
+msgid ""
+"Remove from “{chat}” and block: {name}? This person will not be able to come"
+" back. You can lift the block only in another Telegram app."
+msgstr ""
+"Remove from “{chat}” and block: {name}? This person will not be able to come"
+" back. You can lift the block only in another Telegram app."
+
+#. Telegram people window: spoken once {name} has been removed and banned
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_blocked"
+msgid "{name} was removed and blocked."
+msgstr "{name} was removed and blocked."
+
+#. Telegram people window: menu command for the selected person
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_copy_name"
+msgid "Copy name"
+msgstr "Copy name"
+
+#. Telegram people window: spoken when Telegram refused to let this account
+#. remove {name}
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+#, python-brace-format
+msgctxt "telegram_people_no_rights"
+msgid ""
+"Telegram did not allow removing {name}. You may no longer have that right."
+msgstr ""
+"Telegram did not allow removing {name}. You may no longer have that right."
+
+#. Telegram people window, said after telegram_people_shown when Telegram
+#. lists only a part of a large channel
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+msgctxt "telegram_people_partial"
+msgid "Telegram does not list the others here; use search to find them."
+msgstr "Telegram does not list the others here; use search to find them."
+
+#. Telegram people window: menu command, removes the selected follower from
+#. the channel
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_remove_channel"
+msgid "Remove from the channel"
+msgstr "Remove from the channel"
+
+#. Telegram people window: question before removing a person from the group or
+#. channel {chat}; {name} is their row: name, @username and role with commas
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_remove_confirm"
+msgid "Remove from “{chat}”: {name}? This person will be able to come back."
+msgstr "Remove from “{chat}”: {name}? This person will be able to come back."
+
+#. Telegram people window: question before removing a person whose account was
+#. deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_remove_deleted"
+msgid "Remove this deleted account from “{chat}”?"
+msgstr "Remove this deleted account from “{chat}”?"
+
+#. Telegram people window: spoken when removing {name} failed
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+#, python-brace-format
+msgctxt "telegram_people_remove_failed"
+msgid "{name} could not be removed. Try again later."
+msgstr "{name} could not be removed. Try again later."
+
+#. Telegram people window: spoken once {name} has been removed
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_removed"
+msgid "{name} was removed."
+msgstr "{name} was removed."
+
+#. Telegram people window: spoken while Telegram removes a person
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_removing"
+msgid "Removing..."
+msgstr "Removing..."
+
+#. Telegram people window (a channel's followers or a group's members): label
+#. of the search field
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
+msgctxt "telegram_people_search"
+msgid "&Search people"
+msgstr "&Search people"
+
+#. Telegram people window: how many people the list holds and how many there
+#. are
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+#, python-brace-format
+msgctxt "telegram_people_shown"
+msgid "People shown: {shown} of {total}"
+msgstr "People shown: {shown} of {total}"
+
+#. Telegram people window: button and menu command, opens a private chat with
+#. the selected person
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py client/telegram/people_dialog.py
+msgctxt "telegram_people_write"
+msgid "&Write a message"
+msgstr "&Write a message"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_phone"
@@ -23366,8 +23499,8 @@ msgstr ""
 #: client/core/polls.py client/main_window/calls.py
 #: client/main_window/chat_list.py client/main_window/chats_store.py
 #: client/main_window/groups.py client/main_window/shortcuts.py
-#: client/status_tab/status_rules.py client/ui/contacts_panel.py
-#: client/ui/conversation_panel/commerce.py
+#: client/status_tab/status_rules.py client/telegram/people.py
+#: client/ui/contacts_panel.py client/ui/conversation_panel/commerce.py
 #: client/ui/conversation_panel/contact_messages.py
 #: client/ui/conversation_panel/message_menu.py
 #: client/ui/conversation_panel/message_rendering.py

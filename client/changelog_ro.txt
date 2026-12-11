@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- În Telegram, Membrii grupului și, într-un canal pe care îl administrezi, Administratori și urmăritori deschid o listă de persoane cu căutare. Din ea poți scrie unei persoane, vedea profilul, adăuga un contact sau elimina pe cineva.
+
 - Un text prea lung pentru un singur mesaj Telegram este trimis în mai multe părți. Un mesaj Telegram netrimis începe cu „Trimiterea eșuată”, iar Ctrl+Shift+Y încearcă să îl trimită din nou.
 
 - Rândul unui mesaj Telegram spune cine a reacționat, iar butonul Reacții de sub listă îi arată pe toți. Alt+Shift+E citește reacțiile recente, iar o reacție la mesajul tău este anunțată ca în WhatsApp. Deschiderea unei conversații Telegram o marchează ca citită și pe celelalte dispozitive.

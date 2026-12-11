@@ -75,6 +75,11 @@ class TelegramActionCatalogMixin:
         return tuple(Action(f"filter_{key}", label, "_set_chat_filter", ready, keys, args=(key,),
                             context=False, chat_list_only=True) for key, label, keys in available_filters(self._open_list))
 
+    def _people_action(self, chat, view, ready):
+        return Action("group_members", "channels_people" if chat and chat.is_channel else "telegram_group_members",
+                      "_on_group_members", bool(ready and chat and chat.has_membership
+                                                and self._service.can_view_group_members(chat.key)), args=(view,))
+
     def _group_membership_action(self, chat, view):
         enabled = bool(chat and chat.has_membership
                        and (chat.can_leave or (not chat.member_chat and chat.can_join))
@@ -125,7 +130,6 @@ class TelegramActionCatalogMixin:
         profile = self._profile_for(view)
         ready = bool(self._service and self._service.authorization_state == "authorizationStateReady")
         idle = bool(chat and chat.key not in self._chat_update_pending)
-        members = bool(chat and chat.is_group and ready and self._service.can_view_group_members(chat.key))
         actions = (
             Action("open", "telegram_open_chat", "_open_selected_chat", bool(chat)),
             Action("paste_chat_text", "paste_text_in_chat", "_paste_selected_chat_text",
@@ -144,7 +148,7 @@ class TelegramActionCatalogMixin:
                    bool(profile), ("chats.ID_CONV_DATA_LIST",), args=(view,)),
             Action("channel_edit", "channels_edit", "_edit_channel",
                    bool(ready and chat and chat.is_channel and chat.can_edit_channel), args=(view,)),
-            Action("group_members", "telegram_group_members", "_on_group_members", members, args=(view,)),
+            self._people_action(chat, view, ready),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=(view,)),
             Action("add_contact", "add_contact", "_on_add_contact", self._can_add_contact(profile), args=(view,)),
             *profile_copy_actions(profile, view=view),
@@ -256,8 +260,7 @@ class TelegramActionCatalogMixin:
                    () if self._voice_pending() else ("messages.ID_CTRL_SHIFT_D",), args=("current",)),
             Action("channel_edit", "channels_edit", "_edit_channel",
                    bool(channel and chat.can_edit_channel and self._service), args=("current",)),
-            Action("group_members", "telegram_group_members", "_on_group_members",
-                   bool(group and self._service.can_view_group_members(chat.key)), args=("current",)),
+            self._people_action(chat, "current", bool(self._service)),
             *self._forum_actions(chat),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=("current",)),
             Action("sender_media", "telegram_sender_media", "_browse_sender_media",

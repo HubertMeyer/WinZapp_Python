@@ -185,6 +185,7 @@ def test_edit_channel_is_offered_only_to_who_may_edit_it(editable):
 def test_ctrl_shift_d_in_an_open_channel_shows_its_info_unless_it_discards_a_recording():
     panel = Panel()
     panel._sponsor = None
+    panel._service.can_view_group_members = lambda key: False
     panel._current_chat = channel()
     chord = (wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("D"))
     assert panel._find_action_for_key("messages", chord, in_message_list=True) == "group_info"

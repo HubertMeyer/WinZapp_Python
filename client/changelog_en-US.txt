@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- In Telegram, Group members and, in a channel you run, Admins and followers open a list of people that you can search. From it you can write to a person, view the profile, add a contact or remove somebody.
+
 - A text too long for one Telegram message is sent in several parts. A Telegram message that was not sent starts with "Failed to send", and Ctrl+Shift+Y tries to send it again.
 
 - Telegram message rows name the people who reacted, and the Reactions button below the list shows all of them. Alt+Shift+E reads recent reactions, and a reaction to your message is announced as in WhatsApp. Opening a Telegram chat marks it as read on your other devices too.

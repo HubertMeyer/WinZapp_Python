@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram'da Grup üyeleri ve yönettiğiniz bir kanalda Yöneticiler ve takipçiler, arama yapılabilen bir kişi listesi açar. Buradan birine yazabilir, profilini görebilir, kişi ekleyebilir veya birini çıkarabilirsiniz.
+
 - Tek bir Telegram mesajı için fazla uzun olan metin parçalar hâlinde gönderilir. Gönderilemeyen Telegram mesajı "Gönderilemedi" ile başlar, Ctrl+Shift+Y onu yeniden göndermeyi dener.
 
 - Telegram mesaj satırı kimlerin tepki verdiğini söyler, listenin altındaki Tepkiler düğmesi hepsini gösterir. Alt+Shift+E son tepkileri okur, mesajınıza verilen tepki WhatsApp'taki gibi duyurulur. Bir Telegram sohbetini açmak onu diğer cihazlarınızda da okundu olarak işaretler.

@@ -12,6 +12,14 @@ from .profiles import Profile, public_username, user_last_seen, user_online_unti
 from .requests import chat_list
 
 
+_ADMIN_STATUSES = ("chatMemberStatusCreator", "chatMemberStatusAdministrator")
+
+
+def group_status(group):
+    """The type of this account's status in a group or channel."""
+    return (group.get("status") or {}).get("@type")
+
+
 class TelegramDirectoryMixin:
     def _init_directory(self):
         self._chats = {}
@@ -221,9 +229,12 @@ class TelegramDirectoryMixin:
             current = self._chats.setdefault(raw["id"], raw)
             return self._chat_preview(current, self._has_position(current, True))
 
-    def is_regular_user(self, user_id):
+    def user_type(self, user_id):
         with self._lock:
-            return self._user_types.get(user_id) == "userTypeRegular"
+            return self._user_types.get(user_id)
+
+    def is_regular_user(self, user_id):
+        return self.user_type(user_id) == "userTypeRegular"
 
     def _store_presence(self, user_id, status):
         until = user_online_until(status)
@@ -290,6 +301,9 @@ class TelegramDirectoryMixin:
         if kind == "basic_group":
             return bool(group_id)
         with self._lock:
+            group = self._supergroups.get(group_id) or {}
+            if group.get("is_channel") and group_status(group) not in _ADMIN_STATUSES:
+                return False  # only a channel's admins see its followers
             return bool(group_id and self._supergroup_member_access.get(group_id, True))
 
     def sender_identity(self, message) -> Profile | None:
@@ -345,4 +359,7 @@ class TelegramDirectoryMixin:
             directory = self._basic_groups if basic else self._supergroups
             previous = directory.get(group_id)
             directory[group_id] = group
+            if not basic and previous is not None and group_status(previous) != group_status(group):
+                # What Telegram answered about its people holds no longer.
+                self._supergroup_member_access.pop(group_id, None)
             return previous != group
