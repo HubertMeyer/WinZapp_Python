@@ -243,7 +243,8 @@ def test_counts_of_the_open_channel_do_not_reload_its_posts():
 def test_channels_have_their_navigation_row_shortcut_and_useful_filters():
     panel = Panel()
     panel._focus_channels = Mock()
-    assert list(panel.navigation_row_labels()) == ["chats", "archive", "calls", "channels", "saved_messages"]
+    assert list(panel.navigation_row_labels()) == ["chats", "archive", "calls", "channels", "saved_messages",
+                                                   "blocked_people"]
     assert panel.run_navigation_shortcut("main.ID_CHANNELS")
     panel._focus_channels.assert_called_once_with()
     assert [name for name, _, _ in available_filters("channels")] == ["all", "unread"]

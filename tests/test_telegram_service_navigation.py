@@ -46,7 +46,7 @@ def test_native_navigation_and_help_show_only_telegram_destinations(monkeypatch)
 
     show_side_panel(window, "telegram_panel")
     assert nav._nav_keys == ["telegram:chats", "telegram:archive", "telegram:calls", "telegram:channels",
-                             "telegram:saved_messages"]
+                             "telegram:saved_messages", "telegram:blocked_people"]
     archive = window.i18n.t("archived_chats") + " (Ctrl+J)"
     assert nav.nav_list.rows[1] == archive
     assert archive in shortcuts_help_text(window, window.i18n).splitlines()

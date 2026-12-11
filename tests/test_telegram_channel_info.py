@@ -19,6 +19,7 @@ from telegram.panel_channels import TelegramChannelsMixin, emoji_choices, reacti
 from telegram.panel_dialogs import Choice, TelegramChoiceDialog
 from telegram.panel_group_members import TelegramGroupMembersMixin
 from telegram.panel_receipts import TelegramReceiptsMixin
+from telegram.panel_report import TelegramReportMixin
 from tests.mnemonics import load_strings, mnemonic
 from tests.locales import registered_locale_codes
 from tests.test_telegram_channels import CHANNEL, add_supergroup
@@ -813,7 +814,7 @@ def test_post_statistics_come_from_interaction_info():
     assert post_statistics_lines(I18N, {"interaction_info": {"view_count": 0, "forward_count": 0}}) == []
 
 
-class ReceiptsPanel(TelegramReceiptsMixin):
+class ReceiptsPanel(TelegramReceiptsMixin, TelegramReportMixin):
     def __init__(self, service, chat, message):
         self._service, self._current_chat, self._message = service, chat, message
         self.failures = []

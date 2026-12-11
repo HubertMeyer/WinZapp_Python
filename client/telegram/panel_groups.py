@@ -60,9 +60,11 @@ def membership_words(chat):
 
 
 class TelegramGroupsMixin:
-    def _text_answer(self, caption, prompt, default="", *, parent=None):
+    def _text_answer(self, caption, prompt, default="", *, parent=None, limit=0):
         with wx.TextEntryDialog(parent or self, self.i18n.t(prompt).replace("&", ""),
                                 self.i18n.t(caption).replace("&", ""), default) as dialog:
+            if limit:
+                dialog.SetMaxLength(limit)
             return dialog.GetValue() if show_modal(dialog) == wx.ID_OK else None
 
     def _pick_group_contacts(self, caption, after_pick, *, multiple, valid):

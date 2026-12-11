@@ -50,12 +50,6 @@ class ChannelInfoDialog(ProfileTextDialog):
             button.Show(offered)
         self.Layout()
 
-    def show_lines(self, lines):
-        text = "\n".join(lines)
-        if self.text.GetValue() != text:
-            self.text.ChangeValue(text)
-            self.text.SetInsertionPoint(0)
-
 
 class TelegramChannelsMixin:
     def _show_channel_info(self, key, view, still_selected):

@@ -286,14 +286,14 @@ class PeopleBrowser:
         if profile is None:
             return
 
+        role = role_label(person, self.i18n, channel=self.chat.is_channel)
+
         def show(info):
-            lines = profile_lines(self.i18n, profile, info)
-            if role := role_label(person, self.i18n, channel=self.chat.is_channel):
-                lines.append(role)
-            self._ask(lambda: show_profile_text(self.view, self.i18n.t("telegram_profile"), lines))
+            self._ask(lambda: self.panel._open_person_info(profile.user_id, info, parent=self.view, note=role))
 
         if profile.user_id is None:
-            show({})
+            lines = filter(None, (*profile_lines(self.i18n, profile, {}), role))
+            self._ask(lambda: show_profile_text(self.view, self.i18n.t("telegram_profile"), list(lines)))
             return
         request = self.service.request({"@type": "getUserFullInfo", "user_id": profile.user_id})
         self.panel._after_operation(request, show, valid=lambda: self.alive() and not self._asking,

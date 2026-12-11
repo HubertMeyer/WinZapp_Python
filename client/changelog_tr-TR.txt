@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Ctrl+Shift+B Telegram'da bir kişiyi engeller veya engelini kaldırır, ana gezinmedeki Engellenen kişiler engellediğiniz herkesi listeler. Sohbetleri gizlenir, hiçbir şey silinmez. Botlar, yabancılar ve mesajlar Telegram moderatörlerine bildirilebilir.
+
 - Bir Telegram mesajında Enter onu WhatsApp'taki gibi açar: bağlantılar, fotoğraflar, videolar, belgeler, konumlar ve kişiler. Oy verebileceğiniz anketleri de açar. Telegram'ın kendi bağlantıları WinZapp'ta açılır. WinZapp, adresi gizlenmiş bir bağlantıyı veya program çalıştıran bir dosyayı açmadan önce sorar.
 
 - Bir Telegram sohbetinde Ctrl+Shift+A aynı anda birden çok dosya ekler, Ctrl+V dosyaları veya bir resmi tek açıklamayla yapıştırır. Ctrl+. emoji ekler, Ctrl+Shift+F sohbette arar, eski bir mesaja verilen yanıt neyi yanıtladığını söyler.

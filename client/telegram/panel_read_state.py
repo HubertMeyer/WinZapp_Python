@@ -17,8 +17,7 @@ from __future__ import annotations
 
 import time
 
-import wx
-
+from .panel_dialogs import confirm
 from .reaction_notice import window_in_front
 from .toasts import clear_all_toasts
 
@@ -125,15 +124,9 @@ class TelegramReadStateMixin:
         self._after_operation(chats, lambda _: self._after_operation(archive, done))
 
     def _confirm_mark_all_read(self, count):
-        """Always asked, unlike WhatsApp's: it cannot be undone. Escape is No."""
+        """Always asked, unlike WhatsApp's: it cannot be undone."""
         t = self.i18n.t
-        dialog = wx.MessageDialog(self, t("telegram_mark_all_read_confirm").format(count=count),
-                                  t("menu_mark_all_read"), wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
-        try:
-            dialog.SetOKCancelLabels(t("yes_button"), t("no_button"))
-            return dialog.ShowModal() == wx.ID_OK
-        finally:
-            dialog.Destroy()
+        return confirm(self, t("telegram_mark_all_read_confirm").format(count=count), t("menu_mark_all_read"))
 
     def _read_before_closing(self):
         """The key that ends being away can be the one closing the chat

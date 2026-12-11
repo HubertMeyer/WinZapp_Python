@@ -80,6 +80,9 @@ class ChatPreview:
     is_owner: bool = False
     # Muted now, by its own setting or its chat type's default (chat_mute.py).
     is_muted: bool = False
+    # A private chat's person (block_list.py).
+    is_blocked: bool = False
+    can_block: bool = False
 
     @property
     def is_group(self) -> bool:

@@ -523,16 +523,15 @@ def test_writing_waits_for_the_voice_message(stage):
     assert stage.panel.said[-1] == "recording_in_progress" and not stage.sent("createPrivateChat")
 
 
-def test_on_ones_own_row_enter_shows_the_profile(stage, monkeypatch):
-    shown = Mock()
-    monkeypatch.setattr(panel_group_members, "show_profile_text", shown)
+def test_on_ones_own_row_enter_shows_the_profile(stage):
+    shown = stage.panel._open_person_info = Mock()
     stage.browser.selection_changed()
     assert not stage.view.writable
     stage.browser.run_main()
     stage.answer("getUserFullInfo", bio={"text": "Hi"})
-    parent, title, lines = shown.call_args.args
-    assert parent is stage.view and title == "telegram_profile"
-    assert lines == ["contact_name: Marek", "about_label: Hi", "owner"]
+    (user_id, info), options = shown.call_args
+    assert user_id == ME and info["bio"] == {"text": "Hi"}
+    assert options == {"parent": stage.view, "note": "owner"}
 
 
 @pytest.mark.parametrize("panel_shown", [True, False])

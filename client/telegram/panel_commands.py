@@ -14,6 +14,7 @@ from ui.shortcut_names import shortcut_name
 from .list_rows import focus_row, focused_index
 from .panel_action_catalog import Action, TelegramActionCatalogMixin
 from .panel_attachments import attachable_kinds
+from .panel_block import TelegramBlockMixin
 from .panel_bulk_chats import TelegramBulkChatsMixin
 from .panel_bulk_messages import TelegramBulkMessagesMixin
 from .panel_find import TelegramFindMixin
@@ -55,8 +56,9 @@ def _keeps_to_list(chord):
 
 
 class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramReactionsMixin,
-                            TelegramMuteMixin, TelegramBulkMessagesMixin, TelegramBulkChatsMixin,
-                            TelegramUnavailableKeysMixin, TelegramFindMixin, TelegramActionCatalogMixin):
+                            TelegramMuteMixin, TelegramBlockMixin, TelegramBulkMessagesMixin,
+                            TelegramBulkChatsMixin, TelegramUnavailableKeysMixin, TelegramFindMixin,
+                            TelegramActionCatalogMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -95,6 +97,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                    ("main.ID_ALT_T",), context=False),
             Action("saved_messages", "telegram_saved_messages", "_open_saved_messages", ready,
                    ("main.ID_STARRED",), context=False, navigation_row=True),
+            Action("blocked_people", "telegram_blocked_people", "_browse_blocked_people", ready, context=False,
+                   navigation_row=True),
             Action("messages", "messages", "_focus_messages", opened, ("navigation.messages",), context=False),
             Action("compose", "telegram_resume_topic" if forum else "type_message",
                    "_focus_chat_composer" if forum else "_focus_composer", compose,

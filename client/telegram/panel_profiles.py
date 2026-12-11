@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .modal_windows import any_open
 from .models import ChatKey
 from .panel_dialogs import show_profile_text
 
@@ -93,8 +94,8 @@ class TelegramProfilesMixin:
             show_profile_text(self, title.replace("&", ""), lines or [self.i18n.t("telegram_profile_empty")])
 
         if profile.user_id:
-            future = service.request({"@type": "getUserFullInfo", "user_id": profile.user_id})
-            self._after_operation(future, display, valid=still_selected, fallback=lambda: display({}))
+            message = self._selected_message() if view == "messages" else None
+            self._show_person(profile.user_id, lambda: still_selected() and not any_open(), message=message)
         elif profile.is_channel:
             self._show_channel_info(group_key, view, still_selected)
         elif profile.is_group:

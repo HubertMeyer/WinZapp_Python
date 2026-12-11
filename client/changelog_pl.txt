@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Ctrl+Shift+B blokuje lub odblokowuje osobę w Telegramie, a Zablokowane osoby w nawigacji głównej to lista wszystkich zablokowanych. Ich czaty są ukryte, nic nie jest usuwane. Boty, nieznajomych i wiadomości można zgłosić moderatorom Telegrama.
+
 - Enter na wiadomości Telegrama otwiera ją tak jak w WhatsAppie: linki, zdjęcia, filmy, dokumenty, lokalizacje i kontakty. Otwiera też ankiety, w których można głosować. Linki samego Telegrama otwierają się w WinZappie. WinZapp pyta, zanim otworzy link z ukrytym adresem albo plik uruchamiający program.
 
 - W czacie Telegrama Ctrl+Shift+A dołącza kilka plików naraz, a Ctrl+V wkleja pliki lub obraz, z jednym podpisem. Ctrl+. wstawia emoji, Ctrl+Shift+F przeszukuje czat, a odpowiedź na starą wiadomość podaje, czego dotyczy.

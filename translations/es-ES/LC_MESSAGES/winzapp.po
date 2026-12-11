@@ -9681,10 +9681,11 @@ msgid "list selection"
 msgstr "selección de lista"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/calls_panel.py
+#: client/telegram/panel_blocked_people.py
 #: client/telegram/panel_group_members.py client/telegram/panel_links.py
-#: client/telegram/people_dialog.py client/ui/dialogs/call_invite.py
-#: client/ui/dialogs/call_participants.py client/ui/dialogs/cart_dialog.py
-#: client/ui/dialogs/channel_admins.py
+#: client/telegram/panel_report.py client/telegram/people_dialog.py
+#: client/ui/dialogs/call_invite.py client/ui/dialogs/call_participants.py
+#: client/ui/dialogs/cart_dialog.py client/ui/dialogs/channel_admins.py
 #: client/ui/dialogs/channel_insights_dialog.py client/ui/dialogs/channels.py
 #: client/ui/dialogs/community_comments.py
 #: client/ui/dialogs/order_create_dialog.py
@@ -10384,7 +10385,7 @@ msgctxt "message_awaiting_decryption"
 msgid "Waiting for this message. This may take a while."
 msgstr "Esperando este mensaje. Esto puede tardar un poco."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_receipts.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/message_data.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "message_data"
@@ -18192,6 +18193,7 @@ msgid "Interface"
 msgstr "Interfaz"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_blocked_people.py
 #: client/telegram/panel_call_history.py
 #: client/telegram/panel_group_members.py
 msgctxt "telegram_action_failed"
@@ -18337,6 +18339,54 @@ msgstr "Volver a los chats de Telegram"
 msgctxt "telegram_birthdate_suggested"
 msgid "Suggested date of birth"
 msgstr "Fecha de nacimiento sugerida"
+
+#. Telegram: spoken once the person or bot {name} has been blocked; the list
+#. is telegram_blocked_people
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_block_done"
+msgid "Blocked: {name}. You will find them in Blocked people."
+msgstr "Se bloqueó a {name}. Ahora está en Personas bloqueadas."
+
+#. Telegram: spoken when the Block shortcut is pressed on a group or channel
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_block_people_only"
+msgid "Only people and bots can be blocked, not groups or channels."
+msgstr "Solo se puede bloquear a personas y bots, no grupos ni canales."
+
+#. Telegram: spoken when the Block shortcut is pressed on Saved Messages or on
+#. an account of Telegram itself
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_block_refused"
+msgid "This account cannot be blocked."
+msgstr "No se puede bloquear esta cuenta."
+
+#. Telegram: a line of the window about a person or bot whom this account has
+#. blocked
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_blocked_line"
+msgid "You have blocked this account."
+msgstr "Has bloqueado esta cuenta."
+
+#. Telegram: spoken when Open chat is pressed in the window of blocked people
+#. for somebody with whom there is no chat
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_blocked_no_chat"
+msgid "There is no chat with this person."
+msgstr "No hay ningún chat con esta persona."
+
+#. Telegram: the only row of the window of blocked people while there are none
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_blocked_nobody"
+msgid "You have not blocked anyone in Telegram."
+msgstr "No has bloqueado a nadie en Telegram."
+
+#. Telegram: row of the navigation list and title of the window that lists the
+#. people this account has blocked
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
+msgctxt "telegram_blocked_people"
+msgid "Blocked people"
+msgstr "Personas bloqueadas"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_bookmarks_menu"
@@ -19789,7 +19839,7 @@ msgstr "Abrir adjunto"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/main_window/combined_chat_menus.py
-#: client/telegram/panel_group_search.py
+#: client/telegram/panel_group_search.py client/telegram/people_dialog.py
 #: client/ui/conversation_panel/chat_menu.py
 msgctxt "telegram_open_chat"
 msgid "Open chat"
@@ -19973,7 +20023,8 @@ msgstr "&Buscar personas"
 
 #. Telegram people window: how many people the list holds and how many there
 #. are
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_blocked_people.py client/telegram/people.py
 #, python-brace-format
 msgctxt "telegram_people_shown"
 msgid "People shown: {shown} of {total}"
@@ -20218,6 +20269,7 @@ msgid "Price of sending a message changed"
 msgstr "Precio de enviar un mensaje cambiado"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_blocked_people.py
 #: client/telegram/panel_group_members.py
 msgctxt "telegram_profile"
 msgid "Show profile"
@@ -20291,6 +20343,108 @@ msgstr "Responder"
 msgctxt "telegram_replying"
 msgid "Replying to a message"
 msgstr "Respondiendo a un mensaje"
+
+#. Telegram: button of the window about a person or bot, reports them to
+#. Telegram's moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report"
+msgid "&Report..."
+msgstr "&Denunciar..."
+
+#. Telegram: spoken when the user cancels a report at any step
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_cancelled"
+msgid "The report was not sent."
+msgstr "La denuncia no se envió."
+
+#. Telegram: label of the field for a comment that a report needs
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_comment"
+msgid "Comment for Telegram's moderators:"
+msgstr "Comentario para los moderadores de Telegram:"
+
+#. Telegram: line of the question before a report; {comment} is what the user
+#. wrote to the moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_comment_line"
+msgid "Comment: {comment}"
+msgstr "Comentario: {comment}"
+
+#. Telegram: spoken when the comment that a report needs was left empty
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_comment_needed"
+msgid "Telegram requires a comment with this report."
+msgstr "Telegram exige un comentario para esta denuncia."
+
+#. Telegram: label of the field for a comment that a report may have
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_comment_optional"
+msgid "Comment for Telegram's moderators (optional):"
+msgstr "Comentario para los moderadores de Telegram (opcional):"
+
+#. Telegram: question before the person or bot {name} is reported;
+#. telegram_report_reason_line may follow on a line of its own
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_confirm"
+msgid "Report {name} to Telegram?"
+msgstr "¿Denunciar a {name} ante Telegram?"
+
+#. Telegram: button of the Message info window, reports the message to
+#. Telegram's moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_message"
+msgid "&Report message..."
+msgstr "&Denunciar mensaje..."
+
+#. Telegram: question before a message sent by {name} is reported;
+#. telegram_report_reason_line may follow on a line of its own
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_report.py
+#, python-brace-format
+msgctxt "telegram_report_message_confirm"
+msgid "Report this message from {name} to Telegram?"
+msgstr "¿Denunciar ante Telegram este mensaje de {name}?"
+
+#. Telegram: spoken when a report must be about messages; names the Message
+#. info command and the telegram_report_message button
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_needs_message"
+msgid ""
+"Telegram asks which message you mean. Open Message info on it and choose "
+"Report message."
+msgstr ""
+"Telegram pregunta de qué mensaje se trata. Abre Datos del mensaje en él y "
+"elige Denunciar mensaje."
+
+#. Telegram: line of the question before a report; {reason} is Telegram's own
+#. text
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_reason_line"
+msgid "Reason: {reason}"
+msgstr "Motivo: {reason}"
+
+#. Telegram: question before the stranger {name}, who wrote first, is reported
+#. for spam
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_spam_confirm"
+msgid "Report {name} to Telegram as spam?"
+msgstr "¿Denunciar a {name} ante Telegram por spam?"
+
+#. Telegram: title of the windows that ask about a report to Telegram's
+#. moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_title"
+msgid "Report to Telegram"
+msgstr "Denuncia a Telegram"
+
+#. Telegram: spoken once a report has been accepted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reported"
+msgid "Report sent to Telegram."
+msgstr "Denuncia enviada a Telegram."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_long_text.py
@@ -20645,6 +20799,21 @@ msgctxt "telegram_translation_unavailable"
 msgid "Translation is currently unavailable in Telegram."
 msgstr "La traducción no está disponible en Telegram en este momento."
 
+#. Telegram: spoken once the person or bot {name} has been unblocked
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_unblock_done"
+msgid "Unblocked: {name}."
+msgstr "Se desbloqueó a {name}."
+
+#. Telegram: spoken once the person or bot {name} has been unblocked, and the
+#. chat with them is in the chat list or the archive again
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_unblock_done_chat"
+msgid "Unblocked: {name}. The chat is back in its place."
+msgstr "Se desbloqueó a {name}. El chat vuelve a estar en su sitio."
+
 #. Telegram chat list, Bulk actions submenu
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_unmute_selected"
@@ -20653,9 +20822,10 @@ msgstr "Reactivar las notificaciones de los chats seleccionados"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/main_window/combined_chat_directory.py
-#: client/telegram/panel_bulk_chats.py client/telegram/panel_call_history.py
-#: client/telegram/panel_operations.py client/telegram/presentation.py
-#: client/telegram/unread_badge.py client/ui/telegram_panel.py
+#: client/telegram/panel_block.py client/telegram/panel_bulk_chats.py
+#: client/telegram/panel_call_history.py client/telegram/panel_operations.py
+#: client/telegram/presentation.py client/telegram/unread_badge.py
+#: client/ui/telegram_panel.py
 msgctxt "telegram_unnamed_chat"
 msgid "Unnamed chat"
 msgstr "Chat sin nombre"
@@ -24716,7 +24886,7 @@ msgctxt "unblock_confirm_msg"
 msgid "Are you sure you want to unblock {name}?"
 msgstr "¿Seguro que deseas desbloquear a {name}?"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
 msgctxt "unblock_contact"
 msgid "Unblock"
 msgstr "Desbloquear"
@@ -24741,8 +24911,9 @@ msgstr ""
 #: client/core/polls.py client/main_window/calls.py
 #: client/main_window/chat_list.py client/main_window/chats_store.py
 #: client/main_window/groups.py client/main_window/shortcuts.py
-#: client/status_tab/status_rules.py client/telegram/people.py
-#: client/ui/contacts_panel.py client/ui/conversation_panel/commerce.py
+#: client/status_tab/status_rules.py client/telegram/panel_report.py
+#: client/telegram/people.py client/ui/contacts_panel.py
+#: client/ui/conversation_panel/commerce.py
 #: client/ui/conversation_panel/contact_messages.py
 #: client/ui/conversation_panel/message_menu.py
 #: client/ui/conversation_panel/message_rendering.py

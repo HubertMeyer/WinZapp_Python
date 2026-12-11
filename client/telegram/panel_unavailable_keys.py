@@ -13,6 +13,7 @@ from core.keyboard_shortcuts import SECTION, binding_for
 from core.shortcut_catalog import SHORTCUTS
 
 from .panel_action_catalog import Action
+from .panel_block import block_refusal
 from .panel_message_actions import copy_allowed
 
 #: The chat views: those of WhatsApp, and Telegram's own.
@@ -120,6 +121,8 @@ class TelegramUnavailableKeysMixin:
                     or any(key.startswith("main.") for key in action.keys))
 
     def _why_unavailable(self, action):
+        if action.name == "chat_block":
+            return block_refusal(self._chat_in_view(*action.args))
         message = self._selected_message()
         if action.name in _WAITS_FOR_VOICE and self._voice_pending():
             return self._voice_busy_status()

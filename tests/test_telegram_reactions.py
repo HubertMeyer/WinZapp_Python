@@ -500,6 +500,7 @@ def test_background_notifications_off_silence_a_reaction_in_the_background(activ
                                                                     "is_group")}, is_muted=True),
      [ANNA_THUMB], {}),
     (CHANNEL, [ANNA_THUMB], {}),
+    (replace(PRIVATE, is_blocked=True), [ANNA_THUMB], {}),
     (PRIVATE, [("👍", ("user", ME))], {}),  # Your own reaction.
 ])
 def test_no_news_when_whatsapp_would_stay_silent(chat, entries, general):

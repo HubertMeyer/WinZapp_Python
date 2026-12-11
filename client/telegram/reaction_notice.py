@@ -60,7 +60,7 @@ def announce_reactions(panel, chat, message_id, entries, message=None, *, speak=
 
     window = panel.main_window
     service = panel._service
-    if service is None or chat is None or chat.is_channel:
+    if service is None or chat is None or chat.is_channel or getattr(chat, "is_blocked", False):
         return False
     if not reaction_notifications_enabled(getattr(window, "settings", None)):
         return False

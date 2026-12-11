@@ -26,7 +26,7 @@ from .reactions import reactions_left_unread
 SHARED_CHAT_ACTIONS = frozenset((
     "profile", "group_members", "chat_media", "add_contact", "copy_title",
     "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
-    "chat_read", "chat_mute", "chat_archive", "chat_clear", "chat_delete", "add_member", "group_membership",
+    "chat_read", "chat_mute", "chat_block", "chat_archive", "chat_clear", "chat_delete", "add_member", "group_membership",
     "auto_translation",
 ))
 
@@ -174,6 +174,7 @@ class TelegramActionCatalogMixin:
                                                             or reactions_left_unread(self._service, chat.key))
                    else "mark_as_unread", "_toggle_chat_read", idle, ("chats.ID_TOGGLE_READ_LIST",), args=(view,)),
             self._mute_action(chat, view),
+            self._block_action(chat, view),
             Action("chat_archive", "unarchive_chat" if chat and chat.archived else "archive_chat", "_move_chat_archive",
                    idle, ("chats.ID_ARCHIVE_LIST",), args=(view,)),
             Action("chat_clear", "clear_chat", "_clear_chat", self._can_clear_chat(chat), ("chats.ID_CLEAR_LIST",),
@@ -288,6 +289,7 @@ class TelegramActionCatalogMixin:
             *self._chat_list_actions(bool(self._service)),
             self._group_membership_action(chat, "current"),
             self._mute_action(chat, "current"),
+            self._block_action(chat, "current"),
             Action("chat_clear", "clear_chat", "_clear_chat", self._can_clear_chat(chat), ("messages.ID_CTRL_SHIFT_L",),
                    args=("current",)),
             Action("forward", "forward_message", "_forward_selected", bool(can_copy and properties.get("can_be_forwarded")),

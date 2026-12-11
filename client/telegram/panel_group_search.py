@@ -27,7 +27,7 @@ def public_chat_choices(service, ids, *, groups_only):
         key = ChatKey("telegram", service.account_id, chat_id)
         chat = service.chat(key)
         if (chat is None or chat.kind not in ("chatTypeSupergroup", "chatTypePrivate") or not chat.title.strip()
-                or (groups_only and not chat.is_group)):
+                or chat.is_blocked or (groups_only and not chat.is_group)):
             continue
         profile = service.chat_identity(key)
         label = ", ".join(part for part in (chat.title, getattr(profile, "mention", "")) if part)

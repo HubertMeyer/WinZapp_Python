@@ -20,8 +20,9 @@ class TelegramContactActionsMixin:
     def _on_add_contact(self, view):
         self._add_contact(lambda: self._profile_for(view))
 
-    def _add_contact(self, current_profile, parent=None):
-        """Ask for a name, over *parent*, and add whoever *current_profile* gives."""
+    def _add_contact(self, current_profile, parent=None, done=None):
+        """Ask for a name, over *parent*, and add whoever *current_profile*
+        gives. *done* is called once Telegram has answered."""
         service = self._service
         original = current_profile()
         if not self._can_add_contact(original):
@@ -38,6 +39,8 @@ class TelegramContactActionsMixin:
         def finish(status):
             self._adding_contact.discard(profile.user_id)
             self._set_status(status)
+            if done is not None:
+                done()
 
         self._after_operation(future, lambda _: finish("telegram_contact_added"),
                               fallback=lambda: finish("telegram_action_failed"))

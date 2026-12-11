@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Ctrl+Shift+B bloqueia ou desbloqueia uma pessoa no Telegram, e Pessoas bloqueadas, na navegação principal, lista todas as que você bloqueou. As conversas delas ficam ocultas e nada é apagado. Bots, desconhecidos e mensagens podem ser denunciados aos moderadores do Telegram.
+
 - Enter em uma mensagem do Telegram a abre como no WhatsApp: links, fotos, vídeos, documentos, localizações e contatos. Também abre as enquetes, nas quais você pode votar. Os links do próprio Telegram abrem no WinZapp. O WinZapp pergunta antes de abrir um link com endereço oculto ou um arquivo que executa um programa.
 
 - Em uma conversa do Telegram, Ctrl+Shift+A anexa vários arquivos de uma vez e Ctrl+V cola arquivos ou uma imagem, com uma só legenda. Ctrl+. insere um emoji, Ctrl+Shift+F pesquisa na conversa, e uma resposta a uma mensagem antiga diz a que responde.

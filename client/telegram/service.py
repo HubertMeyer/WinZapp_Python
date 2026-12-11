@@ -9,6 +9,7 @@ from time import monotonic, time
 from threading import Event, Lock, Thread
 from typing import Callable
 
+from .block_list import TelegramBlockServiceMixin
 from .chat_mute import TelegramMuteServiceMixin
 from .media_files import OutgoingFile
 from .models import ChatKey, ExternalReply, forum_topic_id
@@ -60,7 +61,7 @@ RECEIVE_ATTEMPTS = 5
 CATCH_UP_SECONDS = 60
 
 
-class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
+class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin, TelegramBlockServiceMixin):
     def __init__(self, transport, account_id: str, parameters: dict,
                  on_event: Callable[[TelegramEvent], None]):
         self.transport = transport
@@ -348,6 +349,7 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
             if isinstance(chat.get("id"), int):
                 with self._lock:
                     self._chats[chat["id"]] = chat
+                self.store_block(chat["id"], chat.get("block_list"))
                 self._emit(TelegramEvent("chats", None))
         elif kind in ("updateChatTitle", "updateChatLastMessage", "updateChatPosition", "updateChatDraftMessage",
                       "updateChatReadInbox", "updateChatReadOutbox", "updateChatPermissions",
@@ -391,6 +393,13 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
                 if kind == "updateChatLastMessage":
                     self._remember_latest_topic_message(response.get("last_message"))
                 self._emit(TelegramEvent("chats", None))
+        elif kind == "updateChatBlockList":
+            self.store_block_update(response.get("chat_id"), response.get("block_list"))
+        elif kind == "updateUserFullInfo":
+            info = response.get("user_full_info") or {}
+            self.store_block_update(response.get("user_id"), info.get("block_list"))
+        elif kind == "updateChatActionBar":
+            self._store_action_bar(response.get("chat_id"), response.get("action_bar"))
         elif kind == "updateUnreadChatCount":
             self._store_unread_chat_total(response)
         elif kind == "updateScopeNotificationSettings":
@@ -529,6 +538,9 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
 
     def _chats_changed(self) -> None:
         self._emit(TelegramEvent("chats", None))
+
+    def _block_changed(self, chat_id) -> None:
+        self._emit(TelegramEvent("block_changed", chat_id))
 
     def _parameter_result(self, future: Future) -> None:
         if future.exception() is not None:

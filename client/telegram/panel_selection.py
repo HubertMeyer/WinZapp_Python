@@ -19,7 +19,7 @@ from core.combined_chats import ROW_TEXT_UNITS, shorten, utf16_units
 from core.utils import append_selected_marker
 from ui.conversation_panel.chat_list_selection import ChatListSelectionMixin
 
-from .list_rows import focus_row, focused_index, sync_rows
+from .list_rows import focus_row, focused_index, say_new_row, sync_rows
 from .panel_action_catalog import Action
 
 
@@ -154,18 +154,29 @@ class TelegramSelectionMixin:
         return [replace(row, label=mark_selected(row.label, word, position, units)) if is_selected(row) else row
                 for row in rows]
 
-    def _show_chat_rows(self, rows):
+    def _show_chat_rows(self, rows, *, same_view=True):
+        """*same_view*: they are of the list, filter and search of the last
+        ones, so one that is not there any more has gone."""
         self._plain_chat_rows = rows
         rows = self._marked_rows(rows, "chats", ROW_TEXT_UNITS)
         previous, self._chat_rows = self._chat_rows, rows
         if previous == rows:
             return
-        fallback = min(max(0, focused_index(self.chats_list)), len(rows) - 1)
+        index = focused_index(self.chats_list)
+        gone = 0 <= index < len(previous) and all(row.key != previous[index].key for row in rows)
+        fallback = min(max(0, index), len(rows) - 1)
         self._changing_chat_rows = True
         try:
             sync_rows(self.chats_list, previous, rows, fallback=fallback, text_limit=ROW_TEXT_UNITS)
         finally:
             self._changing_chat_rows = False
+        if gone and same_view:
+            say_new_row(self.chats_list, self._chat_row_at_cursor, self.main_window.output)
+
+    def _chat_row_at_cursor(self):
+        index = focused_index(self.chats_list)
+        row = self._chat_rows[index] if 0 <= index < len(self._chat_rows) else None
+        return (row.key, row.label[:ROW_TEXT_UNITS]) if row else (None, "")
 
     def _repaint_selection(self, view):
         if view == "messages":

@@ -176,7 +176,7 @@ class MessageNotices:
                 or not service.message_is_new(raw.get("date"))):
             return
         chat = service.chat(ChatKey("telegram", panel.account_id, raw["chat_id"]))
-        if chat is None or (raw.get("is_outgoing") and not chat.is_self):
+        if chat is None or chat.is_blocked or (raw.get("is_outgoing") and not chat.is_self):
             return  # Of one's own, only a reminder in Saved Messages.
         key = chat.key
         if chat.is_forum:

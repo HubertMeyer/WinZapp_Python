@@ -9,7 +9,7 @@ import wx
 from ui.accessible import AccessibleMessagesListControl
 from ui.conversation_panel.forwarding import focus_first_result
 
-from .modal_windows import show_modal
+from .modal_windows import native_window, show_modal
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +158,18 @@ def choose(parent, title, label, choices, *, multiple=False, results_first=False
     return values
 
 
+def confirm(parent, question, title):
+    """Yes or No; unlike in wx.MessageBox, Escape is No."""
+    t = parent.i18n.t
+    dialog = wx.MessageDialog(parent, question, title, wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
+    try:
+        dialog.SetOKCancelLabels(t("yes_button"), t("no_button"))
+        with native_window():
+            return dialog.ShowModal() == wx.ID_OK
+    finally:
+        dialog.Destroy()
+
+
 def restore_focus(control):
     if control and not control.IsBeingDeleted() and control.IsShownOnScreen() and not control.HasFocus():
         control.SetFocus()
@@ -188,6 +200,36 @@ class ProfileTextDialog(wx.Dialog):
     def _create_buttons(self):
         """The buttons between the text and Close."""
         return ()
+
+    def show_lines(self, lines):
+        text = "\n".join(lines)
+        if self.text.GetValue() != text:
+            self.text.ChangeValue(text)
+            self.text.SetInsertionPoint(0)
+
+
+class InfoDialog(ProfileTextDialog):
+    """Lines of text with buttons under them: *commands*, (name, label,
+    handler) triples."""
+
+    def __init__(self, parent, title, lines, commands):
+        self._commands = commands
+        super().__init__(parent, title, lines)
+
+    def _create_buttons(self):
+        self.buttons = {}
+        for name, label, handler in self._commands:
+            self.buttons[name] = wx.Button(self, label=label)
+            self.buttons[name].Bind(wx.EVT_BUTTON, handler)
+        return self.buttons.values()
+
+    def offer(self, **offered):
+        """Show only the buttons that can be used now."""
+        for name, button in self.buttons.items():
+            if button.HasFocus() and not offered[name]:
+                self.text.SetFocus()
+            button.Show(offered[name])
+        self.Layout()
 
 
 def show_profile_text(parent, title, lines):

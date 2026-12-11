@@ -5,6 +5,7 @@ import wx
 from core.keyboard_shortcuts import SECTION, binding_for
 from core.shortcut_catalog import SHORTCUTS, UNREAD_CHAT_SHORTCUTS
 from telegram.panel_action_catalog import Action
+from telegram.panel_block import BLOCK_LIST_SHORTCUT, block_refusal
 from telegram.panel_unavailable_keys import refuse_chat_command
 from ui.shortcut_bindings import event_chord, matches, popup_item_label
 from ui.unread_navigation import append_unread_actions
@@ -148,6 +149,9 @@ def run_combined_list_shortcut(combined, event):
         return True
     action = telegram._find_action_for_key("shared_chats", chord, in_chat_list=True)
     if action is None:
-        return False
+        if not matches(combined.window, event, BLOCK_LIST_SHORTCUT):
+            return False
+        combined.window.output(combined.i18n.t(block_refusal(chat)), interrupt=True)
+        return True
     telegram._run_action("shared_chats", action)
     return True

@@ -380,6 +380,17 @@ def test_nothing_is_said_of_one_s_own_messages_events_and_calls(raw):
         assert not played(panel) and not spoken(panel) and not toasts(panel)
 
 
+@pytest.mark.parametrize("active", [True, False])
+def test_nothing_is_said_of_a_blocked_person_s_chat_only_of_them_in_groups(active):
+    panel = make_panel(active=active)
+    panel._service.chats[ANNA] = replace(CHATS[ANNA], is_blocked=True)
+    notify(panel, message())
+    arrive(panel, message(message_id=11))
+    assert played(panel) == [] and toasts(panel) == [] and spoken(panel) == []
+    notify(panel, message(GROUP))
+    assert played(panel) or toasts(panel)
+
+
 def test_a_reminder_in_saved_messages_and_a_pinned_message_are_announced():
     panel = make_panel()
     notify(panel, message(SAVED, 10, sender=1, is_outgoing=True))

@@ -33,6 +33,7 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
                          TelegramSelectionMixin):
     def _init_chat_view(self):
         self._chat_rows = []
+        self._shown_view = None  # the list, filter and search those are of
         self._message_rows = []
         self._membership_name_revision = None
         self._chat_refresh_call = None
@@ -290,7 +291,8 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         if not rows and (key := empty_list_key(query, self._active_chat_filter())):
             rows = [Row(("empty",), self.i18n.t(key))]  # Not a chat: self._chats stays empty.
         self._chats = chats
-        self._show_chat_rows(rows)
+        shown, self._shown_view = self._shown_view, (self._open_list, self._active_chat_filter(), query)
+        self._show_chat_rows(rows, same_view=shown == self._shown_view)
         if self._status_key in EMPTY_LISTS.values() and (chats or self._status_key != EMPTY_LISTS.get(self._open_list)):
             self._set_status("telegram_connected", announce=False)
         if restore_key is not None:

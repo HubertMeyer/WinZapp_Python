@@ -14,6 +14,7 @@ from telegram.list_rows import focus_row, focused_index, nearest_kept, sync_rows
 from telegram.modal_windows import end_windows
 from telegram.models import SENDING_FAILED, ChatKey, ChatPreview, ExternalReply, MessagePreview, forum_topic_id
 from telegram.panel_audio_speed import TelegramAudioSpeedMixin
+from telegram.panel_blocked_people import TelegramBlockedPeopleMixin
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin
 from telegram.panel_bot_chat import TelegramBotChatMixin
 from telegram.panel_call_history import TelegramCallHistoryMixin
@@ -41,6 +42,7 @@ from telegram.panel_polls import TelegramPollsMixin
 from telegram.panel_presence import TelegramPresenceMixin
 from telegram.panel_profiles import TelegramProfilesMixin
 from telegram.panel_receipts import TelegramReceiptsMixin
+from telegram.panel_report import TelegramReportMixin
 from telegram.panel_private_actions import TelegramPrivateActionsMixin
 from telegram.panel_search import TelegramSearchMixin
 from telegram.panel_timeline_navigation import TelegramTimelineNavigationMixin
@@ -85,7 +87,8 @@ class _AccessibleRows(_AccessibleName):
 
 class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFiltersMixin, TelegramCallHistoryMixin,
                     TelegramCommandsMixin, TelegramConnectionMixin, TelegramGroupsMixin, TelegramChannelsMixin,
-                    TelegramBotButtonsMixin, TelegramBotChatMixin, TelegramContactActionsMixin,
+                    TelegramBlockedPeopleMixin, TelegramBotButtonsMixin, TelegramBotChatMixin,
+                    TelegramContactActionsMixin, TelegramReportMixin,
                     TelegramContentMixin, TelegramForumMixin, TelegramGroupMembersMixin, TelegramGroupSearchMixin,
                     TelegramHistoryMixin, TelegramDownloadsMixin,
                     TelegramMediaBrowserMixin, TelegramMessageActionsMixin,
@@ -490,6 +493,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             toasts = getattr(self.main_window, "telegram_toasts", None)
             if toasts is not None:
                 toasts.clear_notifications(event.data)
+        elif event.kind == "block_changed":
+            toasts = getattr(self.main_window, "telegram_toasts", None)
+            if toasts is not None:  # One of a chat that no list shows now, if they were blocked.
+                toasts.clear_for_chat(ChatKey("telegram", self.account_id, event.data))
+            self._render_telegram_calls()
         elif event.kind == "unread_reactions":
             self._on_unread_reactions(event.data or {})
         elif event.kind == "presence" and self._active_chat_filter() == "online":

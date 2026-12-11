@@ -8,13 +8,15 @@ from core.combined_chats import order_chats
 
 from main_window.combined_chat_directory import CombinedChatDirectory, session_labels
 from main_window.combined_chat_menus import run_combined_list_shortcut
+from telegram.block_list import TelegramBlockServiceMixin
 from telegram.models import ChatKey
 from telegram.service_directory import TelegramDirectoryMixin
 from ui.combined_chats import CombinedChatsPanel, LIVE_REFRESH_MS, RECONCILE_MS
 
 
-class TelegramDirectory(TelegramDirectoryMixin):
+class TelegramDirectory(TelegramDirectoryMixin, TelegramBlockServiceMixin):
     def __init__(self):
+        self.options = {}
         self._lock = RLock()
         self.account_id = "test"
         self.authorization_state = "authorizationStateReady"

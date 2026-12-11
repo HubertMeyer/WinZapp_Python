@@ -12,7 +12,7 @@ from main_window.combined_chat_menus import (
 )
 from main_window.combined_chats import CombinedChatSources
 from main_window.content_panels import COMBINED_CHATS_COMMAND
-from telegram.list_rows import focus_row, focused_index
+from telegram.list_rows import focus_row, focused_index, say_new_row
 from ui.combined_chat_list import CombinedChatList
 from ui.shortcut_bindings import event_chord, matches, popup_item_label
 from ui.unread_navigation import move_to_unread, unread_direction, unread_help_lines
@@ -178,8 +178,18 @@ class CombinedChatsPanel(wx.Panel):
             return False
         selected = self.selected()
         key = selected.key if selected else self._selected_key
-        self._chats = filter_ordered_chats(self._ordered_chats, query)
+        previous, self._chats = self._chats, filter_ordered_chats(self._ordered_chats, query)
+        gone = False
+        if self._rendered_query is None and selected is not None and key.provider == "telegram":
+            # One that has gone, as when its person was blocked, gives the
+            # cursor to the chat below it, or above the last one.
+            kept, index = {row.key for row in self._chats}, focused_index(self.list)
+            gone = key not in kept
+            near = (*previous[index:], *reversed(previous[:index]))
+            key = next((row.key for row in near if row.key in kept), key)
         self.list.replace_rows(self._chats, key)
+        if gone:
+            say_new_row(self.list, self._row_at_cursor, self.window.output)
         self._rendered_query = query
         label = "" if self._chats else self.i18n.t("no_results" if query.strip() else "combined_chats_empty")
         if self.status.GetLabelText() != label:
@@ -189,6 +199,10 @@ class CombinedChatsPanel(wx.Panel):
     def selected(self):
         index = focused_index(self.list)
         return self._chats[index] if 0 <= index < len(self._chats) else None
+
+    def _row_at_cursor(self):
+        chat = self.selected()
+        return (chat.key, self._row_label(chat)) if chat else (None, "")
 
     def restore_focus(self):
         self.refresh()

@@ -38,11 +38,21 @@ class TelegramDirectoryMixin:
         self.active_emoji_reactions = ()
         # Chat types whose default is muted now, and those TDLib has told (chat_mute.py).
         self._muted_scopes = self._known_scopes = frozenset()
+        self._blocked = set()  # chats on the block list (block_list.py)
 
     @staticmethod
-    def _position(raw, chat_list_type):
+    def _telegram_position(raw, chat_list_type):
         return next((position for position in raw.get("positions") or ()
                      if position.get("list") == chat_list_type and int(position.get("order") or 0) > 0), None)
+
+    def _is_hidden(self, raw):
+        """The chat of a person or bot this account has blocked, who is only
+        in the window of the blocked people (panel_blocked_people.py)."""
+        return raw.get("id") in self._blocked and (raw.get("type") or {}).get("@type") == "chatTypePrivate"
+
+    def _position(self, raw, chat_list_type):
+        """Where the chat stands in a list of WinZapp's, if it is there."""
+        return None if self._is_hidden(raw) else self._telegram_position(raw, chat_list_type)
 
     def _has_position(self, raw, archived):
         return self._position(raw, chat_list(archived)) is not None
@@ -95,6 +105,7 @@ class TelegramDirectoryMixin:
             if not preview.title.strip():
                 preview = replace(preview, title=self._display_title(raw))
             user_id = kind.get("user_id")
+            preview = replace(preview, is_blocked=user_id in self._blocked, can_block=self._can_block(user_id))
             if self._user_types.get(user_id) == "userTypeBot":
                 return replace(preview, is_bot=True, is_forum=user_id in self._bots_with_topics,
                                can_create_topic=self._bots_with_topics.get(user_id, False))
@@ -137,11 +148,15 @@ class TelegramDirectoryMixin:
     def unread_chat_count(self) -> int:
         """Unread chats in the main list and the archive, channels included.
         TDLib counts the chats it has not loaded here too."""
+        count = 0
         with self._lock:
-            return sum(max(self._unread_chat_totals.get(chat_list(archived)["@type"], 0),
-                           sum(1 for raw in self._chats.values() if self._has_position(raw, archived)
-                               and (raw.get("unread_count") or raw.get("is_marked_as_unread"))))
-                       for archived in (False, True))
+            unread = [raw for raw in self._chats.values() if raw.get("unread_count") or raw.get("is_marked_as_unread")]
+            for archived in (False, True):
+                listed = chat_list(archived)
+                known = [raw for raw in unread if self._telegram_position(raw, listed)]
+                count += max(self._unread_chat_totals.get(listed["@type"], 0), len(known))
+                count -= sum(map(self._is_hidden, known))
+        return count
 
     def _store_unread_chat_total(self, update):
         kind = (update.get("chat_list") or {}).get("@type")
@@ -300,7 +315,8 @@ class TelegramDirectoryMixin:
     def contact_identities(self, user_ids) -> tuple[Profile, ...]:
         with self._lock:
             return tuple(self._users[user_id] for user_id in user_ids if user_id in self._users
-                         and self._users[user_id].title and self._user_types.get(user_id) == "userTypeRegular")
+                         and self._users[user_id].title and self._user_types.get(user_id) == "userTypeRegular"
+                         and user_id not in self._blocked)
 
     def chat_identity(self, key: ChatKey) -> Profile | None:
         self._check_account(key)

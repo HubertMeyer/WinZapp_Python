@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Ctrl+Shift+B zablokuje nebo odblokuje osobu v Telegramu a Blokované osoby v hlavní navigaci uvádějí všechny zablokované. Jejich chaty jsou skryté a nic se nemaže. Boty, neznámé lidi a zprávy lze nahlásit moderátorům Telegramu.
+
 - Enter na zprávě Telegramu ji otevře jako ve WhatsAppu: odkazy, fotky, videa, dokumenty, polohy a kontakty. Otevře i ankety, ve kterých můžete hlasovat. Odkazy samotného Telegramu se otevírají ve WinZappu. WinZapp se zeptá, než otevře odkaz se skrytou adresou nebo soubor, který spouští program.
 
 - V chatu Telegramu Ctrl+Shift+A připojí více souborů najednou a Ctrl+V vloží soubory nebo obrázek, s jedním popiskem. Ctrl+. vloží emoji, Ctrl+Shift+F prohledá chat a odpověď na starou zprávu uvede, na co odpovídá.
