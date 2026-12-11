@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from .bot_buttons import BotButton, message_bot_buttons
 from .call_history import CallRecord, call_record
+from .channel_info import can_change_channel_info
 from .membership_messages import membership_user_ids
 from .message_links import message_links
 
@@ -59,6 +60,8 @@ class ChatPreview:
     is_marked_as_unread: bool = False
     archived: bool = False
     protected: bool = False
+    # The owner, or an admin allowed to change its info, edits a channel.
+    can_edit_channel: bool = False
     position: int = 0
     media_permissions: frozenset[str] = frozenset()
     can_join: bool = False
@@ -229,6 +232,7 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         is_marked_as_unread=bool(raw.get("is_marked_as_unread")),
         archived=archived,
         protected=bool(raw.get("has_protected_content")),
+        can_edit_channel=is_channel and can_change_channel_info(status),
         position=int(position.get("order") or 0),
         media_permissions=media_permissions,
         can_join=kind == "chatTypeSupergroup" and not member and role in (

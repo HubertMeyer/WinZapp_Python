@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Canali di Telegram: Ctrl+Shift+D apre Info sul canale. Se puoi modificare il canale, cambi il nome, la descrizione e le reazioni consentite. Alt+Shift+D su un post indica anche le visualizzazioni, gli inoltri e i commenti.
+
 - Nel menu Account c'è WhatsApp accanto a Telegram, così dal menu puoi anche tornare alle chat di WhatsApp.
 
 - Le chat rapide mostrano le assegnazioni e consentono di scegliere il servizio nell’elenco condiviso. Telegram supporta i segnalibri permanenti e temporanei.

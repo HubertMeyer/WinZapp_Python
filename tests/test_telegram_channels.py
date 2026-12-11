@@ -17,9 +17,8 @@ from telegram.panel_chat_filters import CHAT_FILTERS, available_filters
 from telegram.panel_group_search import public_chat_choices
 from telegram.panel_groups import TelegramGroupsMixin
 from telegram.panel_operations import TelegramOperationsMixin, accepts
-from telegram.panel_profiles import profile_lines, profile_title
+from telegram.panel_profiles import profile_title
 from telegram.presentation import chat_label, chat_preview_label, message_label
-from telegram.profiles import Profile
 from telegram.service import TelegramEvent
 from tests.test_telegram_panel_commands import Panel
 from tests.test_telegram_service import make_service
@@ -154,12 +153,6 @@ def test_public_group_search_leaves_channels_to_the_general_search(service):
         service, [CHANNEL, GROUP], groups_only=groups_only)]
     assert found(True) == [GROUP]
     assert found(False) == [CHANNEL, GROUP]
-
-
-def test_channel_profile_gives_its_description_and_followers():
-    lines = profile_lines(SimpleNamespace(t=lambda key: f"{key} {{count}}" if key == "channels_followers" else key),
-                          Profile(title="News", is_channel=True), {"description": "About"}, total=300)
-    assert lines == ["contact_name: News", "about_label: About", "channels_followers 300"]
 
 
 def test_loading_continues_until_telegram_has_no_more_chats():

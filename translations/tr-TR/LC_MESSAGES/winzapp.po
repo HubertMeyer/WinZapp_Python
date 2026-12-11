@@ -4315,7 +4315,8 @@ msgctxt "channels_edit"
 msgid "Ed&it channel..."
 msgstr "Kanalı &düzenle..."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_edit_title"
 msgid "Edit channel"
 msgstr "Kanalı düzenle"
@@ -4345,7 +4346,7 @@ msgctxt "channels_followed"
 msgid "You now follow this channel."
 msgstr "Artık bu kanalı takip ediyorsunuz."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
 #: client/ui/dialogs/channels.py
 #, python-brace-format
 msgctxt "channels_followers"
@@ -4455,12 +4456,14 @@ msgctxt "channels_people"
 msgid "Admins and follo&wers..."
 msgstr "Yöneticiler &ve takipçiler..."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_reactions"
 msgid "&Reactions"
 msgstr "&Tepkiler"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/telegram/panel_channels.py
 msgctxt "channels_reactions_all"
 msgid "Any emoji"
 msgstr "Herhangi bir emoji"
@@ -4470,13 +4473,15 @@ msgctxt "channels_reactions_basic"
 msgid "Default emojis only"
 msgstr "Yalnızca varsayılan emojiler"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/ui/dialogs/channels.py
 #, python-brace-format
 msgctxt "channels_reactions_line"
 msgid "Reactions: {setting}"
 msgstr "Tepkiler: {setting}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/telegram/panel_channels.py
 msgctxt "channels_reactions_none"
 msgid "No reactions"
 msgstr "Tepki yok"
@@ -4555,7 +4560,8 @@ msgctxt "channels_unnamed"
 msgid "Channel with no name"
 msgstr "Adsız kanal"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_verified"
 msgid "verified"
 msgstr "doğrulanmış"
@@ -18201,6 +18207,39 @@ msgctxt "telegram_change_api"
 msgid "Change API credentials"
 msgstr "API kimlik bilgilerini değiştir"
 
+#. Telegram channel info window and edit: getSupergroupFullInfo failed
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_details_failed"
+msgid "Telegram did not send the channel's full details."
+msgstr "Telegram kanalın tüm bilgilerini göndermedi."
+
+#. Telegram channel info: the linked discussion group
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#, python-brace-format
+msgctxt "telegram_channel_discussion"
+msgid "Discussion group: {name}"
+msgstr "Tartışma grubu: {name}"
+
+#. Telegram channel edit: {changes} lists the field names not saved
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_edit_partial"
+msgid "Some changes were not saved: {changes}."
+msgstr "Bazı değişiklikler kaydedilmedi: {changes}."
+
+#. Telegram channel edit: the details needed to edit could not be read
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_edit_unavailable"
+msgid "The channel cannot be edited now: Telegram did not send its details."
+msgstr "Kanal şu anda düzenlenemiyor: Telegram bilgilerini göndermedi."
+
+#. Telegram channel info, after the channel name (lowercase mark, like
+#. 'verified')
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_fake"
+msgid "marked as fake by Telegram"
+msgstr "Telegram tarafından sahte olarak işaretlendi"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_channel_follow_confirm"
@@ -18212,7 +18251,7 @@ msgctxt "telegram_channel_follow_pending"
 msgid "Request to follow the channel sent."
 msgstr "Kanalı takip etme isteği gönderildi."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "telegram_channel_info"
 msgid "Channel info"
 msgstr "Kanal bilgisi"
@@ -18223,11 +18262,89 @@ msgctxt "telegram_channel_label"
 msgid "Channel"
 msgstr "Kanal"
 
+#. Telegram channel edit, reactions choice: all emoji; sending it turns paid
+#. Star reactions off
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_reactions_all_unpaid"
+msgid "Any emoji (turns off paid Star reactions)"
+msgstr "Herhangi bir emoji (Yıldızlarla ücretli tepkileri kapatır)"
+
+#. Telegram channel edit, reactions choice: pick emoji in a list after OK
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_reactions_choose"
+msgid "Choose emoji..."
+msgstr "Emoji seç..."
+
+#. Telegram: count of custom (sticker) emoji allowed as reactions
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#, python-brace-format
+msgctxt "telegram_channel_reactions_custom"
+msgid "custom emoji: {count}"
+msgstr "özel emoji: {count}"
+
+#. Telegram channel reactions setting: only these emoji
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#, python-brace-format
+msgctxt "telegram_channel_reactions_only"
+msgid "Only {emojis}"
+msgstr "Yalnızca {emojis}"
+
+#. Telegram: Star (paid) reactions are on, in a list of allowed reactions
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_reactions_paid"
+msgid "paid Star reactions"
+msgstr "Yıldızlarla ücretli tepkiler"
+
+#. Telegram channel edit: title of the emoji checklist
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_reactions_title"
+msgid "Allowed reactions"
+msgstr "İzin verilen tepkiler"
+
+#. Telegram channel info, after the channel name (lowercase mark, like
+#. 'verified')
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_scam"
+msgid "marked as a scam by Telegram"
+msgstr "Telegram tarafından dolandırıcılık olarak işaretlendi"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_channel_search_choice"
 msgid "Open the channel {name} to preview it, or follow it."
 msgstr "{name} kanalını önizlemek için açın veya kanalı takip edin."
+
+#. Telegram channel edit checkbox
+#. (toggleSupergroupSignMessages.show_message_sender), Telegram's Show
+#. Authors' Profiles
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_show_authors"
+msgid "Show the authors' &profiles"
+msgstr "Yazarların &profillerini göster"
+
+#. Telegram channel edit checkbox (toggleSupergroupSignMessages.sign_messages)
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_sign_messages"
+msgid "&Sign posts with the author's name"
+msgstr "Gönderileri yazarın adıyla imza&la"
+
+#. Telegram channel info line when sign_messages is on
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_signed"
+msgid "Posts are signed with the author's name."
+msgstr "Gönderiler yazarın adıyla imzalanır."
+
+#. Telegram channel info line when show_message_sender is on
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_signed_profiles"
+msgid "Posts show the authors' profiles."
+msgstr "Gönderiler yazarların profillerini gösterir."
+
+#. Telegram channel edit: OK pressed without any change
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_unchanged"
+msgid "No changes to save."
+msgstr "Kaydedilecek değişiklik yok."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
@@ -18903,6 +19020,27 @@ msgstr "Ülke koduyla telefon numarası"
 msgctxt "telegram_photo"
 msgid "Photo"
 msgstr "Fotoğraf"
+
+#. Telegram message info (Alt+Shift+D): comments of a channel post
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_post_comments"
+msgid "Comments: {count}"
+msgstr "Yorumlar: {count}"
+
+#. Telegram message info (Alt+Shift+D): interaction_info.forward_count
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_post_forwards"
+msgid "Forwards: {count}"
+msgstr "İletilme: {count}"
+
+#. Telegram message info (Alt+Shift+D): interaction_info.view_count
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_post_views"
+msgid "Views: {count}"
+msgstr "Görüntülenme: {count}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_preparing_voice"

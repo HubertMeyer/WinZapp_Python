@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram channels: Ctrl+Shift+D opens Channel info. Where you may change the channel, you can edit its name, description and allowed reactions. Alt+Shift+D on a post adds its views, forwards and comments to the message information.
+
 - The Accounts menu has WhatsApp next to Telegram, so you can go back to your WhatsApp chats from the menu too.
 
 - Quick chats show current assignments and offer a choice of service in the combined list. Telegram supports permanent and temporary message bookmarks.

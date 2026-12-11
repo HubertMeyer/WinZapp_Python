@@ -23,11 +23,11 @@ def filter_choices(choices, query):
 
 class TelegramChoiceDialog(wx.Dialog):
     def __init__(self, parent, title, list_label, choices, *, multiple=False, results_first=False,
-                 selected_value=None):
+                 selected_value=None, checked=()):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.choices = choices
         self.multiple = multiple
-        self.checked = set()
+        self.checked = set(checked) if multiple else set()
         i18n = parent.i18n
         search_label = i18n.t("forward_search_label")
         self.search = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER, name=search_label.replace("&", ""))
@@ -130,10 +130,12 @@ class TelegramChoiceDialog(wx.Dialog):
         self._refresh_ok()
 
 
-def choose(parent, title, label, choices, *, multiple=False, results_first=False, selected_value=None):
+def choose(parent, title, label, choices, *, multiple=False, results_first=False, selected_value=None,
+           checked=()):
+    """The chosen values; with *multiple*, the values in *checked* start checked."""
     previous = wx.Window.FindFocus()
     with TelegramChoiceDialog(parent, title, label, choices, multiple=multiple, results_first=results_first,
-                              selected_value=selected_value) as dialog:
+                              selected_value=selected_value, checked=checked) as dialog:
         if results_first:
             wx.CallAfter(dialog._focus_visible_results)
         values = dialog.selected_values() if dialog.ShowModal() == wx.ID_OK else []

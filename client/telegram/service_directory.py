@@ -23,6 +23,8 @@ class TelegramDirectoryMixin:
         self._supergroup_member_access = {}
         self._forum_topics = {}
         self.own_user_id = None
+        # Every emoji Telegram accepts as a reaction (updateActiveEmojiReactions).
+        self.active_emoji_reactions = ()
 
     @staticmethod
     def _position(raw, chat_list_type):
@@ -245,6 +247,13 @@ class TelegramDirectoryMixin:
         channel = is_channel_chat(kind, group)
         return Profile(title=title, username=public_username(group), is_channel=channel,
                        is_group=not channel and kind.get("@type") in ("chatTypeBasicGroup", "chatTypeSupergroup"))
+
+    def channel_records(self, key: ChatKey):
+        """Copies of the chat and its supergroup as TDLib last described them."""
+        self._check_account(key)
+        with self._lock:
+            raw = self._chats.get(key.chat_id) or {}
+            return dict(raw), dict(self._group(raw.get("type") or {}) or {})
 
     def group_reference(self, key: ChatKey):
         self._check_account(key)

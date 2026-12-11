@@ -256,6 +256,9 @@ class TelegramService(TelegramDirectoryMixin):
                 self._emit(TelegramEvent("presence", None))
         elif kind == "updateChatAction":
             self._emit(TelegramEvent("chat_action", response))
+        elif kind == "updateActiveEmojiReactions":
+            self.active_emoji_reactions = tuple(dict.fromkeys(
+                emoji for emoji in response.get("emojis") or () if isinstance(emoji, str) and emoji))
         elif kind == "updateOption" and response.get("name") == "my_id":
             self.own_user_id = int((response.get("value") or {}).get("value") or 0) or None
         elif kind in ("updateBasicGroup", "updateSupergroup"):
@@ -283,7 +286,8 @@ class TelegramService(TelegramDirectoryMixin):
                 self._emit(TelegramEvent("chats", None))
         elif kind in ("updateChatTitle", "updateChatLastMessage", "updateChatPosition", "updateChatDraftMessage",
                       "updateChatReadInbox", "updateChatReadOutbox", "updateChatPermissions",
-                      "updateChatIsMarkedAsUnread", "updateChatHasProtectedContent", "updateChatViewAsTopics"):
+                      "updateChatIsMarkedAsUnread", "updateChatHasProtectedContent", "updateChatViewAsTopics",
+                      "updateChatAvailableReactions"):
             chat_id = response.get("chat_id")
             with self._lock:
                 chat = self._chats.get(chat_id)
@@ -314,6 +318,8 @@ class TelegramService(TelegramDirectoryMixin):
                         chat["has_protected_content"] = response.get("has_protected_content", False)
                     elif kind == "updateChatViewAsTopics":
                         chat["view_as_topics"] = response.get("view_as_topics", False)
+                    elif kind == "updateChatAvailableReactions":
+                        chat["available_reactions"] = response.get("available_reactions")
             if chat is not None:
                 if kind == "updateChatLastMessage":
                     self._remember_latest_topic_message(response.get("last_message"))

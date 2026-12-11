@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Kanály Telegramu: Ctrl+Shift+D otevře Informace o kanálu. Pokud smíte kanál měnit, můžete upravit jeho název, popis a povolené reakce. Alt+Shift+D na příspěvku uvede také počet zobrazení, přeposlání a komentářů.
+
 - V nabídce Účty je vedle Telegramu i WhatsApp, takže se z nabídky vrátíte i k chatům WhatsAppu.
 
 - Rychlé chaty zobrazují přiřazení a ve společném seznamu umožňují vybrat službu. Telegram podporuje trvalé a dočasné záložky zpráv.

@@ -15,6 +15,7 @@ from telegram.panel_audio_speed import TelegramAudioSpeedMixin
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin
 from telegram.panel_bot_chat import TelegramBotChatMixin
 from telegram.panel_call_history import TelegramCallHistoryMixin
+from telegram.panel_channels import TelegramChannelsMixin
 from telegram.panel_chat_actions import CHAT_LISTS, TelegramChatActionsMixin
 from telegram.panel_chat_filters import TelegramChatFiltersMixin
 from telegram.panel_chats import TelegramChatsMixin
@@ -74,7 +75,7 @@ class _AccessibleRows(_AccessibleName):
 
 
 class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFiltersMixin, TelegramCallHistoryMixin,
-                    TelegramCommandsMixin, TelegramGroupsMixin,
+                    TelegramCommandsMixin, TelegramGroupsMixin, TelegramChannelsMixin,
                     TelegramBotButtonsMixin, TelegramBotChatMixin, TelegramContactActionsMixin,
                     TelegramContentMixin, TelegramForumMixin, TelegramGroupMembersMixin, TelegramGroupSearchMixin,
                     TelegramHistoryMixin, TelegramDownloadsMixin,
@@ -353,9 +354,10 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         if target.IsShown() and self.IsShownOnScreen() and not target.HasFocus():
             target.SetFocus()
 
-    def _set_status(self, key: str, *, announce: bool = True) -> None:
+    def _set_status(self, key: str, *, announce: bool = True, **fields) -> None:
+        """*fields* fill the text's {placeholders}."""
         self._status_key = key
-        value = self.i18n.t(key)
+        value = self.i18n.t(key).format(**fields) if fields else self.i18n.t(key)
         if self.status.GetLabel() != value:
             self.status.SetLabel(value)
         if announce and (self.IsShownOnScreen() or self._chat_in_view("shared_chats") is not None):
