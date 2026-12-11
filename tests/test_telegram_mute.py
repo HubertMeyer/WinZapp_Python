@@ -10,7 +10,7 @@ import wx
 
 from core.combined_chat_index import CombinedChatIndex
 from core.combined_chats import CombinedChat, ROW_TEXT_UNITS, utf16_units
-from main_window.combined_chat_menus import run_combined_list_shortcut
+from main_window.combined_chat_menus import refuse_combined_list_shortcut, run_combined_list_shortcut
 from main_window.combined_chats import CombinedChatSources
 from telegram.chat_mute import (
     CHANNEL_SCOPE, GROUP_SCOPE, MUTE_FOREVER, PRIVATE_SCOPE, SCOPES, chat_is_muted, chat_mute_settings,
@@ -385,6 +385,8 @@ def test_alt_shift_s_on_a_list_never_opens_a_menu_of_the_window(monkeypatch, cha
     panel._command_view = lambda focus: "chats"
     panel._start_typing = Mock(return_value=False)
     panel._run_action = Mock()
+    panel._call_actions = lambda: ()
+    panel.main_window = SimpleNamespace(settings={}, i18n=panel.i18n, output=Mock())
     monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: panel.chats_list))
     chat = panel._current_chat
     if change == "saved_messages":
@@ -398,6 +400,7 @@ def test_alt_shift_s_on_a_list_never_opens_a_menu_of_the_window(monkeypatch, cha
     panel._telegram_key(event)
     event.Skip.assert_not_called()
     panel._run_action.assert_not_called()
+    panel.main_window.output.assert_called_once_with("telegram_command_unavailable_here", interrupt=True)
     other = key_event(wx.WXK_F12, wx.MOD_ALT | wx.MOD_SHIFT)
     assert panel._find_action_for_key("chats", (wx.ACCEL_ALT | wx.ACCEL_SHIFT, wx.WXK_F12), in_chat_list=True) is None
     panel._telegram_key(other)
@@ -434,7 +437,7 @@ def test_shared_list_alt_shift_s_on_a_whatsapp_row_is_whatsapps_own(muted, label
     assert not any("Alt+Shift+S" in line for line in CombinedChatsPanel.chat_action_help_lines(panel))
 
 
-def test_shared_list_keeps_alt_shift_s_on_a_telegram_row_that_cannot_be_muted():
+def test_shared_list_leaves_alt_shift_s_on_a_telegram_row_that_cannot_be_muted():
     telegram = MutePanel()
     telegram._current_chat = replace(telegram._current_chat, is_self=True)
     telegram._run_action = Mock()
@@ -444,9 +447,12 @@ def test_shared_list_keeps_alt_shift_s_on_a_telegram_row_that_cannot_be_muted():
     panel = SimpleNamespace(window=window, i18n=window.i18n, list=SimpleNamespace(HasFocus=lambda: True),
                             sources=SimpleNamespace(telegram=telegram, telegram_chat=chats.get),
                             selected=lambda: row)
-    assert run_combined_list_shortcut(panel, alt_shift_s())
+    assert not run_combined_list_shortcut(panel, alt_shift_s())
     telegram._run_action.assert_not_called()
     window.output.assert_not_called()
+    assert refuse_combined_list_shortcut(panel, alt_shift_s())
+    window.output.assert_called_once_with("telegram_command_unavailable_here", interrupt=True)
+    window.output.reset_mock()
     telegram._current_chat = chats[row.key] = replace(telegram._current_chat, is_self=False)
     assert run_combined_list_shortcut(panel, alt_shift_s())
     telegram._run_action.assert_called_once_with("shared_chats", "chat_mute")

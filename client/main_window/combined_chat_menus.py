@@ -5,6 +5,7 @@ import wx
 from core.keyboard_shortcuts import SECTION, binding_for
 from core.shortcut_catalog import SHORTCUTS, UNREAD_CHAT_SHORTCUTS
 from telegram.panel_action_catalog import Action
+from telegram.panel_unavailable_keys import refuse_chat_command
 from ui.shortcut_bindings import event_chord, matches, popup_item_label
 from ui.unread_navigation import append_unread_actions
 
@@ -89,13 +90,22 @@ def show_combined_chat_menu(combined, row):
         menu.Destroy()
 
 
+def refuse_combined_list_shortcut(combined, event):
+    """A chat command the list lacks, or the selected chat does not allow,
+    says so rather than reach the window's menu bar."""
+    chord = event_chord(event)
+    focus = "list" if combined.list.HasFocus() else "text" if combined.search.HasFocus() else ""
+    return refuse_chat_command(combined.window, chord, focus, "shared_chats")
+
+
 def run_combined_list_shortcut(combined, event):
     if not combined.list.HasFocus() or (row := combined.selected()) is None:
         return False
     if matches(combined.window, event, "chats.paste_text"):
+        if not combined.sources.can_paste_text(row) and not combined.sources.opening_blocked():
+            return False
         combined.paste_selected(row)
         return True
-    # Even with nothing to do, Alt+Shift+S must not open a menu-bar menu.
     mute = matches(combined.window, event, MUTE_LIST_SHORTCUT)
     if row.key.provider == "whatsapp":
         sources = combined.sources
@@ -134,6 +144,6 @@ def run_combined_list_shortcut(combined, event):
         return True
     action = telegram._find_action_for_key("shared_chats", chord, in_chat_list=True)
     if action is None:
-        return mute
+        return False
     telegram._run_action("shared_chats", action)
     return True

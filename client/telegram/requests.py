@@ -27,6 +27,11 @@ def load_chats(limit: int = 100, *, archived: bool = False) -> dict:
     return {"@type": "loadChats", "chat_list": chat_list(archived), "limit": limit}
 
 
+def read_chat_list(*, archived: bool = False) -> dict:
+    """TDLib goes through the whole list itself, whatever part of it is loaded."""
+    return {"@type": "readChatList", "chat_list": chat_list(archived)}
+
+
 def chat_request(key: ChatKey, operation: str, **fields) -> dict:
     if operation in ("sendMessage", "searchChatMessages", "forwardMessages", "sendChatAction"):
         fields.update(topic_fields(key))

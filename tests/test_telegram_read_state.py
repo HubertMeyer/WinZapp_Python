@@ -13,13 +13,15 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+import wx
 
 from main_window.away import AwayMixin
-from telegram import service as service_module
+from telegram import panel_operations, service as service_module
 from telegram.models import ChatKey, ChatPreview, message_from_td
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_history import TelegramHistoryMixin
-from telegram.panel_read_state import READ_ON_ARRIVAL_AFTER
+from telegram.panel_operations import TelegramOperationsMixin
+from telegram.panel_read_state import READ_ON_ARRIVAL_AFTER, TelegramReadStateMixin
 from telegram.requests import view_messages
 from telegram.service import TelegramEvent
 from tests.test_telegram_service import make_service
@@ -292,3 +294,156 @@ def test_a_failure_reading_telegram_does_not_stop_whatsapp_s_return_from_away(ca
         AwayMixin._on_away_ended(owner)
     owner._read_open_conversation_after_away.assert_called_once_with()
     assert "Telegram" in caplog.text
+
+
+# ── Mark all chats as read ────────────────────────────────────────────────────
+
+
+def raw_chat(chat_id, *, unread=0, marked=False, archived=False):
+    return {"id": chat_id, "unread_count": unread, "is_marked_as_unread": marked, "positions": [
+        {"list": {"@type": "chatListArchive" if archived else "chatListMain"}, "order": "1"}]}
+
+
+def test_unread_chats_are_counted_in_both_lists_also_the_ones_not_loaded():
+    service, _, _ = make_service()
+    for raw in (raw_chat(1, unread=3), raw_chat(2), raw_chat(3, marked=True), raw_chat(4, unread=1, archived=True)):
+        service.process({"@type": "updateNewChat", "chat": raw})
+    assert service.unread_chat_count() == 3
+    for kind, count in (("chatListMain", 120), ("chatListArchive", 7), ("chatListFolder", 50)):
+        service.process({"@type": "updateUnreadChatCount", "chat_list": {"@type": kind}, "unread_count": count})
+    assert service.unread_chat_count() == 127
+    for kind in ("chatListMain", "chatListArchive"):
+        service.process({"@type": "updateUnreadChatCount", "chat_list": {"@type": kind}, "unread_count": 0})
+    service.process({"@type": "updateChatReadInbox", "chat_id": 1, "unread_count": 0})
+    assert service.unread_chat_count() == 2  # A total that is behind never hides the chats known here.
+
+
+def test_reading_every_chat_covers_the_archive_and_the_chats_marked_by_hand():
+    service, transport, _ = make_service()
+    service.process({"@type": "updateNewChat", "chat": raw_chat(3, marked=True)})
+    service.read_all_chats()
+    sent = [{name: value for name, value in request.items() if name != "@extra"} for request in transport.sent]
+    # In this order: after readChatList TDLib would not pass the mark on.
+    assert sent == [{"@type": "toggleChatIsMarkedAsUnread", "chat_id": 3, "is_marked_as_unread": False},
+                    {"@type": "readChatList", "chat_list": {"@type": "chatListMain"}},
+                    {"@type": "readChatList", "chat_list": {"@type": "chatListArchive"}}]
+
+
+class AllChatsPanel(TelegramReadStateMixin, TelegramOperationsMixin):
+    def __init__(self, unread=5, answer=True):
+        self.i18n = SimpleNamespace(t=lambda key: key + " {count}" if key.endswith("confirm") else key)
+        self.main_window = SimpleNamespace(output=Mock())
+        self.chats, self.archive = Future(), Future()
+        self._service = SimpleNamespace(
+            authorization_state="authorizationStateReady", unread_chat_count=lambda: unread,
+            read_all_chats=Mock(return_value=(self.chats, self.archive)))
+        self.said = []
+        if answer is not None:
+            self._confirm_mark_all_read = Mock(return_value=answer)
+
+    def IsBeingDeleted(self):
+        return False
+
+    def _set_status(self, key, **fields):
+        self.said.append((key, fields))
+
+
+@pytest.fixture
+def at_once(monkeypatch):
+    monkeypatch.setattr(panel_operations.wx, "CallAfter", lambda handler, *args: handler(*args))
+
+
+def test_every_chat_is_read_after_a_yes_and_said_once_both_lists_are_done(at_once):
+    panel = AllChatsPanel()
+    panel.mark_all_chats_read()
+    panel._confirm_mark_all_read.assert_called_once_with(5)
+    panel._service.read_all_chats.assert_called_once_with()
+    panel.chats.set_result({"@type": "ok"})
+    assert panel.said == []
+    panel.archive.set_result({"@type": "ok"})
+    assert panel.said == [("telegram_mark_all_read_done", {"count": 5})]
+
+
+@pytest.mark.parametrize("failing", ["chats", "archive"])
+def test_a_list_that_could_not_be_read_is_reported(at_once, failing):
+    panel = AllChatsPanel()
+    panel.mark_all_chats_read()
+    for name in ("chats", "archive"):
+        if name == failing:
+            getattr(panel, name).set_exception(RuntimeError("no"))
+        else:
+            getattr(panel, name).set_result({})
+    assert panel.said == [("telegram_action_failed", {})]
+
+
+def test_no_reads_nothing():
+    panel = AllChatsPanel(answer=False)
+    panel.mark_all_chats_read()
+    panel._service.read_all_chats.assert_not_called()
+
+
+def test_nothing_unread_is_said_without_asking():
+    panel = AllChatsPanel(unread=0)
+    panel.mark_all_chats_read()
+    panel._confirm_mark_all_read.assert_not_called()
+    panel.main_window.output.assert_called_once_with("telegram_mark_all_read_none", interrupt=True)
+
+
+@pytest.mark.parametrize("service", [None, SimpleNamespace(authorization_state="authorizationStateWaitCode")])
+def test_before_signing_in_there_is_nothing_to_read(service):
+    panel = AllChatsPanel()
+    panel._service = service
+    panel.mark_all_chats_read()
+    panel._confirm_mark_all_read.assert_not_called()
+    panel.main_window.output.assert_called_once_with("telegram_command_unavailable_here", interrupt=True)
+
+
+@pytest.mark.parametrize("change", ["logged_out", "other_account"])
+def test_a_yes_after_the_account_is_gone_reads_nothing(change):
+    panel = AllChatsPanel()
+    service = panel._service
+
+    def answer(count):
+        if change == "logged_out":
+            service.authorization_state = "authorizationStateLoggingOut"
+        else:
+            panel._service = SimpleNamespace(authorization_state="authorizationStateReady", read_all_chats=Mock())
+        return True
+
+    panel._confirm_mark_all_read = answer
+    panel.mark_all_chats_read()
+    service.read_all_chats.assert_not_called()
+    if change == "other_account":
+        panel._service.read_all_chats.assert_not_called()
+
+
+def test_a_late_answer_for_another_account_is_not_said(at_once):
+    panel = AllChatsPanel()
+    panel.mark_all_chats_read()
+    panel._service = None
+    panel.chats.set_result({})
+    panel.archive.set_result({})
+    assert panel.said == []
+
+
+@pytest.mark.parametrize("button, confirmed", [(wx.ID_OK, True), (wx.ID_CANCEL, False)])
+def test_the_question_names_telegram_and_the_number_and_defaults_to_no(monkeypatch, button, confirmed):
+    made = []
+
+    class Dialog:
+        def __init__(self, parent, message, title, style):
+            made.append((message, title, style, self))
+            self.SetOKCancelLabels, self.Destroy = Mock(), Mock()
+
+        def ShowModal(self):
+            return button
+
+    monkeypatch.setattr(wx, "MessageDialog", Dialog)
+    panel = AllChatsPanel(answer=None)
+    assert panel._confirm_mark_all_read(12) is confirmed
+    (message, title, style, dialog), = made
+    assert (message, title) == ("telegram_mark_all_read_confirm 12", "menu_mark_all_read")
+    # OK and Cancel under the names Yes and No: Windows closes such a box on Escape.
+    assert style & (wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT) == wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT
+    dialog.SetOKCancelLabels.assert_called_once_with("yes_button", "no_button")
+    dialog.Destroy.assert_called_once_with()

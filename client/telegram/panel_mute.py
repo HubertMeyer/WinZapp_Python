@@ -51,10 +51,6 @@ class TelegramMuteMixin:
                       self._can_mute_now(chat), ("messages.ID_ALT_SHIFT_S",) if current else (MUTE_LIST_SHORTCUT,),
                       args=(view,), native=current)
 
-    def _is_mute_list_chord(self, chord) -> bool:
-        """Alt+Shift+S on a list, whether or not the selected chat can be muted."""
-        return chord in self._action_bindings(Action("chat_mute", "mute_chat", "", keys=(MUTE_LIST_SHORTCUT,)))
-
     def _toggle_telegram_mute(self, view="chats"):
         chat = self._chat_in_view(view)
         if not self._can_mute_now(chat):

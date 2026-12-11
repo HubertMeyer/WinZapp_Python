@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Quando sullo schermo c'è Telegram o l'elenco condiviso, una scorciatoia che lì non si può usare lo dice, e i comandi solo per WhatsApp invitano a passare prima a WhatsApp. In Telegram, Ctrl+Alt+Shift+M segna come lette tutte le sue chat, dopo una domanda.
+
 - In Telegram, con Ctrl+N o il pulsante Nuova chat puoi anche creare un gruppo, unirti a un gruppo o canale tramite link e cercare gruppi pubblici. Il menu contestuale di una chat contiene solo ciò che riguarda quella chat.
 
 - In Telegram, Membri del gruppo e, in un canale che amministri, Amministratori e follower aprono un elenco di persone con ricerca. Da lì puoi scrivere a una persona, vedere il profilo, aggiungere un contatto o rimuovere qualcuno.

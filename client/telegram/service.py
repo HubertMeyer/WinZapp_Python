@@ -13,8 +13,8 @@ from .models import ChatKey, ExternalReply, forum_topic_id
 from .reactions import unread_entries
 from .requests import (add_reaction, available_reactions, chat_request, close_chat, download_file,
                        forward_message, get_history, load_chats, message_request, open_chat,
-                       open_message_content, send_document, send_inline_result, send_text, send_voice_note,
-                       view_messages)
+                       open_message_content, read_chat_list, send_document, send_inline_result, send_text,
+                       send_voice_note, view_messages)
 from .service_directory import TelegramDirectoryMixin
 
 
@@ -161,6 +161,14 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
 
         load_next()
         return finished
+
+    def read_all_chats(self) -> tuple[Future, Future]:
+        """Mark every chat read: the main list's answer and the archive's."""
+        # First: readChatList clears these marks in TDLib alone, which then
+        # has none left to clear at Telegram, and they would come back.
+        for key in self._marked_unread_keys():
+            self.chat_action(key, "toggleChatIsMarkedAsUnread", is_marked_as_unread=False)
+        return tuple(self.request(read_chat_list(archived=archived)) for archived in (False, True))
 
     def history(self, key: ChatKey, *, before_message_id: int = 0, offset: int = 0, limit: int = 50) -> Future:
         self._check_account(key)
@@ -359,6 +367,8 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
                 if kind == "updateChatLastMessage":
                     self._remember_latest_topic_message(response.get("last_message"))
                 self._emit(TelegramEvent("chats", None))
+        elif kind == "updateUnreadChatCount":
+            self._store_unread_chat_total(response)
         elif kind == "updateScopeNotificationSettings":
             if self._store_scope_mute(response.get("scope"), response.get("notification_settings")):
                 self._chats_changed()

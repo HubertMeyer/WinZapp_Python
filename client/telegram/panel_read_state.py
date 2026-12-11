@@ -9,12 +9,14 @@ from away, the open chat is read, also when the key that brings the user back
 closes it. A message arriving while WinZapp is in the background stays unread
 until the user reaches it in the list (the focused row is viewed,
 panel_chats.py) or opens the chat again. In a forum topic only that topic is
-read (requests.view_messages).
+read (requests.view_messages). Ctrl+Alt+Shift+M reads every chat.
 """
 
 from __future__ import annotations
 
 import time
+
+import wx
 
 from .reaction_notice import window_in_front
 
@@ -80,6 +82,35 @@ class TelegramReadStateMixin:
         current = self._service.chat(self._current_chat.key)
         if current is not None and current.unread_count:
             self._read_latest_messages()
+
+    def mark_all_chats_read(self):
+        """WhatsApp's "Mark all chats as read", for Telegram's chats: the
+        archive and the channels too, as WhatsApp's covers its archive."""
+        service = self._service
+        if getattr(service, "authorization_state", None) != "authorizationStateReady":
+            self.main_window.output(self.i18n.t("telegram_command_unavailable_here"), interrupt=True)
+            return
+        count = service.unread_chat_count()
+        if not count:
+            self.main_window.output(self.i18n.t("telegram_mark_all_read_none"), interrupt=True)
+            return
+        if (not self._confirm_mark_all_read(count) or self._service is not service
+                or service.authorization_state != "authorizationStateReady"):
+            return
+        chats, archive = service.read_all_chats()
+        self._after_operation(chats, lambda _: self._after_operation(
+            archive, lambda _: self._set_status("telegram_mark_all_read_done", count=count)))
+
+    def _confirm_mark_all_read(self, count):
+        """Always asked, unlike WhatsApp's: it cannot be undone. Escape is No."""
+        t = self.i18n.t
+        dialog = wx.MessageDialog(self, t("telegram_mark_all_read_confirm").format(count=count),
+                                  t("menu_mark_all_read"), wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
+        try:
+            dialog.SetOKCancelLabels(t("yes_button"), t("no_button"))
+            return dialog.ShowModal() == wx.ID_OK
+        finally:
+            dialog.Destroy()
 
     def _read_before_closing(self):
         """The key that ends being away can be the one closing the chat

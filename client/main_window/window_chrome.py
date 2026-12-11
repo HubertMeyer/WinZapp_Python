@@ -24,6 +24,7 @@ from core.utils import (
 from window_title import format_window_title
 from main_window.content_panels import COMBINED_CHATS_COMMAND, SERVICE_NAVIGATION_PANELS, TELEGRAM_COMMAND
 from main_window.backlog_flood import held_status
+from main_window.whatsapp_only import whatsapp_only
 from core.profile_recovery import profile_is_local
 from core.unread_badge import counts_toward_badge
 
@@ -287,18 +288,18 @@ class WindowChromeMixin:
         self.Bind(wx.EVT_MENU, self.open_whatsapp_settings, id=self._ID_WA_SETTINGS)
         self.Bind(wx.EVT_MENU, self._on_export_settings, id=self._ID_EXPORT_SETTINGS)
         self.Bind(wx.EVT_MENU, self._on_import_settings, id=self._ID_IMPORT_SETTINGS)
-        self.Bind(wx.EVT_MENU, self._on_menu_disconnect, id=self._ID_DISCONNECT)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_disconnect), id=self._ID_DISCONNECT)
         self.Bind(wx.EVT_MENU, lambda e: self.quit_all_accounts(), id=self._ID_EXIT)
-        self.Bind(wx.EVT_MENU, self._on_menu_resync_all, id=self._ID_RESYNC_ALL)
-        self.Bind(wx.EVT_MENU, self._on_menu_resync_conversation,
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_resync_all), id=self._ID_RESYNC_ALL)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_resync_conversation),
                   id=self._ID_RESYNC_CONVERSATION)
-        self.Bind(wx.EVT_MENU, self._on_menu_sync_media, id=self._ID_SYNC_MEDIA)
-        self.Bind(wx.EVT_MENU, self.reconnect_now, id=self._ID_RECONNECT_NOW)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_sync_media), id=self._ID_SYNC_MEDIA)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self.reconnect_now), id=self._ID_RECONNECT_NOW)
         self.Bind(wx.EVT_MENU, self._on_menu_toggle_offline, id=self._ID_OFFLINE_MENU)
         self.Bind(wx.EVT_MENU, self.on_f1,             id=self._ID_SHORTCUTS)
         self.Bind(wx.EVT_MENU, self._on_force_update,  id=self._ID_FORCE_UPDATE)
         self.Bind(wx.EVT_MENU, self._on_force_reinstall_zip, id=self._ID_FORCE_REINSTALL_ZIP)
-        self.Bind(wx.EVT_MENU, self._on_force_reinstall_wpp, id=self._ID_FORCE_REINSTALL_WPP)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_force_reinstall_wpp), id=self._ID_FORCE_REINSTALL_WPP)
         self.Bind(wx.EVT_MENU, lambda e: pending_install.install_pending(self),
                   id=self._ID_INSTALL_PENDING)
         self.Bind(wx.EVT_MENU, self._on_whats_new,     id=self._ID_WHATS_NEW)
@@ -1304,7 +1305,16 @@ class WindowChromeMixin:
         user's explicit choice and only together with Yes;
         user_interface.confirm_mark_all_read (Settings > Interface) turns it
         back on.
+
+        On Telegram's screen it is Telegram's chats instead, and it always
+        asks; the shared list does not say which messenger is meant.
         """
+        if TELEGRAM_COMMAND.active(self):
+            self.telegram_panel.mark_all_chats_read()
+            return
+        if COMBINED_CHATS_COMMAND.active(self):
+            self.output(self.i18n.t("mark_all_read_shared_list"), interrupt=True)
+            return
         unread_jids = [
             jid for jid, chat in list(self.chats.items())
             if int(chat.get("unreadCount") or 0) > 0

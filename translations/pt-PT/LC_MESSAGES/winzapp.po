@@ -5473,7 +5473,7 @@ msgstr ""
 "para a respetiva conta."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/main_window/combined_chat_menus.py client/main_window/shortcuts.py
+#: client/main_window/combined_chat_menus.py
 msgctxt "combined_chats_remote_menu"
 msgid "Conversation options in its account"
 msgstr "Opções da conversa na conta correspondente"
@@ -9943,6 +9943,18 @@ msgctxt "mark_all_read_none"
 msgid "There are no unread chats."
 msgstr "Não há conversas não lidas."
 
+#. Spoken when "Mark all chats as read" is used in the All conversations list,
+#. which holds the chats of both messengers
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/window_chrome.py
+msgctxt "mark_all_read_shared_list"
+msgid ""
+"This command marks the chats of one messenger, so switch to the WhatsApp or "
+"Telegram session first."
+msgstr ""
+"Este comando marca as conversas de um só serviço, por isso mude primeiro "
+"para a sessão do WhatsApp ou do Telegram."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py
@@ -12457,7 +12469,7 @@ msgid "Online"
 msgstr "Online"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
-#: client/telegram/panel_presence.py
+#: client/main_window/shortcuts.py client/telegram/panel_presence.py
 msgctxt "presence_unavailable"
 msgid "No presence information available"
 msgstr "Nenhuma informação de presença disponível"
@@ -18632,6 +18644,17 @@ msgctxt "telegram_chats"
 msgid "Telegram chats"
 msgstr "Conversas do Telegram"
 
+#. Spoken when a command is used on a Telegram message before Telegram has
+#. said what is allowed
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checking_message"
+msgid ""
+"Telegram is still checking what you can do with this message. Try again in a"
+" moment."
+msgstr ""
+"O Telegram ainda está a verificar o que pode fazer com esta mensagem. Tente "
+"novamente dentro de momentos."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 msgctxt "telegram_choose_attachment"
 msgid "Choose a file to send"
@@ -18646,6 +18669,22 @@ msgstr "Escolha uma reação"
 msgctxt "telegram_code"
 msgid "Telegram login code"
 msgstr "Código de início de sessão do Telegram"
+
+#. Spoken when the key of a command Telegram does not have is pressed in
+#. Telegram
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_command_unavailable"
+msgid "This command is not available in Telegram."
+msgstr "Este comando não está disponível no Telegram."
+
+#. Spoken when the key of a command is pressed where it cannot be used, for
+#. example Delete on a chat that cannot be deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: client/telegram/panel_read_state.py
+#: client/telegram/panel_unavailable_keys.py
+msgctxt "telegram_command_unavailable_here"
+msgid "This command is not available here."
+msgstr "Este comando não está disponível aqui."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_composer"
@@ -18788,6 +18827,12 @@ msgstr "Anexo guardado."
 msgctxt "telegram_download_started"
 msgid "Downloading attachment…"
 msgstr "A transferir anexo…"
+
+#. Spoken when Edit is used on another person's Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_edit_own_only"
+msgid "You can edit only your own messages."
+msgstr "Só pode editar as suas próprias mensagens."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_long_text.py
@@ -19010,6 +19055,34 @@ msgstr "A carregar mensagens…"
 msgctxt "telegram_location"
 msgid "Location"
 msgstr "Localização"
+
+#. Question before marking every Telegram chat as read; {count} is how many
+#. are unread
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_mark_all_read_confirm"
+msgid ""
+"Are you sure you want to mark all Telegram chats as read, including channels"
+" and archived chats? Unread chats: {count}."
+msgstr ""
+"Tem a certeza de que pretende marcar todas as conversas do Telegram como "
+"lidas, incluindo os canais e as conversas arquivadas? Conversas não lidas: "
+"{count}."
+
+#. Spoken once every Telegram chat has been marked as read
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_mark_all_read_done"
+msgid "Telegram chats marked as read: {count}."
+msgstr "Conversas do Telegram marcadas como lidas: {count}."
+
+#. Spoken when "Mark all chats as read" is used in Telegram and nothing is
+#. unread
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_read_state.py
+msgctxt "telegram_mark_all_read_none"
+msgid "There are no unread chats in Telegram."
+msgstr "Não há conversas não lidas no Telegram."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_marked_read"
@@ -25269,6 +25342,17 @@ msgid ""
 msgstr ""
 "Permitir &que o Windows abra ligações do WhatsApp (convites de grupo, "
 "conversas e ligações de chamada) com o WinZapp"
+
+#. Spoken when a command that only concerns WhatsApp (F5, Disconnect...) is
+#. used while Telegram or the All conversations list is on screen
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/whatsapp_only.py
+msgctxt "whatsapp_only_command"
+msgid ""
+"This command concerns WhatsApp, so switch to the WhatsApp session first."
+msgstr ""
+"Este comando diz respeito ao WhatsApp, por isso mude primeiro para a sessão "
+"do WhatsApp."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/updater.py
 #, python-brace-format

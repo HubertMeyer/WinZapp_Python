@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- While Telegram or All conversations is on screen, a shortcut that cannot be used there says so, and commands for WhatsApp only ask you to switch to WhatsApp first. In Telegram, Ctrl+Alt+Shift+M marks all its chats as read, after a question.
+
 - In Telegram, Ctrl+N or the New chat button also creates a group, joins a group or channel by link, and searches public groups. The context menu of a chat keeps only what concerns that chat.
 
 - In Telegram, Group members and, in a channel you run, Admins and followers open a list of people that you can search. From it you can write to a person, view the profile, add a contact or remove somebody.

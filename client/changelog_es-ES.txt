@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Cuando Telegram o Todos los chats está en pantalla, un atajo que no se puede usar ahí lo dice, y los comandos exclusivos de WhatsApp piden cambiar antes a WhatsApp. En Telegram, Ctrl+Alt+Shift+M marca todos sus chats como leídos, tras preguntar.
+
 - En Telegram, Ctrl+N o el botón Nuevo chat también sirve para crear un grupo, unirse a un grupo o canal mediante enlace y buscar grupos públicos. El menú contextual de un chat solo contiene lo que se refiere a ese chat.
 
 - En Telegram, Miembros del grupo y, en un canal que administras, Administradores y seguidores abren una lista de personas con búsqueda. Desde ella puedes escribir a una persona, ver su perfil, añadir un contacto o eliminar a alguien.

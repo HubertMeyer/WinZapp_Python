@@ -31,6 +31,8 @@ class TelegramDirectoryMixin:
         self._supergroups = {}
         self._supergroup_member_access = {}
         self._forum_topics = {}
+        # TDLib's own count of unread chats, by the type of the chat list.
+        self._unread_chat_totals = {}
         self.own_user_id = None
         # Every emoji Telegram accepts as a reaction (updateActiveEmojiReactions).
         self.active_emoji_reactions = ()
@@ -116,6 +118,25 @@ class TelegramDirectoryMixin:
                                     int(position["order"]) if position.get("is_pinned") else None,
                                     bool(raw.get("is_marked_as_unread"))))
             return entries
+
+    def unread_chat_count(self) -> int:
+        """Unread chats in the main list and the archive, channels included.
+        TDLib counts the chats it has not loaded here too."""
+        with self._lock:
+            return sum(max(self._unread_chat_totals.get(chat_list(archived)["@type"], 0),
+                           sum(1 for raw in self._chats.values() if self._has_position(raw, archived)
+                               and (raw.get("unread_count") or raw.get("is_marked_as_unread"))))
+                       for archived in (False, True))
+
+    def _store_unread_chat_total(self, update):
+        kind = (update.get("chat_list") or {}).get("@type")
+        with self._lock:
+            self._unread_chat_totals[kind] = int(update.get("unread_count") or 0)
+
+    def _marked_unread_keys(self):
+        with self._lock:
+            return tuple(ChatKey("telegram", self.account_id, chat_id) for chat_id, raw in self._chats.items()
+                         if raw.get("is_marked_as_unread"))
 
     def muted_chat_ids(self) -> frozenset:
         """The chats muted now, for the shared list's rows. Saved Messages

@@ -7,8 +7,8 @@ import wx
 from core.combined_chats import filter_ordered_chats, order_chats, prefix_target
 from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
 from main_window.combined_chat_menus import (
-    DELETE_CHAT_SHORTCUT, MUTE_LIST_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label, run_combined_list_shortcut,
-    show_combined_chat_menu, telegram_menu_actions,
+    DELETE_CHAT_SHORTCUT, MUTE_LIST_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label,
+    refuse_combined_list_shortcut, run_combined_list_shortcut, show_combined_chat_menu, telegram_menu_actions,
 )
 from main_window.combined_chats import CombinedChatSources
 from main_window.content_panels import COMBINED_CHATS_COMMAND
@@ -271,7 +271,7 @@ class CombinedChatsPanel(wx.Panel):
             self.restore_focus()
         elif self.list.HasFocus() and (direction := unread_direction(self.window, event, UNREAD_CHAT_SHORTCUTS)):
             self._jump_unread_chat(direction)
-        elif run_combined_list_shortcut(self, event):
+        elif run_combined_list_shortcut(self, event) or refuse_combined_list_shortcut(self, event):
             return
         else:
             event.Skip()

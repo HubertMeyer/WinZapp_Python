@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Gdy na ekranie jest Telegram albo Wszystkie rozmowy, skrót, którego nie da się tam użyć, o tym mówi, a polecenia samego WhatsAppa proszą, by najpierw przejść do WhatsAppa. W Telegramie Ctrl+Alt+Shift+M po pytaniu oznacza wszystkie jego czaty jako przeczytane.
+
 - W Telegramie Ctrl+N albo przycisk Nowy czat pozwala też utworzyć grupę, dołączyć do grupy lub kanału przez link i szukać grup publicznych. W menu kontekstowym czatu jest tylko to, co dotyczy tego czatu.
 
 - W Telegramie Lista członków grupy, a w kanale, który prowadzisz, Administratorzy i obserwujący, otwierają listę osób z wyszukiwaniem. Możesz z niej napisać do osoby, obejrzeć profil, dodać kontakt albo kogoś usunąć.

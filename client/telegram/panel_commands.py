@@ -18,6 +18,7 @@ from .panel_operations import accepts
 from .panel_quick_chats import TelegramQuickChatsMixin
 from .panel_bookmarks import TelegramBookmarksMixin
 from .panel_reactions import TelegramReactionsMixin
+from .panel_unavailable_keys import TelegramUnavailableKeysMixin
 
 
 # In Tab order after the message list and its links; Reactions first, as it
@@ -42,8 +43,13 @@ def telegram_chord(event):
     return mod, key
 
 
+def _keeps_to_list(chord):
+    """No command: the key moves in a list, or finds a row by its letter."""
+    return chord[0] in (0, wx.ACCEL_SHIFT) and not wx.WXK_F1 <= chord[1] <= wx.WXK_F12
+
+
 class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramReactionsMixin,
-                            TelegramMuteMixin, TelegramActionCatalogMixin):
+                            TelegramMuteMixin, TelegramUnavailableKeysMixin, TelegramActionCatalogMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -270,11 +276,13 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             # window uses them before a list box gets them.
             if chord == (0, wx.WXK_RETURN):
                 self._pick_telegram_mention()
-            elif chord == (0, wx.WXK_ESCAPE):
+                return
+            if chord == (0, wx.WXK_ESCAPE):
                 self._dismiss_telegram_mentions(focus=True)
-            else:
+                return
+            if _keeps_to_list(chord):
                 event.Skip()
-            return
+                return
         if focus is getattr(self, "_bot_button_list", None):
             if chord == (0, wx.WXK_RETURN):
                 self._pick_listed_bot_button()
@@ -286,11 +294,13 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         if focus is getattr(self, "_inline_bot_list", None):
             if chord == (0, wx.WXK_RETURN):
                 self._pick_inline_result()
-            elif chord == (0, wx.WXK_ESCAPE):
+                return
+            if chord == (0, wx.WXK_ESCAPE):
                 self._dismiss_inline_bot(focus=True)
-            else:
+                return
+            if _keeps_to_list(chord):
                 event.Skip()
-            return
+                return
         if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._telegram_mentions.IsShown():
             self._dismiss_telegram_mentions()
             return
@@ -318,11 +328,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                 if name not in ("send_text", "newline"):
                     self._run_action(view, name)
                     return
-            if view == "chats" and self._is_mute_list_chord(chord):
-                # Saved Messages, a group one has left or a change in flight:
-                # nothing to do, but Alt+Shift+S must not open a menu-bar menu.
-                return
             if view != "calls" and self._start_typing(focus, event, chord[0]):
+                return
+            if self._report_unavailable_key(view, chord, focus):
                 return
         event.Skip()
 

@@ -61,8 +61,12 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
         return False
 
     def _focus_composer(self):
-        if self._require_open_chat() and self.composer.IsEnabled():
+        if not self._require_open_chat():
+            return
+        if self.composer.IsEnabled():
             self.composer.SetFocus()
+        else:
+            self.main_window.output(self.i18n.t("telegram_command_unavailable_here"), interrupt=True)
 
     def _focus_chat_composer(self):
         selected = self._selected_chat()

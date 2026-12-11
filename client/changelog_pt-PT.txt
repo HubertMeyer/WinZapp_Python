@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Com o Telegram ou Todas as conversas no ecrã, um atalho que não pode ser usado aí avisa disso, e os comandos só do WhatsApp pedem para mudar primeiro para o WhatsApp. No Telegram, Ctrl+Alt+Shift+M marca todas as suas conversas como lidas, depois de perguntar.
+
 - No Telegram, Ctrl+N ou o botão Nova conversa também permite criar um grupo, entrar num grupo ou canal por ligação e pesquisar grupos públicos. O menu de contexto de uma conversa só tem o que lhe diz respeito.
 
 - No Telegram, Membros do grupo e, num canal que administra, Administradores e seguidores abrem uma lista de pessoas com pesquisa. Nela pode escrever a uma pessoa, ver o perfil, adicionar um contacto ou remover alguém.
