@@ -4367,7 +4367,7 @@ msgctxt "channels_directory_unavailable"
 msgid "The channel directory could not be loaded."
 msgstr "Nie można wczytać katalogu kanałów."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_edit"
 msgid "Ed&it channel..."
 msgstr "&Edytuj kanał..."
@@ -4509,7 +4509,7 @@ msgctxt "channels_open"
 msgid "&Open channel"
 msgstr "Ot&wórz kanał"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_people"
 msgid "Admins and follo&wers..."
 msgstr "A&dministratorzy i obserwujący..."
@@ -6955,7 +6955,7 @@ msgstr "Osobiste"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_chat_filters.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/dialogs/chat_picker.py
+#: client/ui/dialogs/chat_picker.py client/ui/telegram_panel.py
 msgctxt "conv_filter_label"
 msgid "Filter chats"
 msgstr "Filtruj czaty"
@@ -7155,7 +7155,8 @@ msgctxt "create_contact_phone"
 msgid "Sa&ve contact to phone"
 msgstr "Zapisz kontakt w &telefonie"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/new_group.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/dialogs/new_group.py
 msgctxt "create_group"
 msgid "Create &group"
 msgstr "Utwórz &grupę"
@@ -10980,7 +10981,7 @@ msgid "WinZapp | New contact"
 msgstr "WinZapp | Nowy kontakt lokalny"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
-#: client/ui/conversations.py
+#: client/ui/conversations.py client/ui/telegram_panel.py
 msgctxt "new_conversation"
 msgid "New chat"
 msgstr "Nowy czat"
@@ -18883,15 +18884,19 @@ msgctxt "telegram_group_created_some_failed"
 msgid "Group created. Telegram could not add some contacts."
 msgstr "Utworzono grupę. Telegram nie mógł dodać części wybranych osób."
 
+#. Telegram: what was given is neither a link to a group or channel nor its
+#. @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_invalid"
-msgid "Enter a valid Telegram group invite link."
-msgstr "Wpisz prawidłowy link zaproszenia do grupy na Telegramie."
+msgid "Enter a valid link to a Telegram group or channel, or its @name."
+msgstr "Wpisz prawidłowy link do grupy lub kanału w Telegramie albo @nazwę."
 
+#. Telegram: prompt for a link to a group or channel, public or an invite, or
+#. its @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_prompt"
-msgid "Paste the group invite link."
-msgstr "Wklej link zaproszenia do grupy."
+msgid "Paste a link to the group or channel, or type its @name."
+msgstr "Wklej link do grupy lub kanału albo wpisz @nazwę."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_unsupported"
@@ -18996,6 +19001,13 @@ msgstr "Wyniki bota: {count}"
 msgctxt "telegram_inline_results_label"
 msgid "Bot results"
 msgstr "Wyniki bota"
+
+#. Telegram's New conversation dialog: button, and the caption of the prompt
+#. it opens
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+msgctxt "telegram_join_by_link"
+msgid "Join a group or channel by lin&k"
+msgstr "Dołącz do grupy lub kanału przez lin&k"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
@@ -19582,10 +19594,12 @@ msgctxt "telegram_saved_messages"
 msgid "Saved Messages"
 msgstr "Zapisane wiadomości"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#. Telegram's New conversation dialog: button; also the caption of its prompt
+#. and of the results
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 msgctxt "telegram_search_groups"
-msgid "Search public Telegram groups"
-msgstr "Szukaj publicznych grup Telegrama"
+msgid "Search &public Telegram groups"
+msgstr "Szukaj &publicznych grup Telegrama"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 #: client/ui/telegram_panel.py

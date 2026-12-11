@@ -4366,7 +4366,7 @@ msgctxt "channels_directory_unavailable"
 msgid "The channel directory could not be loaded."
 msgstr "Non è stato possibile caricare la directory dei canali."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_edit"
 msgid "Ed&it channel..."
 msgstr "Modi&fica canale..."
@@ -4508,7 +4508,7 @@ msgctxt "channels_open"
 msgid "&Open channel"
 msgstr "A&pri canale"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_people"
 msgid "Admins and follo&wers..."
 msgstr "Amministratori e follo&wer..."
@@ -6956,7 +6956,7 @@ msgstr "Individuale"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_chat_filters.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/dialogs/chat_picker.py
+#: client/ui/dialogs/chat_picker.py client/ui/telegram_panel.py
 msgctxt "conv_filter_label"
 msgid "Filter chats"
 msgstr "Filtra per chat"
@@ -7156,7 +7156,8 @@ msgctxt "create_contact_phone"
 msgid "Sa&ve contact to phone"
 msgstr "Sal&va il contatto sul telefono"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/new_group.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/dialogs/new_group.py
 msgctxt "create_group"
 msgid "Create &group"
 msgstr "Crea &gruppo"
@@ -11001,7 +11002,7 @@ msgid "WinZapp | New contact"
 msgstr "WinZapp | Nuovo contatto"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
-#: client/ui/conversations.py
+#: client/ui/conversations.py client/ui/telegram_panel.py
 msgctxt "new_conversation"
 msgid "New chat"
 msgstr "Nuova chat"
@@ -18931,15 +18932,20 @@ msgctxt "telegram_group_created_some_failed"
 msgid "Group created. Telegram could not add some contacts."
 msgstr "Gruppo creato. Telegram non ha potuto aggiungere alcuni contatti."
 
+#. Telegram: what was given is neither a link to a group or channel nor its
+#. @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_invalid"
-msgid "Enter a valid Telegram group invite link."
-msgstr "Inserisci un link di invito valido a un gruppo Telegram."
+msgid "Enter a valid link to a Telegram group or channel, or its @name."
+msgstr ""
+"Inserisci un link valido a un gruppo o canale Telegram, oppure il suo @nome."
 
+#. Telegram: prompt for a link to a group or channel, public or an invite, or
+#. its @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_prompt"
-msgid "Paste the group invite link."
-msgstr "Incolla il link di invito al gruppo."
+msgid "Paste a link to the group or channel, or type its @name."
+msgstr "Incolla un link al gruppo o al canale, oppure scrivi il suo @nome."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_unsupported"
@@ -19046,6 +19052,13 @@ msgstr "Risultati del bot: {count}"
 msgctxt "telegram_inline_results_label"
 msgid "Bot results"
 msgstr "Risultati del bot"
+
+#. Telegram's New conversation dialog: button, and the caption of the prompt
+#. it opens
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+msgctxt "telegram_join_by_link"
+msgid "Join a group or channel by lin&k"
+msgstr "Unisciti a un gruppo o canale tramite lin&k"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
@@ -19633,10 +19646,12 @@ msgctxt "telegram_saved_messages"
 msgid "Saved Messages"
 msgstr "Messaggi salvati"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#. Telegram's New conversation dialog: button; also the caption of its prompt
+#. and of the results
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 msgctxt "telegram_search_groups"
-msgid "Search public Telegram groups"
-msgstr "Cerca gruppi pubblici su Telegram"
+msgid "Search &public Telegram groups"
+msgstr "Cerca gruppi &pubblici su Telegram"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 #: client/ui/telegram_panel.py

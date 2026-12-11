@@ -9,6 +9,7 @@ import pytest
 import wx
 
 from telegram import panel_group_members, panel_operations
+from telegram.modal_windows import end_windows
 from telegram.models import ChatKey
 from telegram.panel_contacts import TelegramContactActionsMixin
 from telegram.panel_group_members import PeopleBrowser, TelegramGroupMembersMixin
@@ -20,6 +21,7 @@ from telegram.service import TelegramError
 from tests.test_telegram_channels import CHANNEL, GROUP, add_supergroup
 from tests.test_telegram_feature_actions import Panel as CatalogPanel
 from tests.test_telegram_service import make_service
+from ui import telegram_panel
 from ui.telegram_panel import TelegramPanel
 
 OWNER = {"@type": "chatMemberStatusCreator", "is_member": True}
@@ -77,6 +79,15 @@ class View:
 
     def ShowModal(self):
         type(self).play(self)
+
+    def IsModal(self):
+        return not self.closed
+
+    def IsEnabled(self):
+        return True
+
+    def EndModal(self, code):
+        self.closed = True
 
     def selected_index(self):
         return self.index
@@ -547,7 +558,7 @@ def test_the_window_gives_way_to_the_chat_and_its_message_field(monkeypatch, pan
     stage.panel._on_group_members("chats")
     assert stage.panel._current_chat.key == ChatKey("telegram", "account", 1)
     stage.panel._focus_composer.assert_called_once_with()
-    assert browsers[0].view is None and stage.panel._people_browser is None
+    assert browsers[0].view is None
     assert side_panel.called is not panel_shown
 
 
@@ -780,9 +791,8 @@ def test_a_new_role_forgets_what_telegram_said_about_the_old_one(monkeypatch):
     assert stage.service.can_view_group_members(key)
 
 
-@pytest.mark.parametrize("chat_id, label", [(CHANNEL, "channels_people"), (GROUP, "telegram_group_members")])
-def test_the_menus_offer_the_people(monkeypatch, chat_id, label):
-    stage = Stage(monkeypatch, chat_id)
+def test_the_menus_offer_a_groups_people(monkeypatch):
+    stage = Stage(monkeypatch, GROUP)
     panel = CatalogPanel()
     panel._sponsor = None
     panel._current_chat = stage.chat
@@ -790,7 +800,7 @@ def test_the_menus_offer_the_people(monkeypatch, chat_id, label):
         panel._service.can_view_group_members = lambda key: allowed
         for view in ("chats", "messages"):
             action, = (one for one in panel._actions(view) if one.name == "group_members")
-            assert (action.label, action.enabled) == (label, allowed)
+            assert (action.label, action.enabled) == ("telegram_group_members", allowed)
 
 
 def test_the_shared_list_offers_a_groups_people(monkeypatch):
@@ -834,40 +844,40 @@ def test_nothing_opens_for_a_plain_follower_or_a_private_chat(monkeypatch):
     dialog.assert_not_called()
 
 
-def the_whole_panel(stage):
-    """TelegramPanel as far as its people window goes."""
-    panel = Mock()
-    panel.IsBeingDeleted.return_value = panel.IsShownOnScreen.return_value = False
-    panel._connection_generation = 1
-    panel._people_browser = stage.browser
-    panel._close_people = lambda: TelegramGroupMembersMixin._close_people(panel)
-    return panel
-
-
 @pytest.mark.parametrize("ending", [
     lambda panel: TelegramPanel._release_ui_resources(panel),  # this account is put away
     lambda panel: TelegramPanel._authorization_state(panel, "authorizationStateClosed"),  # ended on another device
 ])
-def test_the_window_closes_with_its_account(stage, ending):
-    panel = the_whole_panel(stage)
+def test_the_windows_close_with_their_account(monkeypatch, ending):
+    end = Mock()
+    monkeypatch.setattr(telegram_panel, "end_windows", end)
+    panel = Mock(_connection_generation=1)
+    panel.IsBeingDeleted.return_value = panel.IsShownOnScreen.return_value = False
     ending(panel)
-    assert stage.view.closed
-    panel._people_browser = None
-    ending(panel)
+    end.assert_called_once_with()
 
 
-def test_a_window_waits_for_the_one_on_top_of_it_to_close(stage):
-    stage.panel._people_browser = stage.browser
+def test_the_window_waits_for_the_question_on_top_of_it_to_close(monkeypatch):
+    stage, closed = Stage(monkeypatch), []
 
-    def confirm(question, title):
-        stage.panel._service = None
-        stage.panel._close_people()
-        assert not stage.view.closed
-        return True
+    class Asking(View):
+        @staticmethod
+        def play(view):
+            stage.browser, stage.view = view.browser, view
+            stage.answer("getSupergroupFullInfo", can_get_members=True)
+            stage.page(FOUR)
+            take_out(stage)
+            closed.append(view.closed)
 
-    stage.view.confirm = confirm
-    take_out(stage)
-    assert stage.view.closed and not stage.sent("setChatMemberStatus")
+        def confirm(self, question, title):
+            stage.panel._service = None
+            end_windows()
+            closed.append(self.closed)
+            return True
+
+    monkeypatch.setattr(panel_group_members, "TelegramPeopleDialog", Asking)
+    stage.panel._on_group_members("chats")
+    assert closed == [False, True] and not stage.sent("setChatMemberStatus")
 
 
 @pytest.mark.parametrize("shown", [True, False])

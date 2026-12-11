@@ -13,9 +13,11 @@ import telegram.panel_receipts as panel_receipts
 from telegram.channel_info import (ChannelSettings, available_reactions, can_change_channel_info,
                                    channel_edit_requests, channel_info_lines, channel_settings, edit_result,
                                    post_statistics_lines, reaction_setting, same_reactions, settled)
+from telegram.modal_windows import end_windows, native_window
 from telegram.models import ChatKey, ChatPreview, MessagePreview, chat_from_td
 from telegram.panel_channels import TelegramChannelsMixin, emoji_choices, reaction_options
 from telegram.panel_dialogs import Choice, TelegramChoiceDialog
+from telegram.panel_group_members import TelegramGroupMembersMixin
 from telegram.panel_receipts import TelegramReceiptsMixin
 from tests.mnemonics import load_strings, mnemonic
 from tests.locales import registered_locale_codes
@@ -167,19 +169,17 @@ def channel(**fields):
                        member_chat=True, **fields)
 
 
-@pytest.mark.parametrize("editable", [True, False])
-def test_edit_channel_is_offered_only_to_who_may_edit_it(editable):
+def test_a_channels_menus_and_help_leave_its_commands_to_the_info_window():
     panel = Panel()
     panel._sponsor = None
-    panel._service.can_view_group_members = lambda key: False
-    panel._current_chat = channel(can_edit_channel=editable)
+    panel._service.can_view_group_members = lambda key: True
+    panel._current_chat = channel(can_edit_channel=True)
     for view in ("chats", "messages"):
-        actions = {action.name: action for action in panel._actions(view)}
-        assert actions["channel_edit"].enabled is editable
-        assert actions["channel_edit"].label == "channels_edit" and not actions["channel_edit"].keys
-        assert any("channels_edit" in line for line in panel.telegram_help_lines(view)) is editable
-    panel._current_chat = replace(panel._current_chat, is_channel=False, can_edit_channel=True)
-    assert not next(a for a in panel._actions("chats") if a.name == "channel_edit").enabled
+        enabled = {action.name for action in panel._actions(view) if action.enabled}
+        assert not {"channel_edit", "group_members"} & enabled
+        help_lines = " ".join(panel.telegram_help_lines(view))
+        for label in ("channels_edit", "channels_people", "telegram_group_members"):
+            assert label not in help_lines
 
 
 def test_ctrl_shift_d_in_an_open_channel_shows_its_info_unless_it_discards_a_recording():
@@ -306,6 +306,7 @@ def test_with_paid_star_reactions_any_emoji_says_it_turns_them_off():
 def test_the_emoji_checklist_checks_the_emoji_allowed_now():
     results = Mock(GetSelection=lambda: -1)
     dialog = SimpleNamespace(choices=[Choice("👍", "👍"), Choice("❤️", "❤️"), Choice("🔥", "🔥")], _visible=[],
+                             command=None,
                              multiple=True, checked={"👍", "🔥"}, results=results,
                              search=Mock(GetValue=lambda: ""), _refresh_ok=Mock())
     TelegramChoiceDialog._refill(dialog)
@@ -323,8 +324,8 @@ class FakeDialog:
 
     def __init__(self, parent, i18n, title, name, description, reactions, admin_profiles, *, limits,
                  reaction_options, options):
-        FakeDialog.created.append(dict(title=title, name=name, description=description, reactions=reactions,
-                                       limits=limits, options=[label for label, _ in options],
+        FakeDialog.created.append(dict(parent=parent, title=title, name=name, description=description,
+                                       reactions=reactions, limits=limits, options=[label for label, _ in options],
                                        reaction_options=reaction_options))
         self.options = [Mock(GetValue=lambda: self.checks[0]), Mock()]
 
@@ -344,23 +345,27 @@ class FakeDialog:
         return list(self.checks)
 
 
+#: The info window the edit is opened over.
+WINDOW = object()
+KEY = ChatKey("telegram", "account", CHANNEL)
+
+
 class EditPanel(TelegramChannelsMixin):
-    def __init__(self, service, chat):
+    def __init__(self, service):
         self._service = service
-        self._current_chat = chat
         self.i18n = I18N
         self.status = Mock()
         self.main_window = Mock()
         self._set_status = Mock()
         self.failures = []
 
-    def _chat_in_view(self, view):
-        return self._current_chat
-
-    def _group_selection_is(self, view, key):
-        return True
+    def edit(self):
+        self.done = Mock()
+        self._edit_channel(KEY, WINDOW, self.done)
 
     def _after_operation(self, future, success, *, valid=None, fallback=None, failed=None):
+        if valid is not None and not valid():
+            return
         try:
             result = future.result(timeout=0)
         except Exception:
@@ -374,7 +379,7 @@ class EditPanel(TelegramChannelsMixin):
 @pytest.fixture
 def edit_setup(monkeypatch):
     service, transport, _ = make_service()
-    chat = add_supergroup(service, CHANNEL, OWNER, sign_messages=True)
+    add_supergroup(service, CHANNEL, OWNER, sign_messages=True)
     service.process({"@type": "updateChatAvailableReactions", "chat_id": CHANNEL, "available_reactions": SOME})
     service.process({"@type": "updateActiveEmojiReactions", "emojis": ["👍", "❤️", "🔥", "👍"]})
     answers = []
@@ -395,20 +400,22 @@ def edit_setup(monkeypatch):
     service.request = request
     FakeDialog.created = []
     monkeypatch.setattr(panel_channels, "ChannelEditDialog", FakeDialog)
+    monkeypatch.setattr(panel_channels, "is_on_top", lambda window: window is WINDOW)
     monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: None))
-    return EditPanel(service, chat), answers
+    return EditPanel(service), answers
 
 
 def test_editing_sends_the_changed_name_and_reports_success(edit_setup):
     panel, sent = edit_setup
-    assert panel._current_chat.can_edit_channel
-    panel._edit_channel("current")
+    panel.edit()
     created, = FakeDialog.created
+    assert created["parent"] is WINDOW
     assert (created["name"], created["description"], created["reactions"]) == ("Chat -1001", "Daily", "keep")
     assert created["limits"] == (128, 255)
     assert created["options"] == ["&telegram_channel_sign_messages", "&telegram_channel_show_authors"]
     assert [request["@type"] for request in sent] == ["setChatTitle"]
     panel._set_status.assert_called_once_with("channels_edited")
+    panel.done.assert_called_once_with()
 
 
 def test_a_refused_reaction_change_is_named_while_the_rest_is_saved(edit_setup, monkeypatch):
@@ -417,25 +424,34 @@ def test_a_refused_reaction_change_is_named_while_the_rest_is_saved(edit_setup, 
     monkeypatch.setattr(panel_channels, "choose", choose)
     FakeDialog.values_given = ("World", "Daily", "choose", None)
     try:
-        panel._edit_channel("chats")
+        panel.edit()
     finally:
         FakeDialog.values_given = ("World", "Daily", "keep", None)
+    assert choose.call_args.args[0] is WINDOW
     assert [choice.value for choice in choose.call_args.args[3]] == ["👍", "❤️", "🔥"]
     assert choose.call_args.kwargs == {"multiple": True, "checked": ("👍", "🔥")}
     assert [request["@type"] for request in sent] == ["setChatTitle", "setChatAvailableReactions"]
     panel._set_status.assert_called_once_with("telegram_channel_edit_partial", changes="channels_reactions")
 
 
-def test_cancel_and_a_hidden_action_send_nothing_and_say_nothing(edit_setup):
+def test_cancel_sends_nothing_and_says_nothing(edit_setup):
     panel, sent = edit_setup
     FakeDialog.answer = wx.ID_CANCEL
     try:
-        panel._edit_channel("current")
+        panel.edit()
     finally:
         FakeDialog.answer = wx.ID_OK
-    panel._current_chat = replace(panel._current_chat, can_edit_channel=False)
-    panel._edit_channel("current")
     assert len(FakeDialog.created) == 1 and sent == []
+    panel._set_status.assert_not_called()
+    panel.done.assert_not_called()
+
+
+def test_the_edit_window_opens_only_over_the_info_window_it_came_from(edit_setup, monkeypatch):
+    panel, sent = edit_setup
+    # It was closed, or another window opened over it, while Telegram answered.
+    monkeypatch.setattr(panel_channels, "is_on_top", lambda window: False)
+    panel.edit()
+    assert FakeDialog.created == [] and sent == []
     panel._set_status.assert_not_called()
 
 
@@ -445,7 +461,7 @@ def test_an_empty_name_is_said_before_any_emoji_list(edit_setup, monkeypatch):
     monkeypatch.setattr(panel_channels, "choose", choose)
     FakeDialog.values_given = ("", "Daily", "choose", None)
     try:
-        panel._edit_channel("current")
+        panel.edit()
     finally:
         FakeDialog.values_given = ("World", "Daily", "keep", None)
     choose.assert_not_called()
@@ -463,7 +479,7 @@ def test_ok_without_a_change_says_there_was_nothing_to_save(edit_setup, monkeypa
     monkeypatch.setattr(panel_channels, "choose", Mock(return_value=picked))
     FakeDialog.values_given = given
     try:
-        panel._edit_channel("current")
+        panel.edit()
     finally:
         FakeDialog.values_given = ("World", "Daily", "keep", None)
     assert sent == []
@@ -472,18 +488,19 @@ def test_ok_without_a_change_says_there_was_nothing_to_save(edit_setup, monkeypa
 
 def test_rights_lost_while_telegram_answered_say_the_edit_failed(edit_setup):
     panel, sent = edit_setup
-    chat = panel._current_chat
+    chat = panel._service.chat(KEY)
     panel._service.chat = lambda key: replace(chat, can_edit_channel=False)
-    panel._edit_channel("current")
+    panel.edit()
     assert FakeDialog.created == [] and sent == []
     panel._set_status.assert_called_once_with("channel_edit_failed")
+    panel.done.assert_called_once_with()  # the window takes its button away
 
 
 def test_a_channel_without_a_supergroup_id_says_the_edit_failed(edit_setup):
     panel, sent = edit_setup
     panel._service.request = Mock()
     panel._service.group_reference = lambda key: ("", None)
-    panel._edit_channel("current")
+    panel.edit()
     panel._service.request.assert_not_called()
     assert FakeDialog.created == []
     panel._set_status.assert_called_once_with("channel_edit_failed")
@@ -494,15 +511,95 @@ def test_a_failed_details_request_says_editing_is_unavailable(edit_setup):
     future = Future()
     future.set_exception(RuntimeError())
     panel._service.request = Mock(return_value=future)
-    panel._edit_channel("current")
+    panel.edit()
     panel._set_status.assert_called_once_with("telegram_channel_edit_unavailable")
     assert FakeDialog.created == []
 
 
 # The info flow
 
-class InfoPanel(EditPanel):
-    pass
+class InfoWindow:
+    """ChannelInfoDialog without a window; *play* is what its user does."""
+
+    opened = []
+    play = staticmethod(lambda window: None)
+
+    def __init__(self, parent, title, lines):
+        self.title, self.lines, self.rights, self.ended = title, [lines], [], None
+        self.pressed = {}
+        self.edit_button, self.people_button = (
+            SimpleNamespace(Bind=lambda event, handler, name=name: self.pressed.update({name: handler}))
+            for name in ("edit", "people"))
+        InfoWindow.opened.append(self)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def ShowModal(self):
+        InfoWindow.play(self)
+
+    def IsModal(self):
+        return self.ended is None
+
+    def IsEnabled(self):
+        return True
+
+    def EndModal(self, code):
+        self.ended = code
+
+    def show_lines(self, lines):
+        self.lines.append(lines)
+
+    def offer(self, **rights):
+        self.rights.append(rights)
+
+    def press(self, name):
+        self.pressed[name](None)
+
+
+class InfoPanel(TelegramGroupMembersMixin, EditPanel):
+    def __init__(self, service):
+        super().__init__(service)
+        self.restore_focus = Mock()
+        self._write_to_person = Mock()
+        self._browse_people = Mock(return_value=None)
+
+    def IsBeingDeleted(self):
+        return False
+
+    def IsShownOnScreen(self):
+        return True
+
+    def show(self, play=lambda window: None, selected=lambda: True):
+        InfoWindow.play = staticmethod(play)
+        self._show_channel_info(KEY, "chats", selected)
+
+
+@pytest.fixture
+def info(monkeypatch):
+    InfoWindow.opened, FakeDialog.created = [], []
+    monkeypatch.setattr(panel_channels, "ChannelInfoDialog", InfoWindow)
+    monkeypatch.setattr(panel_channels, "ChannelEditDialog", FakeDialog)
+    monkeypatch.setattr(panel_channels, "restore_focus", Mock())
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: None))
+    return InfoWindow.opened
+
+
+def own_channel(status=OWNER):
+    """A panel whose service answers at once, as Telegram does for *status*."""
+    service, _, _ = make_service()
+    add_supergroup(service, CHANNEL, status)
+
+    def request(payload):
+        if payload["@type"] == "setChatTitle":
+            service.process({"@type": "updateChatTitle", "chat_id": CHANNEL, "title": payload["title"]})
+        return answered({"@type": "ok", "description": "Daily"})
+
+    service.request = request
+    return InfoPanel(service)
 
 
 def answered(value):
@@ -511,42 +608,150 @@ def answered(value):
     return future
 
 
-def test_channel_info_fetches_the_full_info_and_the_discussion_group_name(monkeypatch):
+def test_channel_info_fetches_the_full_info_and_the_discussion_group_name(info):
     service, _, _ = make_service()
     add_supergroup(service, CHANNEL, MEMBER, usernames={"active_usernames": ["news"]}, member_count=40)
-    shown = []
-    monkeypatch.setattr(panel_channels, "show_profile_text", lambda parent, title, lines: shown.append(lines))
     full = {"@type": "supergroupFullInfo", "member_count": 0, "description": "Daily", "linked_chat_id": -2002,
             "can_get_members": False}
     found = {"@type": "chat", "id": -2002, "title": "News chat",
              "type": {"@type": "chatTypeSupergroup", "supergroup_id": 2002}}
     service.request = Mock(side_effect=[answered(full), answered(found)])
-    key = ChatKey("telegram", "account", CHANNEL)
-    InfoPanel(service, None)._show_channel_info(key, lambda: True)
+    InfoPanel(service).show()
     assert [request.args[0] for request in service.request.call_args_list] == [
         {"@type": "getSupergroupFullInfo", "supergroup_id": 1001}, {"@type": "getChat", "chat_id": -2002}]
-    lines, = shown
+    lines, = info[0].lines
     assert lines[:3] == ["channels_name: Chat -1001", "&channels_followers 40", "&channels_you_follow"]
     assert "telegram_username: @news" in lines and "&telegram_channel_discussion News chat" in lines
     assert "channels_description: Daily" in lines
     # Known now: the second time needs no getChat.
     service.request = Mock(side_effect=[answered(full)])
-    InfoPanel(service, None)._show_channel_info(key, lambda: True)
-    assert shown[1] == lines
+    InfoPanel(service).show()
+    assert info[1].lines == [lines]
 
 
-def test_channel_info_still_opens_and_says_the_failure(monkeypatch):
+def test_channel_info_still_opens_and_says_the_failure(info):
     service, _, _ = make_service()
     add_supergroup(service, CHANNEL, LEFT)
-    shown = []
-    monkeypatch.setattr(panel_channels, "show_profile_text", lambda parent, title, lines: shown.append((title, lines)))
     failed = Future()
     failed.set_exception(RuntimeError())
     service.request = Mock(return_value=failed)
-    InfoPanel(service, None)._show_channel_info(ChatKey("telegram", "account", CHANNEL), lambda: True)
-    (title, lines), = shown
-    assert title == "telegram_channel_info"
-    assert lines == ["channels_name: Chat -1001", "&telegram_channel_details_failed", "&channels_you_do_not_follow"]
+    InfoPanel(service).show()
+    window, = info
+    assert window.title == "telegram_channel_info"
+    assert window.lines == [["channels_name: Chat -1001", "&telegram_channel_details_failed",
+                             "&channels_you_do_not_follow"]]
+
+
+@pytest.mark.parametrize("status, edit, people", [
+    (OWNER, True, True), (admin(can_change_info=True), True, True), (admin(can_post_messages=True), False, True),
+    (MEMBER, False, False), (LEFT, False, False)])
+def test_the_info_window_has_a_button_for_what_the_user_may_do(info, status, edit, people):
+    own_channel(status).show()
+    assert info[0].rights == [{"edit": edit, "people": people}]
+
+
+def test_channel_info_opens_only_while_the_channel_is_selected_and_no_other_window_is_open(info):
+    panel = own_channel()
+    panel.show(selected=lambda: False)
+    with native_window():
+        panel.show()
+    assert info == []
+
+
+def test_after_an_edit_the_info_window_shows_the_channel_as_it_is_now(info):
+    panel = own_channel()
+    selected = [True]
+
+    def rename(window):
+        # The list has no focus now, nor perhaps this channel selected.
+        selected[0] = False
+        window.press("edit")
+        assert FakeDialog.created[0]["parent"] is window
+
+    panel.show(rename, lambda: selected[0])
+    window, = info
+    assert [lines[0] for lines in window.lines] == ["channels_name: Chat -1001", "channels_name: World"]
+    assert window.ended is None and len(window.rights) == 2
+    panel._set_status.assert_called_once_with("channels_edited")
+
+
+def test_info_that_cannot_be_read_again_stays_as_it_is(info):
+    panel = own_channel()
+
+    def offline(window):
+        failed = Future()
+        failed.set_exception(RuntimeError())
+        panel._service.request = lambda payload: failed
+        add_supergroup(panel._service, CHANNEL, admin(can_post_messages=True))
+        window.press("people")
+
+    panel.show(offline)
+    assert len(info[0].lines) == 1 and info[0].rights[-1] == {"edit": False, "people": True}
+
+
+def test_an_edit_saved_once_the_info_window_is_closed_is_only_spoken(info):
+    panel = own_channel()
+    waiting, request = Future(), panel._service.request
+    panel._service.request = lambda payload: waiting if payload["@type"] == "setChatTitle" else request(payload)
+    reports = []
+    after = panel._after_operation
+    panel._after_operation = lambda future, success, **kwargs: (
+        after(future, success, **kwargs) if future.done() else reports.append((future, success)))
+    panel.show(lambda window: window.press("edit"))
+    waiting.set_result({"@type": "ok"})
+    (future, report), = reports
+    report(future.result(timeout=0))
+    panel._set_status.assert_called_once_with("channels_edited")
+    assert len(info) == 1 and len(info[0].lines) == 1
+
+
+def test_back_from_the_people_the_info_window_stays_with_the_button_focused(info):
+    panel = own_channel()
+    panel.show(lambda window: window.press("people"))
+    window, = info
+    panel._browse_people.assert_called_once_with(panel._service.chat(KEY), "chats", window)
+    panel_channels.restore_focus.assert_called_once_with(window.people_button)
+    assert window.ended is None and len(window.lines) == 2
+    panel._write_to_person.assert_not_called()
+
+
+def test_writing_to_a_person_closes_the_info_window_first(info):
+    panel, anna = own_channel(), object()
+    panel._browse_people.return_value = anna
+    panel._write_to_person.side_effect = lambda chat: info[0].press("edit")  # closed: nothing opens over it
+    panel.show(lambda window: window.press("people"))
+    assert info[0].ended == wx.ID_OK and len(info[0].lines) == 1
+    panel._write_to_person.assert_called_once_with(anna)
+    assert FakeDialog.created == []
+    panel.restore_focus.assert_not_called()
+
+
+def test_an_account_ended_under_the_people_closes_the_info_window_too(info):
+    panel = own_channel()
+
+    def ended(chat, view, window):
+        panel._service = None
+        end_windows()
+        return object()
+
+    panel._browse_people.side_effect = ended
+    panel.show(lambda window: window.press("people"))
+    assert info[0].ended == wx.ID_CANCEL and len(info[0].lines) == 1
+    panel._write_to_person.assert_not_called()
+    panel.restore_focus.assert_called_once_with()
+
+
+def test_rights_lost_while_the_info_window_was_open_take_its_buttons_away(info):
+    panel = own_channel()
+
+    def demoted(window):
+        add_supergroup(panel._service, CHANNEL, MEMBER)
+        window.press("people")
+
+    panel.show(demoted)
+    panel._browse_people.assert_not_called()
+    panel._set_status.assert_called_once_with("channel_people_unavailable")
+    assert info[0].rights[-1] == {"edit": False, "people": False}
 
 
 def test_the_service_keeps_allowed_reactions_and_telegram_s_emoji_list():
@@ -615,14 +820,18 @@ def test_message_info_adds_the_counts_telegram_has_now(monkeypatch, answer, said
     assert [line for line in lines if "telegram_post" in line] == said
 
 
-# Every label of the edit dialog has its own Alt letter
+# Every label of these windows has its own Alt letter
 
 EDIT_KEYS = ("channels_name", "channels_description", "channels_reactions", "telegram_channel_sign_messages",
              "telegram_channel_show_authors", "channels_admin_profiles")
 
 
+INFO_KEYS = ("channels_edit", "channels_people", "close")
+
+
+@pytest.mark.parametrize("keys", [EDIT_KEYS, INFO_KEYS], ids=["edit", "info"])
 @pytest.mark.parametrize("locale", registered_locale_codes())
-def test_the_telegram_edit_dialog_letters_do_not_collide(locale):
+def test_the_letters_of_a_channels_windows_do_not_collide(locale, keys):
     strings = load_strings(locale)
-    letters = [mnemonic(strings[key]) for key in EDIT_KEYS]
-    assert None not in letters and len(set(letters)) == len(letters), dict(zip(EDIT_KEYS, letters))
+    letters = [mnemonic(strings[key]) for key in keys]
+    assert None not in letters and len(set(letters)) == len(letters), dict(zip(keys, letters))

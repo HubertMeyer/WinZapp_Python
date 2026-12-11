@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- No Telegram, Ctrl+N ou o botão Nova conversa também permite criar um grupo, entrar num grupo ou canal por ligação e pesquisar grupos públicos. O menu de contexto de uma conversa só tem o que lhe diz respeito.
+
 - No Telegram, Membros do grupo e, num canal que administra, Administradores e seguidores abrem uma lista de pessoas com pesquisa. Nela pode escrever a uma pessoa, ver o perfil, adicionar um contacto ou remover alguém.
 
 - Um texto demasiado longo para uma mensagem do Telegram é enviado em várias partes. Uma mensagem do Telegram que não foi enviada começa com "Falha ao enviar", e Ctrl+Shift+Y tenta enviá-la de novo.

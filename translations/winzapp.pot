@@ -4008,7 +4008,7 @@ msgctxt "channels_directory_unavailable"
 msgid "The channel directory could not be loaded."
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_edit"
 msgid "Ed&it channel..."
 msgstr ""
@@ -4150,7 +4150,7 @@ msgctxt "channels_open"
 msgid "&Open channel"
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_people"
 msgid "Admins and follo&wers..."
 msgstr ""
@@ -6496,7 +6496,7 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_chat_filters.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/dialogs/chat_picker.py
+#: client/ui/dialogs/chat_picker.py client/ui/telegram_panel.py
 msgctxt "conv_filter_label"
 msgid "Filter chats"
 msgstr ""
@@ -6692,7 +6692,8 @@ msgctxt "create_contact_phone"
 msgid "Sa&ve contact to phone"
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/new_group.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/dialogs/new_group.py
 msgctxt "create_group"
 msgid "Create &group"
 msgstr ""
@@ -10251,7 +10252,7 @@ msgid "WinZapp | New contact"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
-#: client/ui/conversations.py
+#: client/ui/conversations.py client/ui/telegram_panel.py
 msgctxt "new_conversation"
 msgid "New chat"
 msgstr ""
@@ -17622,14 +17623,18 @@ msgctxt "telegram_group_created_some_failed"
 msgid "Group created. Telegram could not add some contacts."
 msgstr ""
 
+#. Telegram: what was given is neither a link to a group or channel nor its
+#. @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_invalid"
-msgid "Enter a valid Telegram group invite link."
+msgid "Enter a valid link to a Telegram group or channel, or its @name."
 msgstr ""
 
+#. Telegram: prompt for a link to a group or channel, public or an invite, or
+#. its @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_prompt"
-msgid "Paste the group invite link."
+msgid "Paste a link to the group or channel, or type its @name."
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -17732,6 +17737,13 @@ msgstr ""
 #: client/telegram/panel_inline_bots.py
 msgctxt "telegram_inline_results_label"
 msgid "Bot results"
+msgstr ""
+
+#. Telegram's New conversation dialog: button, and the caption of the prompt
+#. it opens
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+msgctxt "telegram_join_by_link"
+msgid "Join a group or channel by lin&k"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -18305,9 +18317,11 @@ msgctxt "telegram_saved_messages"
 msgid "Saved Messages"
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#. Telegram's New conversation dialog: button; also the caption of its prompt
+#. and of the results
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 msgctxt "telegram_search_groups"
-msgid "Search public Telegram groups"
+msgid "Search &public Telegram groups"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py

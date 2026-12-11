@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- In Telegram, con Ctrl+N o il pulsante Nuova chat puoi anche creare un gruppo, unirti a un gruppo o canale tramite link e cercare gruppi pubblici. Il menu contestuale di una chat contiene solo ciò che riguarda quella chat.
+
 - In Telegram, Membri del gruppo e, in un canale che amministri, Amministratori e follower aprono un elenco di persone con ricerca. Da lì puoi scrivere a una persona, vedere il profilo, aggiungere un contatto o rimuovere qualcuno.
 
 - Un testo troppo lungo per un messaggio di Telegram viene inviato in più parti. Un messaggio di Telegram non inviato inizia con «Impossibile inviare» e Ctrl+Shift+Y prova a inviarlo di nuovo.

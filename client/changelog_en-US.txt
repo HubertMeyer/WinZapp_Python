@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- In Telegram, Ctrl+N or the New chat button also creates a group, joins a group or channel by link, and searches public groups. The context menu of a chat keeps only what concerns that chat.
+
 - In Telegram, Group members and, in a channel you run, Admins and followers open a list of people that you can search. From it you can write to a person, view the profile, add a contact or remove somebody.
 
 - A text too long for one Telegram message is sent in several parts. A Telegram message that was not sent starts with "Failed to send", and Ctrl+Shift+Y tries to send it again.

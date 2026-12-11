@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- În Telegram, Ctrl+N sau butonul Conversație nouă permite și crearea unui grup, alăturarea la un grup sau canal prin link și căutarea grupurilor publice. Meniul contextual al unei conversații conține doar ce ține de ea.
+
 - În Telegram, Membrii grupului și, într-un canal pe care îl administrezi, Administratori și urmăritori deschid o listă de persoane cu căutare. Din ea poți scrie unei persoane, vedea profilul, adăuga un contact sau elimina pe cineva.
 
 - Un text prea lung pentru un singur mesaj Telegram este trimis în mai multe părți. Un mesaj Telegram netrimis începe cu „Trimiterea eșuată”, iar Ctrl+Shift+Y încearcă să îl trimită din nou.

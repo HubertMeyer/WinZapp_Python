@@ -96,7 +96,7 @@ class TelegramProfilesMixin:
             future = service.request({"@type": "getUserFullInfo", "user_id": profile.user_id})
             self._after_operation(future, display, valid=still_selected, fallback=lambda: display({}))
         elif profile.is_channel:
-            self._show_channel_info(group_key, still_selected)
+            self._show_channel_info(group_key, view, still_selected)
         elif profile.is_group:
             kind, group_id = service.group_reference(group_key)
             if not group_id:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import wx
 
+from .modal_windows import native_window, show_modal
 from .panel_dialogs import restore_focus, show_profile_text
 from .panel_profiles import profile_lines
 from .people import (DELETED, USER, PeopleList, can_remove, main_command, no_rights, person_commands,
@@ -34,7 +35,6 @@ class PeopleBrowser:
         self._removing = set()
         self._opening = False
         self._asking = False       # a menu or another window is open over this one
-        self._leaving = False      # and this one is to close once that is gone
 
     # ── the window ────────────────────────────────────────────────────────
 
@@ -47,21 +47,15 @@ class PeopleBrowser:
             return self.i18n.t("channel_people_title").format(name=self.chat_name())
         return f"{self.i18n.t('telegram_group_members').replace('&', '')}: {self.chat_name()}"
 
-    def browse(self):
-        with TelegramPeopleDialog(self.panel, self, self.title()) as view:
+    def browse(self, parent):
+        with TelegramPeopleDialog(parent, self, self.title()) as view:
             self.view = view
             self.start()
             try:
-                view.ShowModal()
+                show_modal(view)
             finally:
                 view.stop_search()
                 self.view = None
-
-    def close(self):
-        if self._asking:
-            self._leaving = True  # a window cannot end underneath another
-        elif self.view is not None:
-            self.view.finish()
 
     def alive(self):
         return self.view is not None and self.panel._service is self.service
@@ -282,11 +276,10 @@ class PeopleBrowser:
         """What *show*, opening a menu or a window over this one, gives."""
         self._asking = True
         try:
-            return show()
+            with native_window():
+                return show()
         finally:
             self._asking = False
-            if self._leaving:
-                self.close()
 
     def _profile(self, person):
         profile = self.service.member_identity(person.sender())
@@ -319,7 +312,7 @@ class PeopleBrowser:
                 failed()
             elif not self._asking:
                 self.write_to = chat
-                self.close()
+                self.view.finish()
 
         def failed():
             self._opening = False
@@ -386,27 +379,30 @@ class TelegramGroupMembersMixin:
         if (service is None or chat is None or not chat.has_membership
                 or not service.can_view_group_members(chat.key)):
             return
-        kind, group_id = service.group_reference(chat.key)
         previous = wx.Window.FindFocus()
-        browser = self._people_browser = PeopleBrowser(self, service, chat, kind, group_id, view)
-        try:
-            browser.browse()
-        finally:
-            self._people_browser = None
+        write_to = self._browse_people(chat, view, self)
+        self._after_window(service, previous, write_to)
+
+    def _browse_people(self, chat, view, parent):
+        """The people window over *parent*. Gives the chat the user chose to
+        write to, if any."""
+        kind, group_id = self._service.group_reference(chat.key)
+        browser = PeopleBrowser(self, self._service, chat, kind, group_id, view)
+        browser.browse(parent)
+        return browser.write_to
+
+    def _after_window(self, service, previous, write_to):
+        """Where the user goes once a window opened from the panel is closed."""
         if self.IsBeingDeleted():
             return
         if self._service is not service:
             # The account was closed under the window: what had the focus is gone.
             if self.IsShownOnScreen():
                 self.restore_focus()
-        elif browser.write_to is not None:
-            self._write_to_person(browser.write_to)
+        elif write_to is not None:
+            self._write_to_person(write_to)
         else:
             restore_focus(previous)
-
-    def _close_people(self):
-        if (browser := getattr(self, "_people_browser", None)) is not None:
-            browser.close()
 
     def _people_cannot_write(self, view):
         """Whether a recording keeps another chat from opening, which is said."""

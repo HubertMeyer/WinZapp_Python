@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram'da Ctrl+N veya Yeni sohbet düğmesiyle grup oluşturabilir, bir gruba veya kanala bağlantıyla katılabilir ve herkese açık grupları arayabilirsiniz. Sohbetin bağlam menüsünde yalnızca o sohbetle ilgili komutlar bulunur.
+
 - Telegram'da Grup üyeleri ve yönettiğiniz bir kanalda Yöneticiler ve takipçiler, arama yapılabilen bir kişi listesi açar. Buradan birine yazabilir, profilini görebilir, kişi ekleyebilir veya birini çıkarabilirsiniz.
 
 - Tek bir Telegram mesajı için fazla uzun olan metin parçalar hâlinde gönderilir. Gönderilemeyen Telegram mesajı "Gönderilemedi" ile başlar, Ctrl+Shift+Y onu yeniden göndermeyi dener.

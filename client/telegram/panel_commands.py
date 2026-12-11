@@ -256,7 +256,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             return "auth"
         if self.calls_pane.IsShown():
             return "calls"
-        if self.messages_pane.IsShown() and focus not in (self.chats_list, self.chat_search, self.public_search_button):
+        if self.messages_pane.IsShown() and focus not in (self.chats_list, self.chat_search, self.public_search_button,
+                                                          self.new_chat_button, self.chat_filter_button):
             return "messages"
         return "chats"
 

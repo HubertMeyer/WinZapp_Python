@@ -62,18 +62,39 @@ class TelegramGroupSearchMixin:
             if not choices:
                 self._set_status("no_results")
                 return
-            title = self.i18n.t("telegram_search_groups" if groups_only else "telegram_search_public")
+            title = self.i18n.t("telegram_search_groups" if groups_only else "telegram_search_public").replace("&", "")
             selection = choose(self, title, title, choices)
             if selection and self._service is service:
                 selected = service.chat(selection[0])
                 if selected is None or self._voice_pending():
                     return
-                if selected.has_membership:
-                    self._select_public_group(service, selected.key)
-                else:
-                    self._open_chat_preview(selected)
+                self._open_found_chat(service, selected)
 
         self._after_operation(request, display, valid=self._can_open_group_dialog)
+
+    def _find_public_chat(self, name):
+        """Open the chat of this public name, or offer to join it."""
+        service = self._service
+        request = service.request({"@type": "searchPublicChat", "username": name})
+
+        def found(result):
+            chat = service.remember_chat(result)
+            if chat is None:
+                self._set_status("telegram_action_failed")
+            else:
+                self._open_found_chat(service, chat)
+
+        def failed():
+            unknown = getattr(request.exception(), "code", None) == 400
+            self._set_status("telegram_group_invite_invalid" if unknown else "telegram_action_failed")
+
+        self._after_operation(request, found, valid=self._can_open_group_dialog, fallback=failed)
+
+    def _open_found_chat(self, service, chat):
+        if chat.has_membership:
+            self._select_public_group(service, chat.key)
+        else:
+            self._open_chat_preview(chat)
 
     def _select_public_group(self, service, key):
         group = service.chat(key)

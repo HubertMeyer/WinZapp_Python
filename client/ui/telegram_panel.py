@@ -10,6 +10,7 @@ import wx
 from app_paths import data_path
 from main_window.content_panels import refresh_navigation_labels
 from telegram.list_rows import focus_row, focused_index, sync_rows
+from telegram.modal_windows import end_windows
 from telegram.models import ChatKey, ChatPreview, ExternalReply, MessagePreview, forum_topic_id
 from telegram.panel_audio_speed import TelegramAudioSpeedMixin
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin
@@ -49,7 +50,8 @@ from telegram.message_sound import play_message_sound
 from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
 from telegram.tdjson import TdJsonTransport
-from ui.accessible import AccessibleName as _AccessibleName, CompatListBoxMessagesCtrl
+from ui.accessible import (AccessibleConversationFilter, AccessibleName as _AccessibleName,
+                           AccessibleNewConversationButton, CompatListBoxMessagesCtrl)
 from ui.telegram_calls_pane import TelegramCallsPane
 from version import __version__
 
@@ -173,6 +175,14 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.public_search_button = wx.Button(self.chats_pane, label=i18n.t("telegram_search_public"))
         self.public_search_button.Bind(wx.EVT_BUTTON, lambda event: self._run_action("chats", "search_public"))
         chat_sizer.Add(self.public_search_button, 0, wx.LEFT | wx.BOTTOM, 5)
+        self.new_chat_button = wx.Button(self.chats_pane, label=i18n.t("new_conversation"))
+        self.new_chat_button.SetAccessible(AccessibleNewConversationButton())
+        self.new_chat_button.Bind(wx.EVT_BUTTON, self._on_new_chat_button)
+        chat_sizer.Add(self.new_chat_button, 0, wx.LEFT | wx.BOTTOM, 5)
+        self.chat_filter_button = wx.Button(self.chats_pane, label=i18n.t("conv_filter_label"))
+        self.chat_filter_button.SetAccessible(AccessibleConversationFilter())
+        self.chat_filter_button.Bind(wx.EVT_BUTTON, lambda event: self._run_action("chats", "chat_filters"))
+        chat_sizer.Add(self.chat_filter_button, 0, wx.LEFT | wx.BOTTOM, 5)
         self.chats_list = wx.ListCtrl(self.chats_pane, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         self.chats_list.InsertColumn(0, i18n.t("conversations").replace("&", ""), width=600)
         self.chats_accessible = _AccessibleRows(
@@ -581,7 +591,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._cancel_history_refresh()
             self._service = None
             self._connection_generation += 1
-            self._close_people()
+            end_windows()
             self._connection_problem("telegram_disconnected")
         elif state not in ("authorizationStateClosing", "authorizationStateLoggingOut"):
             self._connection_problem("telegram_auth_unsupported")
@@ -645,7 +655,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._telegram_auto_language = None
         self.__dict__.pop("_telegram_auto_results", None)
         self.__dict__.pop("_telegram_auto_retry", None)
-        self._close_people()
+        end_windows()
         self._dismiss_telegram_mentions()
         self._dismiss_inline_bot()
         self._inline_bot_ids.clear()
@@ -688,6 +698,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.chat_search_label.SetLabel(i18n.t("search_conversations"))
         self.chat_search_accessible.label = i18n.t("search_conversations")
         self.public_search_button.SetLabel(i18n.t("telegram_search_public"))
+        self.new_chat_button.SetLabel(i18n.t("new_conversation"))
+        self.chat_filter_button.SetLabel(i18n.t("conv_filter_label"))
         chat_list_key = CHAT_LISTS[self._open_list]
         self.chats_accessible.label = i18n.t(chat_list_key)
         self.messages_accessible.label = i18n.t("messages")

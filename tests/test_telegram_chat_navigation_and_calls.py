@@ -109,7 +109,9 @@ def test_new_chat_uses_saved_contacts_and_creates_only_selected_private_chat(mon
     picker = Mock(return_value=[20])
     monkeypatch.setattr(panel_groups, "choose", picker)
     panel = SimpleNamespace(_service=service, _can_open_group_dialog=lambda: True, _voice_pending=lambda: False,
-                            _after_operation=lambda result, success, *, valid: success(result) if valid() else None,
+                            _after_operation=lambda result, success, *, valid, fallback=None: (
+                                success(result) if valid() else None),
+                            _on_create_group=Mock(), _on_join_group=Mock(), _on_search_public_groups=Mock(),
                             i18n=SimpleNamespace(t=str), _open_chat_preview=Mock())
     panel_groups.TelegramGroupsMixin._on_new_telegram_chat(panel)
     assert [item.args[0] for item in request.call_args_list] == [

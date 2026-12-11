@@ -76,8 +76,9 @@ class TelegramActionCatalogMixin:
                             context=False, chat_list_only=True) for key, label, keys in available_filters(self._open_list))
 
     def _people_action(self, chat, view, ready):
-        return Action("group_members", "channels_people" if chat and chat.is_channel else "telegram_group_members",
-                      "_on_group_members", bool(ready and chat and chat.has_membership
+        # A channel's are behind a button of its info window.
+        return Action("group_members", "telegram_group_members",
+                      "_on_group_members", bool(ready and chat and chat.is_group
                                                 and self._service.can_view_group_members(chat.key)), args=(view,))
 
     def _group_membership_action(self, chat, view):
@@ -135,19 +136,20 @@ class TelegramActionCatalogMixin:
             Action("paste_chat_text", "paste_text_in_chat", "_paste_selected_chat_text",
                    view == "chats" and ready and self._can_paste_chat_text(chat),
                    ("chats.paste_text",), chat_list_only=True),
+            # About the whole list, so by its controls rather than in a chat's menu.
             Action("new_chat", "new_conversation", "_on_new_telegram_chat", ready and not self._voice_pending(),
-                   ("chats.ID_CTRL_N",)),
-            Action("search_chats", "search_conversations", "_focus_chat_search", ready, ("chats.ID_CTRL_F",)),
+                   ("chats.ID_CTRL_N",), context=False),
+            Action("search_chats", "search_conversations", "_focus_chat_search", ready, ("chats.ID_CTRL_F",),
+                   context=False),
             *(Action(key, label, "_jump_unread_chat", ready, (key,), chat_list_only=True,
                      args=(direction,)) for key, label, direction in UNREAD_CHAT_SHORTCUTS),
-            Action("search_public", "telegram_search_public", "_on_search_public", ready),
-            Action("chat_filters", "conv_filter_label", "_choose_chat_filter", ready, ("chats.ID_FILTER_FOCUS",)),
+            Action("search_public", "telegram_search_public", "_on_search_public", ready, context=False),
+            Action("chat_filters", "conv_filter_label", "_choose_chat_filter", ready, ("chats.ID_FILTER_FOCUS",),
+                   context=False),
             *self._filter_actions(ready),
             *quick_chat_assignment_actions(chat, enabled=bool(chat and ready), menu=True),
             Action("profile", profile_title(chat), "_on_profile",
                    bool(profile), ("chats.ID_CONV_DATA_LIST",), args=(view,)),
-            Action("channel_edit", "channels_edit", "_edit_channel",
-                   bool(ready and chat and chat.is_channel and chat.can_edit_channel), args=(view,)),
             self._people_action(chat, view, ready),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=(view,)),
             Action("add_contact", "add_contact", "_on_add_contact", self._can_add_contact(profile), args=(view,)),
@@ -173,9 +175,6 @@ class TelegramActionCatalogMixin:
                    args=(view,)),
             self._group_membership_action(chat, view),
             self._auto_translation_action(chat, view),
-            Action("create_group", "create_group", "_on_create_group", ready),
-            Action("search_public_groups", "telegram_search_groups", "_on_search_public_groups", ready),
-            Action("join_group", "group_join_title", "_on_join_group", ready),
         )
         if view == "shared_chats":
             return tuple(action for action in actions
@@ -258,8 +257,6 @@ class TelegramActionCatalogMixin:
             # Ctrl+Shift+D, as in a WhatsApp chat, unless it discards a recording.
             Action("group_info", profile_title(chat), "_on_profile", bool(group or channel and self._service),
                    () if self._voice_pending() else ("messages.ID_CTRL_SHIFT_D",), args=("current",)),
-            Action("channel_edit", "channels_edit", "_edit_channel",
-                   bool(channel and chat.can_edit_channel and self._service), args=("current",)),
             self._people_action(chat, "current", bool(self._service)),
             *self._forum_actions(chat),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=("current",)),
