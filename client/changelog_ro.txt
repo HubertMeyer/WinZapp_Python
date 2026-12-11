@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Alt+Shift+S dezactivează sunetul unei conversații Telegram pentru perioada aleasă sau îi reactivează notificările. Rândurile acestor conversații spun acest lucru, în lista comună pentru ambele servicii.
+
 - Canalele Telegram: Ctrl+Shift+D deschide Informații despre canal. Dacă poți modifica un canal, îi editezi numele, descrierea și reacțiile permise. Alt+Shift+D pe o postare adaugă la informațiile mesajului vizualizările, redirecționările și comentariile.
 
 - Meniul Conturi are WhatsApp lângă Telegram, așa că din meniu poți reveni și la conversațiile WhatsApp.

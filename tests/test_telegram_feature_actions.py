@@ -286,11 +286,11 @@ def test_punctuation_and_native_speed_table_match_stock_winzapp(monkeypatch):
     panel.messages_pane = Mock()
     table = Mock(return_value="accelerator-table")
     monkeypatch.setattr(panel_commands, "make_shortcut_table", table)
-    ids = iter([14, 15, 16])
+    ids = iter([13, 14, 15, 16])
     monkeypatch.setattr(wx, "NewIdRef", lambda: next(ids))
     panel._bind_message_accelerators()
-    table.assert_called_once_with(panel, "messages", [(6, ord("A"), 14), (1, ord(","), 15), (1, ord("."), 16)],
-                                  panel.messages_pane)
+    table.assert_called_once_with(panel, "messages", [(5, ord("S"), 13), (6, ord("A"), 14), (1, ord(","), 15),
+                                                      (1, ord("."), 16)], panel.messages_pane)
     for raw, char in ((0xBC, ","), (0xBE, ".")):
         event = SimpleNamespace(AltDown=lambda: True, GetKeyCode=lambda: raw)
         assert panel_commands.telegram_chord(event) == (1, ord(char))

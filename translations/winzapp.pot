@@ -4108,7 +4108,8 @@ msgctxt "channels_mute"
 msgid "M&ute notifications"
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_muted"
 msgid "muted"
 msgstr ""
@@ -9964,7 +9965,7 @@ msgid "Mute for how long?"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
-#: client/main_window/chat_list.py
+#: client/main_window/chat_list.py client/telegram/panel_chats.py
 msgctxt "muted"
 msgid "muted"
 msgstr ""

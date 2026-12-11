@@ -15,6 +15,7 @@ from .membership_messages import MEMBERSHIP_MESSAGES
 from .models import emoji_choices
 from .panel_chat_actions import EMPTY_LISTS, chats_in_list
 from .panel_message_actions import copy_allowed
+from .panel_mute import muted_row_label
 from .panel_operations import accepts
 from .panel_search import filter_chats
 from .presentation import Row, chat_label, message_label, timeline_rows, timeline_unread
@@ -217,7 +218,14 @@ class TelegramChatsMixin:
     def _chat_label(self, chat):
         activity = self._activity_text(chat, include_topics=True)
         label = chat_label(self, chat)
-        return f"{label}, {activity}" if activity else label
+        if activity:
+            label = f"{label}, {activity}"
+        if not chat.is_muted:
+            return label
+        # A channel row takes the word WhatsApp's channel list uses, which
+        # agrees with "channel" where the language has gender.
+        word = self.i18n.t("channels_muted") if chat.is_channel else self.i18n.t("muted")
+        return muted_row_label(label, word)
 
     def _schedule_chat_refresh(self):
         if self.IsShownOnScreen() and self._chat_refresh_call is None:

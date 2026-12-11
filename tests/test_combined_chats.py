@@ -266,7 +266,7 @@ def test_whatsapp_pin_uses_the_native_action_and_configured_label_from_the_share
                              i18n=SimpleNamespace(t=str), settings={"keyboard_shortcuts": bag},
                              get_chat=lambda jid: chat, is_chat_archived=lambda jid: False,
                              is_chat_locked=lambda jid: False, is_chat_pinned=lambda jid: True,
-                             output=Mock(), _wa_connected=True)
+                             is_chat_muted=lambda jid: False, output=Mock(), _wa_connected=True)
     whatsapp.main_window = window
     whatsapp._chat_pin_action = lambda jid: ChatMenuMixin._chat_pin_action(whatsapp, jid)
     panel = SimpleNamespace(window=window, i18n=window.i18n, sources=CombinedChatSources(window),

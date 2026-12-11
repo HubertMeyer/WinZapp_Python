@@ -12,6 +12,7 @@ from ui.unread_navigation import append_unread_actions
 _CHAT_SHORTCUTS = tuple(shortcut for shortcut in SHORTCUTS if shortcut.scope in ("chats", "telegram_list"))
 PIN_CHAT_SHORTCUT = "chats.ID_PIN_LIST"
 DELETE_CHAT_SHORTCUT = "chats.ID_DELETE_CONV"
+MUTE_LIST_SHORTCUT = "chats.ID_MUTE_LIST"
 
 
 def chat_command_label(window, label_key, shortcut_id):
@@ -94,6 +95,8 @@ def run_combined_list_shortcut(combined, event):
     if matches(combined.window, event, "chats.paste_text"):
         combined.paste_selected(row)
         return True
+    # Even with nothing to do, Alt+Shift+S must not open a menu-bar menu.
+    mute = matches(combined.window, event, MUTE_LIST_SHORTCUT)
     if row.key.provider == "whatsapp":
         sources = combined.sources
         if matches(combined.window, event, DELETE_CHAT_SHORTCUT):
@@ -101,10 +104,12 @@ def run_combined_list_shortcut(combined, event):
                 return False
             sources.whatsapp._on_menu_delete_chat(chat["remoteJid"], parent=combined)
             return True
-        if not matches(combined.window, event, PIN_CHAT_SHORTCUT):
+        if not mute and not matches(combined.window, event, PIN_CHAT_SHORTCUT):
             return False
         if (chat := sources.editable_whatsapp_chat(row)) is None:
             combined.window.output(combined.i18n.t("combined_chats_unavailable"))
+        elif mute:
+            sources.whatsapp._popup_mute_menu(chat["remoteJid"], combined.list)
         else:
             jid = chat["remoteJid"]
             _, execute = sources.whatsapp._chat_pin_action(jid)
@@ -118,7 +123,9 @@ def run_combined_list_shortcut(combined, event):
     telegram = combined.sources.telegram
     chat = combined.sources.telegram_chat(row.key)
     if telegram is None or chat is None:
-        return False
+        if mute:
+            combined.window.output(combined.i18n.t("combined_chats_unavailable"))
+        return mute
     if chat.is_forum and matches(combined.window, event, "telegram_list.forum_topics"):
         combined.open(row)
         return True
@@ -127,6 +134,6 @@ def run_combined_list_shortcut(combined, event):
         return True
     action = telegram._find_action_for_key("shared_chats", chord, in_chat_list=True)
     if action is None:
-        return False
+        return mute
     telegram._run_action("shared_chats", action)
     return True

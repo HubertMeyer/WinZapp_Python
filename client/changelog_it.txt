@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Alt+Shift+S silenzia una chat di Telegram per il tempo scelto o ne riattiva le notifiche. Le righe delle chat silenziate lo indicano, nell'elenco condiviso per entrambi i servizi.
+
 - Canali di Telegram: Ctrl+Shift+D apre Info sul canale. Se puoi modificare il canale, cambi il nome, la descrizione e le reazioni consentite. Alt+Shift+D su un post indica anche le visualizzazioni, gli inoltri e i commenti.
 
 - Nel menu Account c'è WhatsApp accanto a Telegram, così dal menu puoi anche tornare alle chat di WhatsApp.

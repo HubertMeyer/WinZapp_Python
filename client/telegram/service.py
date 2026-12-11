@@ -8,6 +8,7 @@ from time import monotonic
 from threading import Event, Lock, Thread
 from typing import Callable
 
+from .chat_mute import TelegramMuteServiceMixin
 from .models import ChatKey, ExternalReply, forum_topic_id
 from .requests import (add_reaction, available_reactions, chat_request, close_chat, download_file,
                        forward_message, get_history, load_chats, message_request, open_chat,
@@ -39,7 +40,7 @@ class TelegramEvent:
     data: object
 
 
-class TelegramService(TelegramDirectoryMixin):
+class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin):
     def __init__(self, transport, account_id: str, parameters: dict,
                  on_event: Callable[[TelegramEvent], None]):
         self.transport = transport
@@ -248,6 +249,7 @@ class TelegramService(TelegramDirectoryMixin):
                     self.request({"@type": "setOption", "name": "notification_group_count_max",
                                   "value": {"@type": "optionValueInteger", "value": 25}})
                     self.load_chats()
+                    self.request_scope_mute()
         elif kind == "updateUser":
             if self._store_user(response.get("user") or {}):
                 self._emit(TelegramEvent("chats", None))
@@ -287,7 +289,7 @@ class TelegramService(TelegramDirectoryMixin):
         elif kind in ("updateChatTitle", "updateChatLastMessage", "updateChatPosition", "updateChatDraftMessage",
                       "updateChatReadInbox", "updateChatReadOutbox", "updateChatPermissions",
                       "updateChatIsMarkedAsUnread", "updateChatHasProtectedContent", "updateChatViewAsTopics",
-                      "updateChatAvailableReactions"):
+                      "updateChatAvailableReactions", "updateChatNotificationSettings"):
             chat_id = response.get("chat_id")
             with self._lock:
                 chat = self._chats.get(chat_id)
@@ -320,10 +322,15 @@ class TelegramService(TelegramDirectoryMixin):
                         chat["view_as_topics"] = response.get("view_as_topics", False)
                     elif kind == "updateChatAvailableReactions":
                         chat["available_reactions"] = response.get("available_reactions")
+                    elif kind == "updateChatNotificationSettings":
+                        chat["notification_settings"] = response.get("notification_settings") or {}
             if chat is not None:
                 if kind == "updateChatLastMessage":
                     self._remember_latest_topic_message(response.get("last_message"))
                 self._emit(TelegramEvent("chats", None))
+        elif kind == "updateScopeNotificationSettings":
+            if self._store_scope_mute(response.get("scope"), response.get("notification_settings")):
+                self._chats_changed()
         elif kind == "updateNotificationGroup":
             audible = [item for item in response.get("added_notifications") or ()
                        if not item.get("is_silent") and (item.get("type") or {}).get("@type")
@@ -376,6 +383,9 @@ class TelegramService(TelegramDirectoryMixin):
         if topic is not None:
             data["topic_id"] = topic
         self._emit(TelegramEvent(kind, data))
+
+    def _chats_changed(self) -> None:
+        self._emit(TelegramEvent("chats", None))
 
     def _parameter_result(self, future: Future) -> None:
         if future.exception() is not None:

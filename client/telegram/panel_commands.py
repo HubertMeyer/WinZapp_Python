@@ -13,6 +13,7 @@ from ui.shortcut_names import shortcut_name
 from .list_rows import focus_row, focused_index
 from .panel_action_catalog import Action, TelegramActionCatalogMixin
 from .panel_message_actions import copy_allowed, message_identity
+from .panel_mute import TelegramMuteMixin
 from .panel_operations import accepts
 from .panel_quick_chats import TelegramQuickChatsMixin
 from .panel_bookmarks import TelegramBookmarksMixin
@@ -38,7 +39,8 @@ def telegram_chord(event):
     return mod, key
 
 
-class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramActionCatalogMixin):
+class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramMuteMixin,
+                            TelegramActionCatalogMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -308,6 +310,10 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                 if name not in ("send_text", "newline"):
                     self._run_action(view, name)
                     return
+            if view == "chats" and self._is_mute_list_chord(chord):
+                # Saved Messages, a group one has left or a change in flight:
+                # nothing to do, but Alt+Shift+S must not open a menu-bar menu.
+                return
             if view != "calls" and self._start_typing(focus, event, chord[0]):
                 return
         event.Skip()

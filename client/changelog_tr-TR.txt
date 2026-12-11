@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Alt+Shift+S bir Telegram sohbetini seçtiğiniz süre için sessize alır veya bildirimlerini yeniden açar. Sessize alınan sohbetlerin satırları bunu belirtir; Tüm sohbetler listesinde her iki hizmet için de geçerlidir.
+
 - Telegram kanalları: Ctrl+Shift+D Kanal bilgisi penceresini açar. Kanalı değiştirme yetkiniz varsa adını, açıklamasını ve izin verilen tepkileri düzenleyebilirsiniz. Bir gönderide Alt+Shift+D görüntülenme, iletme ve yorum sayılarını da gösterir.
 
 - Hesaplar menüsünde Telegram'ın yanında WhatsApp da vardır; böylece menüden WhatsApp sohbetlerinize de dönebilirsiniz.

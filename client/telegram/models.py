@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from .bot_buttons import BotButton, message_bot_buttons
 from .call_history import CallRecord, call_record
 from .channel_info import can_change_channel_info
+from .chat_mute import raw_chat_is_muted
 from .membership_messages import membership_user_ids
 from .message_links import message_links
 
@@ -73,6 +74,8 @@ class ChatPreview:
     can_delete_for_self: bool = False
     is_channel: bool = False
     is_owner: bool = False
+    # Muted now, by its own setting or its chat type's default (chat_mute.py).
+    is_muted: bool = False
 
     @property
     def is_group(self) -> bool:
@@ -176,7 +179,8 @@ def is_channel_chat(kind: dict, group: dict | None) -> bool:
     return kind.get("@type") == "chatTypeSupergroup" and bool(kind.get("is_channel") or (group or {}).get("is_channel"))
 
 
-def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> ChatPreview:
+def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False,
+                 muted_scopes=frozenset()) -> ChatPreview:
     chat_id = raw.get("id")
     key = ChatKey("telegram", account_id, chat_id)
     last = raw.get("last_message") or {}
@@ -240,6 +244,7 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         is_forum=is_forum,
         is_channel=is_channel,
         is_owner=role == "chatMemberStatusCreator",
+        is_muted=raw_chat_is_muted(raw, is_channel, muted_scopes),
         can_delete_for_self=bool(raw.get("can_be_deleted_only_for_self")),
         can_create_topic=is_forum and member and (role == "chatMemberStatusCreator"
                          or bool((status.get("rights") or {}).get("can_manage_topics"))

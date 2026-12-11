@@ -46,7 +46,7 @@ def make_directory():
     window = SimpleNamespace(account_id="test", account_name="Private", i18n=SimpleNamespace(t=str, language="pl"),
                              registry=SimpleNamespace(list_paired=lambda: [{"id": "test", "name": "Private", "order": 1}]),
                              is_chat_locked=lambda jid: False, is_chat_pinned=lambda jid: False,
-                             _wa_connected=True)
+                             is_chat_muted=lambda jid: False, _wa_connected=True)
     window.conversations_panel = SimpleNamespace(_all_chats_list=[{"remoteJid": "123@s.whatsapp.net",
                                                                   "t": 2, "unreadCount": 3}],
                                                 _all_chat_names=["WhatsApp chat"])

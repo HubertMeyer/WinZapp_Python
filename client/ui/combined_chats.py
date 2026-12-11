@@ -7,7 +7,7 @@ import wx
 from core.combined_chats import filter_ordered_chats, order_chats, prefix_target
 from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
 from main_window.combined_chat_menus import (
-    DELETE_CHAT_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label, run_combined_list_shortcut,
+    DELETE_CHAT_SHORTCUT, MUTE_LIST_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label, run_combined_list_shortcut,
     show_combined_chat_menu, telegram_menu_actions,
 )
 from main_window.combined_chats import CombinedChatSources
@@ -290,8 +290,11 @@ class CombinedChatsPanel(wx.Panel):
                 lines.append(paste.replace("\t", "  "))
             if row.key.provider == "whatsapp":
                 if (chat := self.sources.editable_whatsapp_chat(row)) is not None:
-                    label, _ = self.sources.whatsapp._chat_pin_action(chat["remoteJid"])
+                    jid = chat["remoteJid"]
+                    label, _ = self.sources.whatsapp._chat_pin_action(jid)
                     lines.append(chat_command_label(self.window, label, PIN_CHAT_SHORTCUT))
+                    mute = "unmute_chat" if self.window.is_chat_muted(jid) else "mute_chat"
+                    lines.append(chat_command_label(self.window, mute, MUTE_LIST_SHORTCUT))
                     lines.append(chat_command_label(self.window, "delete_chat", DELETE_CHAT_SHORTCUT))
                     lines.extend(label for _, label in whatsapp_quick_chat_choices(self.window, chat))
             elif (chat := self.sources.telegram_chat(row.key)) is not None:

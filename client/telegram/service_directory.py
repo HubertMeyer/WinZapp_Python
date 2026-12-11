@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from .chat_mute import raw_chat_is_muted
 from .forum_topics import forum_topic_preview, usable_topic
 from .membership_messages import membership_user_ids
 from .models import ChatKey, ChatPreview, chat_from_td, forum_topic_id, is_channel_chat, sort_chats
@@ -25,6 +26,8 @@ class TelegramDirectoryMixin:
         self.own_user_id = None
         # Every emoji Telegram accepts as a reaction (updateActiveEmojiReactions).
         self.active_emoji_reactions = ()
+        # Chat types whose default is muted now, and those TDLib has told (chat_mute.py).
+        self._muted_scopes = self._known_scopes = frozenset()
 
     @staticmethod
     def _position(raw, chat_list_type):
@@ -76,7 +79,8 @@ class TelegramDirectoryMixin:
         group = self._group(kind)
         if not self._listed_kind(kind, group):
             return None
-        preview = chat_from_td(raw, self.account_id, group=group, archived=archived)
+        preview = chat_from_td(raw, self.account_id, group=group, archived=archived,
+                               muted_scopes=self._muted_scopes)
         if kind.get("@type") == "chatTypePrivate":
             if not preview.title.strip():
                 preview = replace(preview, title=self._display_title(raw))
@@ -85,7 +89,8 @@ class TelegramDirectoryMixin:
                 return replace(preview, is_bot=True, is_forum=user_id in self._bots_with_topics,
                                can_create_topic=self._bots_with_topics.get(user_id, False))
             if user_id == self.own_user_id:
-                return replace(preview, is_self=True)
+                # TDLib cannot mute Saved Messages, whatever their type's default says.
+                return replace(preview, is_self=True, is_muted=False)
         return preview
 
     def combined_chat_entries(self, *, show_channels=False):
@@ -103,6 +108,15 @@ class TelegramDirectoryMixin:
                                     int(position["order"]) if position.get("is_pinned") else None,
                                     bool(raw.get("is_marked_as_unread"))))
             return entries
+
+    def muted_chat_ids(self) -> frozenset:
+        """The chats muted now, for the shared list's rows. Saved Messages
+        are never muted: TDLib refuses to change them."""
+        own = self.own_user_id
+        with self._lock:
+            return frozenset(chat_id for chat_id, raw in self._chats.items()
+                             if raw_chat_is_muted(raw, self._is_channel(raw), self._muted_scopes)
+                             and not (own is not None and (raw.get("type") or {}).get("user_id") == own))
 
     def combined_chat_preview(self, key: ChatKey, known_revision, *, show_channels=False):
         self._check_account(key)

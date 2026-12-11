@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Alt+Shift+S mutes a Telegram chat for the time you choose, or turns its notifications back on. The rows of muted chats say so, in All conversations for both services.
+
 - Telegram channels: Ctrl+Shift+D opens Channel info. Where you may change the channel, you can edit its name, description and allowed reactions. Alt+Shift+D on a post adds its views, forwards and comments to the message information.
 
 - The Accounts menu has WhatsApp next to Telegram, so you can go back to your WhatsApp chats from the menu too.
