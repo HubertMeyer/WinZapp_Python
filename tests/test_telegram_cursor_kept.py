@@ -89,7 +89,7 @@ class Panel(TelegramHistoryMixin):
         for name in ("_invalidate_message_properties", "_observe_call_history_change", "_schedule_history_refresh",
                      "_confirm_sent", "_set_status"):
             setattr(self, name, Mock())
-        self._observe_remote_send = self._observe_voice_send = Mock(return_value=False)
+        self._observe_bulk_send = self._observe_remote_send = self._observe_voice_send = Mock(return_value=False)
         if focus is not None:
             self.messages_list.Focus(self.keys().index(focus))
 

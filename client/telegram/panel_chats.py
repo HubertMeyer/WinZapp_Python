@@ -10,7 +10,7 @@ from core.listed_chats import channels_listed
 from core.unread_types import show_unread_separator_row, unread_boundary_tone, unread_count_label
 
 from .panel_mentions import mention_entities
-from .list_rows import focus_row, focused_index, sync_rows
+from .list_rows import focus_row, focused_index
 from .panel_long_text import TelegramLongTextMixin
 from .membership_messages import MEMBERSHIP_MESSAGES
 from .models import SENDING_FAILED, emoji_choices
@@ -21,12 +21,13 @@ from .panel_operations import accepts
 from .panel_search import filter_chats
 from .presentation import Row, chat_label, message_label, timeline_rows, timeline_unread
 from .panel_read_state import TelegramReadStateMixin
+from .panel_selection import TelegramSelectionMixin
 from ui.clipboard_text import read_clipboard_text
 from ui.conversation_panel.typing_row import typing_row_enabled
 from ui.unread_navigation import adjacent_unread, move_to_unread, play_unread_boundary
 
 
-class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
+class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin, TelegramSelectionMixin):
     def _init_chat_view(self):
         self._chat_rows = []
         self._message_rows = []
@@ -270,17 +271,14 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
             return
         chats = chats_in_list(self._service, self._open_list,
                               show_channels=channels_listed(self.main_window.settings))
+        self._prune_selected_chats(chats)
         chats = self._filtered_chat_types(chats)
         options = self.main_window.settings.get("user_interface", {})
         chats = filter_chats(chats, self.chat_search.GetValue(), options.get("search_normalization", "off"),
                              self._service.chat_identity)
         rows = [Row(chat.key, self._chat_label(chat)) for chat in chats]
-        previous, self._chat_rows = self._chat_rows, rows
         self._chats = chats
-        if previous != rows:
-            index = focused_index(self.chats_list)
-            fallback = min(max(0, index), len(rows) - 1)
-            sync_rows(self.chats_list, previous, rows, fallback=fallback, text_limit=511)
+        self._show_chat_rows(rows)
         if self._status_key in EMPTY_LISTS.values() and (chats or self._status_key != EMPTY_LISTS.get(self._open_list)):
             self._set_status("telegram_connected", announce=False)
         if restore_key is not None:
@@ -425,6 +423,7 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
         if self._changing_message_rows:
             return
         self._play_unread_cue(event.GetIndex())
+        self._sound_selected_row("messages", event.GetIndex())
         self._view_focused_message(event.GetIndex())
         self._update_message_actions()
         if event.GetIndex() == 0 and self.messages_list.HasFocus():
@@ -686,6 +685,7 @@ class TelegramChatsMixin(TelegramLongTextMixin, TelegramReadStateMixin):
         self._last_viewed_message = None
         self._unread_after = self._unread_row = None
         self._unread_hint = 0
+        self._set_selected_items("messages", {})
         self._set_message_rows([])
         self._reply_to = None
         self.reply_status.SetLabel("")

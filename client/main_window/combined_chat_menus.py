@@ -101,6 +101,10 @@ def refuse_combined_list_shortcut(combined, event):
 def run_combined_list_shortcut(combined, event):
     if not combined.list.HasFocus() or (row := combined.selected()) is None:
         return False
+    if matches(combined.window, event, "chat_selection.select"):
+        # Selecting several chats, which belong to different sessions here.
+        combined.window.output(combined.i18n.t("telegram_selection_not_shared"), interrupt=True)
+        return True
     if matches(combined.window, event, "chats.paste_text"):
         if not combined.sources.can_paste_text(row) and not combined.sources.opening_blocked():
             return False

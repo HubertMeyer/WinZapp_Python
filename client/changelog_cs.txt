@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- V Telegramu lze vybrat více chatů nebo zpráv stejnými klávesami jako ve WhatsAppu, počínaje Ctrl+Mezerník. Hromadné akce v místní nabídce a jejich zkratky pak platí pro všechny.
+
 - Chat Telegramu s mnoha nepřečtenými zprávami se otevře tam, kde začínají. Alt+E upraví i popisek souboru odeslaného v Telegramu a úprava zachová formátování. Soubor odeslaný při odpovídání je odpovědí a hlasové zprávy Telegramu nemají omezenou délku.
 
 - Když je na obrazovce Telegram nebo společný seznam, zkratka, která tam nefunguje, to oznámí a příkazy jen pro WhatsApp vás vyzvou, abyste nejprve přešli do WhatsAppu. V Telegramu Ctrl+Alt+Shift+M po dotazu označí všechny jeho chaty jako přečtené.

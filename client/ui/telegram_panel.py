@@ -8,6 +8,7 @@ import logging
 import wx
 
 from app_paths import data_path
+from core.combined_chats import ROW_TEXT_UNITS
 from main_window.content_panels import refresh_navigation_labels
 from telegram.list_rows import focus_row, focused_index, nearest_kept, sync_rows
 from telegram.modal_windows import end_windows
@@ -189,6 +190,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             i18n.t("conversations"), lambda: self._chat_rows, lambda row: row.label)
         self.chats_list.SetAccessible(self.chats_accessible)
         self.chats_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_open_chat)
+        self.chats_list.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._on_chat_focused)
         self.chats_list.Bind(wx.EVT_CONTEXT_MENU, lambda event: self._on_context_menu("chats", event))
         self.chats_list.Bind(wx.EVT_KEY_DOWN, lambda event: self._list_key("chats", event))
         self.chats_list.Bind(wx.EVT_CHAR, self._on_chat_list_char)
@@ -300,12 +302,14 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._view_focused_message(index)
 
     def _set_message_rows(self, rows):
+        self._plain_message_rows = rows
         listbox = self._message_list_mode == "listbox"
         if listbox and self.main_window.settings.get("user_interface", {}).get("show_listbox_item_count", False):
             count = len(rows)
             of = self.i18n.t("of")
             rows = [replace(row, label=f"{row.label}, {index} {of} {count}")
                     for index, row in enumerate(rows, start=1)]
+        rows = self._marked_rows(rows, "messages", None if listbox else ROW_TEXT_UNITS)
         previous, self._message_rows = self._message_rows, rows
         if previous != rows:
             fallback = nearest_kept(previous, rows, focused_index(self.messages_list))
@@ -314,7 +318,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._changing_message_rows = True
             try:
                 index = sync_rows(self.messages_list, previous, rows, fallback=fallback,
-                                  text_limit=None if listbox else 511)
+                                  text_limit=None if listbox else ROW_TEXT_UNITS)
                 if 0 <= index < len(rows):
                     self.messages_list.EnsureVisible(index)
             finally:
@@ -508,11 +512,12 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             chat = self._current_chat
             current = bool(chat and data.get("chat_id") == chat.key.chat_id
                            and chat.key.topic_id == (data.get("topic_id") or (1 if chat.is_forum else None)))
-            shared = self._observe_remote_send(event, current)
+            shared = self._observe_bulk_send(event) or self._observe_remote_send(event, current)
             if current:
                 old_id = data.get("old_message_id")
                 new_id = data.get("new_message_id")
                 if old_id and new_id != old_id:
+                    self._message_id_changed(old_id, new_id)
                     self._replace_sent_message(old_id, new_id, "" if event.kind == "sent" else SENDING_FAILED)
                 self._schedule_history_refresh()
                 voice = self._observe_voice_send(data, event.kind == "sent")
@@ -596,6 +601,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._set_status(key, announce=False)
         elif state == "authorizationStateClosed":
             self._cancel_history_refresh()
+            self._drop_selections()
             self._service = None
             self._connection_generation += 1
             end_windows()
@@ -648,6 +654,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._cancel_history_refresh()
         self._cancel_chat_refresh()
         self._cancel_online_filter_refresh()
+        self._drop_selections()
+        self._bulk_sends = {}
         self._init_call_history()
         self.calls_pane.reset()
         self._reset_presence()
@@ -689,6 +697,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._cancel_history_refresh()
         self._pending_message_jump = None
         self._context_waiter = None
+        self._drop_selections()
         self._stop_playback()
         if self._voice_state in ("recording", "paused"):
             self._stop_voice()

@@ -2657,12 +2657,14 @@ msgstr ""
 "WinZapp do wyjątków programu antywirusowego."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_chats.py
 #: client/ui/conversation_panel/chat_list_selection.py
 msgctxt "bulk_no_chat_selection"
 msgid "No chats selected."
 msgstr "Nie zaznaczono żadnego czatu."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_transcription.py
 #: client/ui/conversation_panel/message_accels.py
 msgctxt "bulk_no_message_selection"
@@ -7239,7 +7241,7 @@ msgid "document"
 msgstr "dokument"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_downloads.py
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py
 msgctxt "default_filename_generic"
 msgid "file"
@@ -8333,6 +8335,7 @@ msgid "Forward selected"
 msgstr "Przekaż zaznaczone"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/forwarding.py
 msgctxt "forward_selected_messages_title"
 msgid "Forward selected messages"
@@ -9998,6 +10001,7 @@ msgid "Bulk actions"
 msgstr "Akcje masowe"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_messages.py
 msgctxt "mass_nothing_to_do"
 msgid "Nothing to do for the selected messages."
@@ -13474,6 +13478,7 @@ msgid "This message has no file to save"
 msgstr "Ta wiadomość nie ma pliku do zapisania"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_messages.py
 msgctxt "save_as_nothing_to_save_bulk"
 msgid "None of the selected messages has a file to save"
@@ -13673,6 +13678,7 @@ msgid "seconds"
 msgstr "sekund"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_messages.py
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "select_folder_dialog_title"
@@ -13717,7 +13723,8 @@ msgid "Selected"
 msgstr "Zaznaczony"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_list.py
-#: client/ui/chat_lock.py client/ui/conversation_panel/forwarding.py
+#: client/telegram/panel_selection.py client/ui/chat_lock.py
+#: client/ui/conversation_panel/forwarding.py
 #: client/ui/conversation_panel/message_rendering.py
 #: client/ui/dialogs/call_invite_marks.py
 #: client/ui/dialogs/transcription_model_marks.py
@@ -18416,6 +18423,147 @@ msgctxt "telegram_bot_write_access"
 msgid "Bot allowed to send messages"
 msgstr "Bot dostał zgodę na wysyłanie wiadomości"
 
+#. Telegram, several selected chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_clear_confirm"
+msgid ""
+"Clear all messages from the selected Telegram chats? Number of chats: "
+"{count}. The messages disappear only for you, and the chats stay in your "
+"list. This cannot be undone."
+msgstr ""
+"Czy usunąć wszystkie wiadomości z zaznaczonych czatów Telegrama? Liczba "
+"czatów: {count}. Wiadomości znikną tylko u Ciebie, a czaty zostaną na "
+"liście. Tej operacji nie można cofnąć."
+
+#. Telegram, several selected chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_delete_chats_confirm"
+msgid ""
+"Delete the selected Telegram chats from your list, with all their messages? "
+"Number of chats: {count}. They disappear only for you, and you do not leave "
+"any group. This cannot be undone."
+msgstr ""
+"Czy usunąć zaznaczone czaty Telegrama z listy razem ze wszystkimi "
+"wiadomościami? Liczba czatów: {count}. Znikną tylko u Ciebie i nie opuścisz "
+"przez to żadnej grupy. Tej operacji nie można cofnąć."
+
+#. Question, followed on a new line by telegram_bulk_left_out when some cannot
+#. be deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_delete_confirm"
+msgid "Delete the selected Telegram messages? Number of messages: {count}."
+msgstr ""
+"Czy usunąć zaznaczone wiadomości z Telegrama? Liczba wiadomości: {count}."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_deleted"
+msgid "Messages deleted: {count}."
+msgstr "Usunięte wiadomości: {count}."
+
+#. After the result of a Telegram bulk action, for example: Messages deleted:
+#. 3. Could not be done: 1.
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_selection.py
+#, python-brace-format
+msgctxt "telegram_bulk_failed"
+msgid "Could not be done: {count}."
+msgstr "Nie udało się: {count}."
+
+#. Spoken once when a Telegram bulk action on many chats or messages begins
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+msgctxt "telegram_bulk_in_progress"
+msgid "This will take a moment, please wait."
+msgstr "To chwilę potrwa, proszę czekać."
+
+#. Telegram bulk question: how many selected messages or chats will not be
+#. touched
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_left_out"
+msgid "Left alone, because Telegram does not allow this: {count}."
+msgstr "Pominięte, bo Telegram na to nie pozwala: {count}."
+
+#. Telegram bulk action on messages or chats, none of which allow it
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+msgctxt "telegram_bulk_none_allowed"
+msgid "Telegram does not allow this for anything you selected."
+msgstr "Telegram nie pozwala zrobić tego z żadnym z zaznaczonych elementów."
+
+#. First line of a question about several Telegram chats when only one is
+#. selected
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_chats.py
+#, python-brace-format
+msgctxt "telegram_bulk_one_chat"
+msgid "Chat: {name}."
+msgstr "Czat: {name}."
+
+#. Copy, forward or save with messages selected in a Telegram chat with
+#. protected content
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
+msgctxt "telegram_bulk_protected"
+msgid ""
+"This chat does not allow its messages to be copied, forwarded or saved."
+msgstr "Ten czat nie pozwala kopiować, przekazywać ani zapisywać wiadomości."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_saved"
+msgid "Files saved: {count}."
+msgstr "Zapisane pliki: {count}."
+
+#. In the question before, and in the result after, clearing or deleting
+#. several Telegram chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bulk_saved_left"
+msgid "Saved Messages are left alone."
+msgstr "Zapisane wiadomości pozostają nietknięte."
+
+#. Below the translations, when too many Telegram messages were selected
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
+#, python-brace-format
+msgctxt "telegram_bulk_translate_limit"
+msgid ""
+"At most {limit} messages are translated at a time. Not translated: {count}."
+msgstr ""
+"Jednorazowo można przetłumaczyć najwyżej {limit} wiadomości. "
+"Nieprzetłumaczone: {count}."
+
+#. A WhatsApp shortcut for several messages (transcribe, summarize) pressed in
+#. Telegram
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+msgctxt "telegram_bulk_unavailable"
+msgid "This bulk action is not available in Telegram."
+msgstr "Ta akcja masowa jest niedostępna w Telegramie."
+
+#. Line of a question about selected Telegram chats or messages: how many of
+#. them the list does not show, for example because of a search
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+#, python-brace-format
+msgctxt "telegram_bulk_unlisted"
+msgid "Of these, not in the list now: {count}."
+msgstr "W tym spoza bieżącej listy: {count}."
+
+#. The title is the command, for example: Archive selected chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_unlisted_confirm"
+msgid ""
+"Do this with all the selected Telegram chats? Number of chats: {count}."
+msgstr ""
+"Czy zrobić to ze wszystkimi zaznaczonymi czatami Telegrama? Liczba czatów: "
+"{count}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_call_group"
 msgid "Group call"
@@ -18683,6 +18831,26 @@ msgstr "Odpięto czat."
 msgctxt "telegram_chats"
 msgid "Telegram chats"
 msgstr "Czaty Telegrama"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_marked_read"
+msgid "Chats marked as read."
+msgstr "Oznaczono czaty jako przeczytane."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_marked_unread"
+msgid "Chats marked as unread."
+msgstr "Oznaczono czaty jako nieprzeczytane."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_muted"
+msgid "Chats muted."
+msgstr "Czaty wyciszone."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_unmuted"
+msgid "Chats unmuted."
+msgstr "Włączono powiadomienia czatów."
 
 #. Spoken when a command is used on a Telegram message before Telegram has
 #. said what is allowed
@@ -19254,6 +19422,12 @@ msgctxt "telegram_more_topics"
 msgid "Load more topics"
 msgstr "Wczytaj kolejne tematy"
 
+#. Telegram chat list, Bulk actions submenu
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_mute_selected"
+msgid "Mute selected chats"
+msgstr "Wycisz zaznaczone czaty"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_nav"
 msgid "Telegram"
@@ -19657,6 +19831,13 @@ msgctxt "telegram_save_attachment"
 msgid "Save Telegram attachment"
 msgstr "Zapisz załącznik Telegrama"
 
+#. Menu: forward the selected Telegram messages to the user's Saved Messages
+#. chat
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_save_selected_to_saved"
+msgid "Save selected to Saved Messages"
+msgstr "Zapisz zaznaczone w Zapisanych wiadomościach"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_save_to_saved"
 msgid "Save to Saved Messages"
@@ -19679,6 +19860,29 @@ msgstr "Szukaj &publicznych grup Telegrama"
 msgctxt "telegram_search_public"
 msgid "Search Telegram"
 msgstr "Szukaj w Telegramie"
+
+#. Telegram F1 and Ctrl+F1 help, for the chat list and the message list
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_selection_help"
+msgid ""
+"Ctrl+Space selects a chat or a message and turns selection mode on. While "
+"anything is selected, Space alone selects and deselects too, Escape clears "
+"the selection, and the context menu begins with the bulk actions."
+msgstr ""
+"Ctrl+Spacja zaznacza czat lub wiadomość i włącza tryb zaznaczania. Gdy coś "
+"jest zaznaczone, sama Spacja też zaznacza i odznacza, Escape usuwa "
+"zaznaczenie, a menu kontekstowe zaczyna się od akcji masowych."
+
+#. Ctrl+Space in the All conversations list
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_menus.py
+msgctxt "telegram_selection_not_shared"
+msgid ""
+"You can select several chats in the WhatsApp session and in the Telegram "
+"session, but not in this list."
+msgstr ""
+"Kilka czatów naraz można zaznaczyć w sesji WhatsAppa i w sesji Telegrama, "
+"ale nie na tej liście."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_sender_media"
@@ -19876,10 +20080,17 @@ msgctxt "telegram_translation_unavailable"
 msgid "Translation is currently unavailable in Telegram."
 msgstr "Tłumaczenie jest obecnie niedostępne w Telegramie."
 
+#. Telegram chat list, Bulk actions submenu
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_unmute_selected"
+msgid "Unmute selected chats"
+msgstr "Włącz powiadomienia zaznaczonych czatów"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/main_window/combined_chat_directory.py
-#: client/telegram/panel_call_history.py client/telegram/panel_operations.py
-#: client/telegram/presentation.py client/ui/telegram_panel.py
+#: client/telegram/panel_bulk_chats.py client/telegram/panel_call_history.py
+#: client/telegram/panel_operations.py client/telegram/presentation.py
+#: client/ui/telegram_panel.py
 msgctxt "telegram_unnamed_chat"
 msgid "Unnamed chat"
 msgstr "Czat bez nazwy"
@@ -23028,6 +23239,7 @@ msgid "Translation finished: {count} messages translated."
 msgstr "Tłumaczenie zakończone. Liczba przetłumaczonych wiadomości: {count}."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 msgctxt "translation_bulk_none"
 msgid "None of the selected messages has text to translate."
 msgstr ""
@@ -23180,7 +23392,7 @@ msgstr ""
 "{provider} w celu tłumaczenia?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_translation.py
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 msgctxt "translation_message"
 msgid "Translate message"

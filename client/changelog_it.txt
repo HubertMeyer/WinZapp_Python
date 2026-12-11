@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- In Telegram si possono selezionare più chat o messaggi con gli stessi tasti di WhatsApp, a partire da Ctrl+Spazio. Le azioni di gruppo del menu contestuale e le loro scorciatoie agiscono allora su tutti.
+
 - Una chat di Telegram con molti messaggi non letti si apre dove iniziano. Alt+E modifica anche la didascalia di un file inviato in Telegram, e la modifica conserva la formattazione. Un file inviato mentre rispondi è una risposta, e i messaggi vocali di Telegram non hanno limiti di durata.
 
 - Quando sullo schermo c'è Telegram o l'elenco condiviso, una scorciatoia che lì non si può usare lo dice, e i comandi solo per WhatsApp invitano a passare prima a WhatsApp. In Telegram, Ctrl+Alt+Shift+M segna come lette tutte le sue chat, dopo una domanda.

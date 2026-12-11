@@ -9,6 +9,7 @@ import wx
 from .list_rows import focused_index
 from .models import message_from_td
 from .panel_read_state import TelegramReadStateMixin
+from .panel_selection import TelegramSelectionMixin
 
 
 def merge_history(messages, incoming, deleted):
@@ -23,7 +24,7 @@ MAX_UNREAD_FILL = 500
 MAX_FILL_PAGES = 6
 
 
-class TelegramHistoryMixin(TelegramReadStateMixin):
+class TelegramHistoryMixin(TelegramReadStateMixin, TelegramSelectionMixin):
     def _reset_history(self):
         self._cancel_history_refresh()
         self._history_generation += 1
@@ -301,6 +302,7 @@ class TelegramHistoryMixin(TelegramReadStateMixin):
         if not ids:
             return
         self._removed_message_ids.update(ids)
+        self._forget_selected_messages(ids)
         remaining = merge_history(self._messages, (), self._removed_message_ids)
         if remaining != self._messages:
             self._messages = remaining

@@ -132,7 +132,9 @@ def test_telegram_audio_seek_keys_match_whatsapp_and_help(key, action, position)
     panel = Panel()
     panel._seek = lambda *args: TelegramPlaybackMixin._seek(panel, *args)
     chord = (wx.ACCEL_SHIFT, key)
-    assert panel._find_action_for_key("messages", chord, in_message_list=True) is None
+    # With nothing playing, Shift+Home and Shift+End select, as in WhatsApp.
+    silent = {wx.WXK_HOME: "select_to_start", wx.WXK_END: "select_to_end"}.get(key)
+    assert panel._find_action_for_key("messages", chord, in_message_list=True) == silent
     stream = _FakeChannelRejectsExactEnd(position_seconds=30, length_seconds=120)
     panel._playback = Playback((panel.key, panel.message.message_id), stream=stream)
     assert panel._find_action_for_key("messages", chord, in_composer=True) is None

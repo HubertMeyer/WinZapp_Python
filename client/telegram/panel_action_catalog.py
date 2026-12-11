@@ -47,6 +47,8 @@ class Action:
     native: bool = False
     chat_list_only: bool = False
     navigation_row: bool = False
+    # Acts on everything selected; first in the menu.
+    bulk: bool = False
 
 
 def quick_chat_assignment_actions(chat, *, enabled, menu=False):
@@ -281,6 +283,7 @@ class TelegramActionCatalogMixin:
                    bool(self._service and resend_kind(selected, length_limit(self._service))
                         and not self._resend_pending(selected)),
                    ("messages.ID_CTRL_SHIFT_Y",), list_only=True),
+            self._select_row_action("messages"),
             Action("delete_message", "delete_message", "_delete_selected_message", delete_scopes,
                    ("messages.ID_DELETE_MSG",), list_only=True),
             *self._timeline_actions(selected),

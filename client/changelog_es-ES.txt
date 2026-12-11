@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- En Telegram se pueden seleccionar varios chats o mensajes con las mismas teclas que en WhatsApp, empezando por Ctrl+Espacio. Las acciones en lote del menú contextual y sus atajos actúan entonces sobre todos.
+
 - Un chat de Telegram con muchos mensajes no leídos se abre donde empiezan. Alt+E también edita el pie de un archivo que enviaste en Telegram, y la edición conserva el formato. Un archivo enviado al responder es una respuesta, y los mensajes de voz de Telegram no tienen límite de duración.
 
 - Cuando Telegram o Todos los chats está en pantalla, un atajo que no se puede usar ahí lo dice, y los comandos exclusivos de WhatsApp piden cambiar antes a WhatsApp. En Telegram, Ctrl+Alt+Shift+M marca todos sus chats como leídos, tras preguntar.

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- No Telegram é possível selecionar várias conversas ou mensagens com as mesmas teclas do WhatsApp, a começar por Ctrl+Espaço. As ações em massa do menu de contexto e os seus atalhos passam a valer para todas.
+
 - Uma conversa do Telegram com muitas mensagens não lidas abre onde elas começam. Alt+E também edita a legenda de um ficheiro enviado no Telegram, e a edição mantém a formatação. Um ficheiro enviado ao responder é uma resposta, e as mensagens de voz do Telegram não têm limite de duração.
 
 - Com o Telegram ou Todas as conversas no ecrã, um atalho que não pode ser usado aí avisa disso, e os comandos só do WhatsApp pedem para mudar primeiro para o WhatsApp. No Telegram, Ctrl+Alt+Shift+M marca todas as suas conversas como lidas, depois de perguntar.

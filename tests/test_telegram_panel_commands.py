@@ -28,6 +28,7 @@ class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramContentMixin, Tel
         self._chat_update_pending = set()
         self._saving_to_telegram = False
         self._messages = []
+        self.messages_list = Mock()
         self._playback = None
         self.main_window = SimpleNamespace(settings={})
         self._on_reply = Mock()

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Several Telegram chats or messages can be selected with the same keys as in WhatsApp, starting with Ctrl+Space. The bulk actions in the context menu and their shortcuts then work on all of them.
+
 - A Telegram chat with many unread messages opens where they begin. Alt+E also edits the caption of a file you sent in Telegram, and an edit keeps the formatting. A file sent while replying is a reply, and Telegram voice messages have no length limit.
 
 - While Telegram or All conversations is on screen, a shortcut that cannot be used there says so, and commands for WhatsApp only ask you to switch to WhatsApp first. In Telegram, Ctrl+Alt+Shift+M marks all its chats as read, after a question.

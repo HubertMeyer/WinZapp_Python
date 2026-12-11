@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram'da birden çok sohbet veya mesaj, Ctrl+Boşluk ile başlayarak WhatsApp'taki tuşlarla seçilebilir. Bağlam menüsündeki toplu işlemler ve kısayolları o zaman hepsine uygulanır.
+
 - Çok sayıda okunmamış mesajı olan Telegram sohbeti, bunların başladığı yerde açılır. Alt+E, Telegram'da gönderdiğiniz dosyanın açıklamasını da düzenler ve düzenleme biçimlendirmeyi korur. Yanıtlarken gönderilen dosya yanıt olur, Telegram sesli mesajlarında süre sınırı yoktur.
 
 - Ekranda Telegram veya Tüm sohbetler varken orada kullanılamayan bir kısayol bunu söyler, yalnızca WhatsApp'a ait komutlar ise önce WhatsApp'a geçmenizi ister. Telegram'da Ctrl+Alt+Shift+M, sorduktan sonra tüm sohbetlerini okundu olarak işaretler.
