@@ -22,7 +22,6 @@ class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramContentMixin, Tel
         self._current_chat = ChatPreview(self.key, "Sample", "", 0, 0, True, "chatTypePrivate", True, True)
         self._open_list = "chats"
         self._reply_to = None
-        self._pending_file_id = None
         self._voice_state = "idle"
         self._reaction_pending = False
         self._chat_update_pending = set()
@@ -156,7 +155,7 @@ def test_native_message_list_uses_space_and_enter_uses_the_same_playback_action(
     panel._play_selected.assert_called_once_with()
     event.Skip.assert_not_called()
 
-    voice = object()
+    voice = MessagePreview(panel.key, 22, "", 0, False, "messageVoiceNote", True, file_id=3)
     panel._message_at = Mock(return_value=voice)
     panel._can_play_message = lambda message: message is voice
     panel._play_message = Mock()

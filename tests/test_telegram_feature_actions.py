@@ -14,6 +14,7 @@ from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_content import TelegramContentMixin
 from telegram.panel_dialogs import Choice, filter_choices
 from telegram.panel_groups import is_group_invite
+from telegram import panel_message_actions
 from telegram.panel_message_actions import TelegramMessageActionsMixin
 from telegram.panel_profiles import profile_lines
 from telegram.panel_playback import Playback, TelegramPlaybackMixin
@@ -34,7 +35,7 @@ class Panel(TelegramCommandsMixin, TelegramAudioSpeedMixin, TelegramMessageActio
         self._service = SimpleNamespace(authorization_state="authorizationStateReady", can_view_group_members=lambda key: True)
         self._voice_state = "idle"
         self._playback = None
-        self._reply_to = self._pending_file_id = None
+        self._reply_to = None
         self._open_list = "chats"
         self._reaction_pending = False
         self._saving_to_telegram = False
@@ -196,6 +197,28 @@ def test_picker_and_profile_use_display_text_and_never_serialize_ids():
     assert not is_group_invite("https://t.me/some_public_profile")
 
 
+@pytest.mark.parametrize("meanwhile", [False, True])
+def test_a_file_that_comes_late_does_not_replace_what_was_copied_meanwhile(monkeypatch, tmp_path, meanwhile):
+    panel, waiting, version = Panel(), [], [7]
+    path = tmp_path / "report.pdf"
+    path.write_bytes(b"x")
+    panel.message = replace(panel.message, kind="messageDocument", file_id=5)
+    panel._service.chat = lambda key: panel._current_chat
+    panel._fetch_file, panel._report_late = Mock(), Mock()
+    panel._after_operation = lambda future, success: waiting.append(success)
+    clipboard = Mock()
+    monkeypatch.setattr(wx, "TheClipboard", clipboard)
+    monkeypatch.setattr(panel_message_actions, "_clipboard_version", lambda: version[0])
+    panel._copy_attachment()
+    version[0] += meanwhile
+    waiting[0]({"local": {"path": str(path), "is_downloading_completed": True}})
+    assert clipboard.SetData.called is not meanwhile
+    if meanwhile:
+        panel._report_late.assert_called_once_with("telegram_copy_superseded")
+    else:
+        panel._set_status.assert_called_once_with("telegram_copied")
+
+
 def test_text_links_and_profile_do_not_change_plain_ctrl_c_or_duplicate_delete():
     panel = Panel()
     panel.message = replace(panel.message, text="Whole message https://example.test/", links=("https://example.test/",))
@@ -208,8 +231,16 @@ def test_text_links_and_profile_do_not_change_plain_ctrl_c_or_duplicate_delete()
     assert panel._find_action_for_key("messages", (2, ord("C")), in_composer=True) is None
     open_action = next(action for action in actions if action.name == "open_content")
     assert panel._action_label(open_action) == "open_link" and not open_action.button
-    assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_message_list=True) == "open_content"
-    assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_composer=True) is None
+    assert panel._action_label_with_shortcut(open_action) == "open_link (shortcut_key_enter)"
+    # Ctrl+Enter shows a saved file in its folder, as in a WhatsApp chat.
+    assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_message_list=True) is None
+    panel.message = replace(panel.message, kind="messageDocument", file_id=5)
+    assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_message_list=True) == "show_folder"
+    # The menu has it only once the file has been saved.
+    show = lambda: next(action for action in panel._actions("messages") if action.name == "show_folder")
+    assert not show().context
+    panel._remember_saved_attachment(panel.message, "C:/Saved/report.pdf")
+    assert show().context
 
 
 def test_adding_a_contact_in_an_empty_private_chat_targets_the_other_user():

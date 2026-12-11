@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Enter en un mensaje de Telegram lo abre como en WhatsApp: enlaces, fotos, vídeos, documentos, ubicaciones y contactos. También abre las encuestas, en las que puedes votar. Los enlaces propios de Telegram se abren en WinZapp. WinZapp pregunta antes de abrir un enlace con la dirección oculta o un archivo que ejecuta un programa.
+
 - En un chat de Telegram, Ctrl+Shift+A adjunta varios archivos a la vez y Ctrl+V pega archivos o una imagen, con un solo pie. Ctrl+. inserta un emoji, Ctrl+Shift+F busca en el chat, y una respuesta a un mensaje antiguo dice a qué responde.
 
 - Los mensajes nuevos de Telegram se leen y se muestran en las notificaciones de Windows con los mismos ajustes que en WhatsApp, y cuentan en el título de la ventana y en el icono de la bandeja. De una publicación en un canal que no está abierto solo suena el sonido. WinZapp avisa cuando se pierde o se recupera la conexión con Telegram, y el modo sin conexión también vale para Telegram.

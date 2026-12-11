@@ -63,6 +63,9 @@ class TelegramMediaBrowserMixin:
             category = picked[0]
 
             def open_result(message):
+                if self._can_view_media(message):
+                    self._view_media(message)
+                    return
                 latest_chat = service.chat(chat.key)
                 properties = self._properties_for(message)
                 links, file_open = message_content_choices(latest_chat, message, properties)

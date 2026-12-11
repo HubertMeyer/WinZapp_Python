@@ -158,8 +158,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             # Native, so that where one cannot attach the shortcut does not reach Switch account.
             Action("attach", "add_attachment", "_on_attach", can_attach,
                    ("messages.ID_CTRL_SHIFT_A",), button=True, context=False, native=True),
-            Action("download", "save_as", "_on_download", bool(
-                self._service and can_copy and selected.file_id and self._pending_file_id is None),
+            Action("download", "save_as", "_on_download", bool(self._service and can_copy and selected.file_id),
                    ("messages.ID_CTRL_SHIFT_S",), button=True),
             Action("play", "play_voice_message_menu", "_play_selected",
                    self._can_play_selected() and not self._voice_pending(), ("message_list.play",),
@@ -254,7 +253,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
     def _action_label_with_shortcut(self, action):
         label = self._action_label(action)
         names = self._action_shortcut_names(action)
-        if action.name in ("play", "open", "preview_photo"):
+        if action.enter or action.name in ("play", "open", "view_media", "open_location", "open_contact", "open_poll"):
             names.append(self.i18n.t("shortcut_key_enter"))
         return f"{label} ({', '.join(names)})" if names else label
 
@@ -469,12 +468,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
     def _on_activate_message(self, event):
         if wx.GetApp() is not None and wx.GetKeyState(wx.WXK_CONTROL):
             return
-        index = event.GetIndex()
-        message = self._message_at(index)
-        if self._can_play_message(message) and not self._voice_pending():
-            self._play_message(message)
-        elif self._can_preview_photo(message):
-            self._preview_photo(message)
+        self._activate_message(self._message_at(event.GetIndex()))
 
     def _on_context_menu(self, view, event):
         control = self._list_for_view(view)

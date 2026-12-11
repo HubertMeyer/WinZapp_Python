@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+import ctypes
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,6 +16,11 @@ from .panel_long_text import MANUAL_ENTITIES
 from .requests import send_text
 from .panel_operations import accepts
 from .panel_dialogs import Choice, choose
+
+
+def _clipboard_version():
+    """A number that grows each time something is copied, by any program."""
+    return ctypes.windll.user32.GetClipboardSequenceNumber()
 
 
 def copy_allowed(chat, message, properties=None):
@@ -233,9 +239,12 @@ class TelegramMessageActionsMixin:
         message = self._selected_message()
         if not copy_allowed(self._current_chat, message, self._properties_for(message)) or not message.file_id:
             return
-        future = self._service.download_file(message.file_id, wait=True)
+        clipboard = _clipboard_version()
 
         def copy(response):
+            if _clipboard_version() != clipboard:
+                self._report_late("telegram_copy_superseded")
+                return
             current = self._service.chat(message.key)
             if not copy_allowed(current, message, self._properties_for(message)):
                 self._set_status("telegram_action_failed")
@@ -252,7 +261,7 @@ class TelegramMessageActionsMixin:
                     wx.TheClipboard.Close()
             self._set_status("telegram_copied" if copied else "telegram_action_failed")
 
-        self._after_operation(future, copy, valid=lambda: self._selection_is("messages", *message_identity(message)))
+        self._after_operation(self._fetch_file(message.file_id), copy)
 
     def _toggle_message_pin(self):
         message = self._selected_message()

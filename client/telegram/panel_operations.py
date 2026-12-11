@@ -69,7 +69,7 @@ class TelegramOperationsMixin:
         return bool(self.messages_pane.IsShown() and message and message.key == chat_key
                     and message.message_id == message_id)
 
-    def _copy_to_clipboard(self, value):
+    def _copy_to_clipboard(self, value, done="telegram_copied"):
         if not value:
             return
         try:
@@ -77,7 +77,7 @@ class TelegramOperationsMixin:
         except pyperclip.PyperclipException:
             self._set_status("msg_copy_error")
         else:
-            self._set_status("telegram_copied")
+            self._set_status(done)
 
     def _select_destination(self, title, *, kind="messageText"):
         """*kind*: what is to be sent there, a message's kind or several."""

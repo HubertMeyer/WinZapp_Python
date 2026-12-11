@@ -51,7 +51,8 @@ class Panel(TelegramConnectionMixin, TelegramVoiceMixin):
         self.connect_button = Mock()
         self.on_screen = on_screen
         for name in ("_connect", "_show_pane", "_clear_auth_controls", "_release_ui_resources", "_drop_selections",
-                     "_cancel_history_refresh", "apply_offline_mode", "_refresh_unread_badge", "_schedule_unread_badge", "_refresh_chats"):
+                     "_cancel_history_refresh", "apply_offline_mode", "_refresh_unread_badge", "_schedule_unread_badge",
+                     "_refresh_chats", "_finish_viewing"):
             setattr(self, name, Mock())
 
     def IsBeingDeleted(self):

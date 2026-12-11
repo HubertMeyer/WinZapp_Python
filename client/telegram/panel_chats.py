@@ -530,6 +530,11 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         if copy_allowed(self._current_chat, message, self._properties_for(message)):
             self._copy_to_clipboard(message.text)
 
+    def _copy_contact_number(self):
+        message = self._selected_message()
+        if copy_allowed(self._current_chat, message, self._properties_for(message)):
+            self._copy_to_clipboard(message.contact_phone, "contact_number_copied")
+
     def _on_react(self, event=None, quick_emoji=""):
         message = self._selected_message()
         if (self._reaction_pending or message is None or self._service is None

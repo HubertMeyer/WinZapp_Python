@@ -7,10 +7,12 @@ import io
 import tempfile
 
 import pytest
+import wx
 
 from telegram.microphone import MicCapture
 from main_window.chat_events import ChatEventsMixin
 from telegram import microphone, panel_voice, voice
+from telegram.panel_downloads import STALLED_SECONDS
 from telegram.panel_playback import Playback, TelegramPlaybackMixin
 from telegram.panel_voice import TelegramVoiceMixin
 
@@ -296,6 +298,37 @@ def test_pausing_before_the_download_is_done_does_not_announce_playback_as_start
     panel._set_status.assert_called_with("telegram_audio_paused", announce=False)
     assert TelegramPlaybackMixin.toggle_telegram_playback(panel)
     panel._set_status.assert_called_with("telegram_audio_loading", announce=False)
+
+
+def test_playing_again_while_the_audio_downloads_keeps_it_from_playing_and_says_so():
+    playback = Playback((None, 88))
+    panel = SimpleNamespace(_playback=playback, _set_status=Mock(), i18n=SimpleNamespace(t=str),
+                            main_window=SimpleNamespace(output=Mock()))
+    panel.toggle_telegram_playback = lambda: TelegramPlaybackMixin.toggle_telegram_playback(panel)
+    message = SimpleNamespace(key=None, message_id=88)
+    TelegramPlaybackMixin._play_message(panel, message)
+    assert playback.paused.is_set()
+    TelegramPlaybackMixin._play_message(panel, message)
+    assert not playback.paused.is_set()
+    playback.path = "here.oga"
+    TelegramPlaybackMixin._play_message(panel, message)  # Now it can be heard.
+    assert [call.args for call in panel.main_window.output.call_args_list] == [
+        ("telegram_audio_paused",), ("downloading",)]
+
+
+def test_a_slow_audio_download_that_gets_on_is_not_given_up(monkeypatch):
+    timer = Mock()
+    later = Mock(return_value=timer)
+    monkeypatch.setattr(wx, "CallLater", later)
+    panel = SimpleNamespace(_playback=None, _stop_playback=Mock(), _set_status=Mock(), _audio_finished=Mock(),
+                            _fetch_file=Mock())
+    TelegramPlaybackMixin._play_message(panel, SimpleNamespace(key="chat", message_id=88, file_id=25))
+    panel._fetch_file.assert_called_once_with(25)
+    later.assert_called_once_with(STALLED_SECONDS * 1000, panel._audio_finished, panel._playback, False)
+    for downloaded in (1000, 2000):
+        TelegramPlaybackMixin._audio_file_update(panel, {"id": 25, "local": {"downloaded_size": downloaded}})
+    TelegramPlaybackMixin._audio_file_update(panel, {"id": 26, "local": {}})
+    assert timer.Start.call_count == 2 and panel._playback.path is None
 
 
 def test_playback_accepts_a_later_tdlib_file_update_and_uses_winzapp_output(tmp_path):

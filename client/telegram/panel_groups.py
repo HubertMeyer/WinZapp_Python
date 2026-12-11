@@ -8,6 +8,7 @@ import re
 import wx
 
 from .modal_windows import any_open, show_modal
+from .models import ChatKey
 from .panel_dialogs import Choice, choose, restore_focus
 
 
@@ -248,6 +249,10 @@ class TelegramGroupsMixin:
         future = service.request({"@type": "checkChatInviteLink", "invite_link": link})
 
         def preview(info):
+            chat = service.chat(ChatKey("telegram", self.account_id, info["chat_id"])) if info.get("chat_id") else None
+            if chat is not None and chat.member_chat:
+                self._open_chat_preview(chat)
+                return
             kind = (info.get("type") or {}).get("@type")
             words = {"inviteLinkChatTypeBasicGroup": GROUP_WORDS, "inviteLinkChatTypeSupergroup": GROUP_WORDS,
                      "inviteLinkChatTypeChannel": CHANNEL_WORDS}.get(kind)

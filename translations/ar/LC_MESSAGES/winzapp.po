@@ -5285,7 +5285,7 @@ msgstr "مسح الدردشات المحددة"
 #: client/main.py client/main_window/window_chrome.py client/status_panel.py
 #: client/status_tab/status_composer.py client/status_tab/status_dialogs.py
 #: client/telegram/panel_dialogs.py client/telegram/people_dialog.py
-#: client/ui/conversation_panel/message_data.py
+#: client/telegram/poll_dialog.py client/ui/conversation_panel/message_data.py
 #: client/ui/dialogs/call_participants.py
 #: client/ui/dialogs/channel_insights_dialog.py
 #: client/ui/dialogs/community_comments.py client/ui/dialogs/error_details.py
@@ -7086,7 +7086,8 @@ msgid "document"
 msgstr "المستند"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_downloads.py
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_content.py
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py
 msgctxt "default_filename_generic"
 msgid "file"
@@ -7361,7 +7362,7 @@ msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/chat_list.py
-#: client/status_tab/status_rules.py
+#: client/status_tab/status_rules.py client/telegram/panel_content.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "document"
 msgid "document"
@@ -7373,6 +7374,7 @@ msgid "Download"
 msgstr "تنزيل"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/audio_playback.py
 #: client/ui/conversation_panel/bulk_copy_files.py
 #: client/ui/conversation_panel/media_files.py
@@ -7401,6 +7403,7 @@ msgid "downloading, {pct}% ({done} of {total})"
 msgstr "جاري التنزيل، {pct}% ({done} من {total})"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/call_log.py
+#: client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "duration"
 msgid "duration"
@@ -9497,9 +9500,10 @@ msgid "list selection"
 msgstr "اختيار القائمة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/calls_panel.py
-#: client/telegram/panel_group_members.py client/telegram/people_dialog.py
-#: client/ui/dialogs/call_invite.py client/ui/dialogs/call_participants.py
-#: client/ui/dialogs/cart_dialog.py client/ui/dialogs/channel_admins.py
+#: client/telegram/panel_group_members.py client/telegram/panel_links.py
+#: client/telegram/people_dialog.py client/ui/dialogs/call_invite.py
+#: client/ui/dialogs/call_participants.py client/ui/dialogs/cart_dialog.py
+#: client/ui/dialogs/channel_admins.py
 #: client/ui/dialogs/channel_insights_dialog.py client/ui/dialogs/channels.py
 #: client/ui/dialogs/community_comments.py
 #: client/ui/dialogs/order_create_dialog.py
@@ -9933,7 +9937,8 @@ msgctxt "media_viewer_default_filename"
 msgid "media"
 msgstr "الوسائط"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/media_viewer.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+#: client/ui/media_viewer.py
 msgctxt "media_viewer_error"
 msgid "Could not open the media."
 msgstr "لم يمكن فتح الوسائط."
@@ -11874,7 +11879,7 @@ msgstr "الهاتف"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/chat_list.py
-#: client/status_tab/status_rules.py client/telegram/panel_content.py
+#: client/status_tab/status_rules.py
 #: client/ui/conversation_panel/message_rendering.py client/ui/media_viewer.py
 msgctxt "photo"
 msgid "photo"
@@ -11993,12 +11998,14 @@ msgctxt "poll_allows_several"
 msgid "Several answers allowed"
 msgstr "عدة إجابات مسموح بها"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_dialog_question_label"
 msgid "Question:"
 msgstr "السؤال:"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_dialog_title"
 msgid "Poll"
 msgstr "استطلاع"
@@ -12102,7 +12109,8 @@ msgctxt "poll_time_limit_none"
 msgid "No time limit"
 msgstr "بلا حد زمني"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_vote_button"
 msgid "Vo&te"
 msgstr "&صوّت"
@@ -12117,7 +12125,7 @@ msgctxt "poll_vote_sending"
 msgid "Sending your vote…"
 msgstr "جاري إرسال صوتك…"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
 msgctxt "poll_vote_sent"
 msgid "Vote sent"
 msgstr "تم إرسال الصوت"
@@ -12133,7 +12141,8 @@ msgctxt "poll_voter_row"
 msgid "{name}: {options}"
 msgstr "{name}: {options}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_voters_button"
 msgid "&View votes"
 msgstr "&عرض الأصوات"
@@ -17930,6 +17939,20 @@ msgid ""
 "Telegram."
 msgstr "خطوة تسجيل الدخول هذه غير مدعومة بعد. استخدم طريقة أخرى في تيليجرام."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auto_delete_off"
+msgid "Automatic deletion of messages turned off"
+msgstr "تم إيقاف الحذف التلقائي للرسائل"
+
+#. Row of a Telegram message; {days} is after how many days
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_auto_delete_on"
+msgid "Automatic deletion of messages turned on, days: {days}"
+msgstr "تم تفعيل الحذف التلقائي للرسائل، عدد الأيام: {days}"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_auto_translation_off"
 msgid "Automatic translation disabled for this Telegram chat."
@@ -17944,6 +17967,13 @@ msgstr "تم تفعيل الترجمة التلقائية في دردشة تيل
 msgctxt "telegram_back"
 msgid "Back to Telegram chats"
 msgstr "العودة إلى دردشات تيليجرام"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_birthdate_suggested"
+msgid "Suggested date of birth"
+msgstr "تاريخ ميلاد مقترح"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_bookmarks_menu"
@@ -17974,6 +18004,18 @@ msgctxt "telegram_bot_commands"
 msgid "Bot commands"
 msgstr "أوامر البوت"
 
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bot_created"
+msgid "Bot created"
+msgstr "تم إنشاء بوت"
+
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bot_invitation"
+msgid "Invitation to chat with a bot"
+msgstr "دعوة إلى الدردشة مع بوت"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_bot_label"
 msgid "Bot"
@@ -17986,12 +18028,12 @@ msgctxt "telegram_bot_open_link_confirm"
 msgid "Open the link returned by the bot? {url}"
 msgstr "هل تريد فتح الرابط الذي أعاده البوت؟ {url}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_links.py
 msgctxt "telegram_bot_start"
 msgid "Start bot"
 msgstr "تشغيل البوت"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_links.py
 #, python-brace-format
 msgctxt "telegram_bot_start_confirm"
 msgid "Start {name}?"
@@ -18085,7 +18127,7 @@ msgstr "الدردشة: {name}."
 #. Copy, forward or save with messages selected in a Telegram chat with
 #. protected content
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_content.py
 msgctxt "telegram_bulk_protected"
 msgid ""
 "This chat does not allow its messages to be copied, forwarded or saved."
@@ -18368,11 +18410,32 @@ msgctxt "telegram_chat_archived"
 msgid "Chat archived."
 msgstr "تمت أرشفة المحادثة."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_background_changed"
+msgid "Chat background changed"
+msgstr "تم تغيير خلفية الدردشة"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_boosted"
+msgid "Chat boosted"
+msgstr "تم تعزيز الدردشة"
+
 #. Telegram chat history cleared, the chat stays listed
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_cleared"
 msgid "Telegram chat cleared."
 msgstr "مُسحت محادثة Telegram."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_created"
+msgid "Chat created"
+msgstr "تم إنشاء الدردشة"
 
 #. Telegram chat list deletion
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -18391,10 +18454,45 @@ msgctxt "telegram_chat_media"
 msgid "Chat links and media"
 msgstr "روابط المحادثة ووسائطها"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_owner_changed"
+msgid "Owner changed"
+msgstr "تم تغيير المالك"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_photo_changed"
+msgid "Photo changed"
+msgstr "تم تغيير الصورة"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_photo_removed"
+msgid "Photo removed"
+msgstr "تمت إزالة الصورة"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_pinned"
 msgid "Chat pinned."
 msgstr "تم تثبيت المحادثة."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_protected"
+msgid "Saving and copying turned off"
+msgstr "تم إيقاف الحفظ والنسخ"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_renamed"
+msgid "Name changed"
+msgstr "تم تغيير الاسم"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_restored"
@@ -18410,10 +18508,38 @@ msgstr ""
 "الكتابة في قائمة المحادثات تنقلك إلى أسمائها. البحث في المحادثات يرشح "
 "القائمة. البحث في تيليغرام يجد المحادثات العامة."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_theme_changed"
+msgid "Chat theme changed"
+msgstr "تم تغيير سمة الدردشة"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_unpinned"
 msgid "Chat unpinned."
 msgstr "تم إلغاء تثبيت المحادثة."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_unprotect_request"
+msgid "Request to turn on saving and copying"
+msgstr "طلب تفعيل الحفظ والنسخ"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_unprotected"
+msgid "Saving and copying turned on"
+msgstr "تم تفعيل الحفظ والنسخ"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_upgraded"
+msgid "Group upgraded to a supergroup"
+msgstr "تم تحويل المجموعة إلى مجموعة خارقة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chats"
@@ -18450,6 +18576,27 @@ msgid ""
 msgstr ""
 "لا يزال تيليجرام يتحقق مما يمكنك فعله بهذه الرسالة. حاول مرة أخرى بعد قليل."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checklist"
+msgid "Checklist"
+msgstr "قائمة مهام"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checklist_added"
+msgid "Added to the checklist"
+msgstr "أُضيف إلى قائمة المهام"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checklist_changed"
+msgid "Checklist updated"
+msgstr "تم تحديث قائمة المهام"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 msgctxt "telegram_choose_reaction"
 msgid "Choose a reaction"
@@ -18475,6 +18622,18 @@ msgstr "هذا الأمر غير متاح في تيليجرام."
 msgctxt "telegram_command_unavailable_here"
 msgid "This command is not available here."
 msgstr "هذا الأمر غير متاح هنا."
+
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_community_added"
+msgid "Chat added to a community"
+msgstr "أُضيفت الدردشة إلى مجتمع"
+
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_community_removed"
+msgid "Chat removed from the community"
+msgstr "أُزيلت الدردشة من المجتمع"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_composer"
@@ -18535,6 +18694,13 @@ msgctxt "telegram_contact_joined_telegram_summary"
 msgid "Joined Telegram"
 msgstr "الانضمام إلى تيليغرام"
 
+#. Spoken when Enter is pressed on a contact card in a Telegram chat and
+#. Telegram knows nobody with the number on it
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_contact_not_found"
+msgid "There is no Telegram account with this contact's number."
+msgstr "لا يوجد حساب تيليجرام برقم جهة الاتصال هذه."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 msgctxt "telegram_continue"
 msgid "Continue"
@@ -18564,6 +18730,14 @@ msgstr "نسخ اسم المحادثة"
 msgctxt "telegram_copy_profile_link"
 msgid "Copy public link"
 msgstr "نسخ الرابط العام"
+
+#. Spoken when a Telegram file asked to be copied has been downloaded, but
+#. another thing is on the clipboard by then
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy_superseded"
+msgid ""
+"The file was not copied, because something else was copied in the meantime."
+msgstr "لم يُنسخ الملف لأن شيئًا آخر نُسخ في هذه الأثناء."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_group_members.py
@@ -18657,6 +18831,21 @@ msgctxt "telegram_email_code"
 msgid "Email login code"
 msgstr "رمز تسجيل الدخول عبر البريد الإلكتروني"
 
+#. Row of a Telegram message: 'photo, no longer available'; also after video,
+#. video message and voice message
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_expired_media"
+msgid "no longer available"
+msgstr "لم يعد متاحًا"
+
+#. Spoken when a Telegram file the user asked to open has been downloaded
+#. after they left the chat; {name} is the file's name
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_file_ready"
+msgid "{name} has been downloaded. To open it, go back to its message."
+msgstr "تم تنزيل {name}. لفتحه ارجع إلى رسالته."
+
 #. Spoken when files chosen or pasted cannot be sent in this Telegram chat;
 #. {names} lists the files
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -18706,6 +18895,40 @@ msgstr "المواضيع"
 msgctxt "telegram_forwarded"
 msgid "Forwarded"
 msgstr "معاد توجيهها"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_game"
+msgid "Game"
+msgstr "لعبة"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_game_score"
+msgid "Game score"
+msgstr "النتيجة في اللعبة"
+
+#. Row of a Telegram message: a present somebody gave, followed by what it is
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_gift"
+msgid "Gift"
+msgstr "هدية"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_giveaway"
+msgid "Giveaway"
+msgstr "سحب على جوائز"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_giveaway_ended"
+msgid "Giveaway ended"
+msgstr "انتهى السحب على الجوائز"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_created"
@@ -18835,6 +19058,13 @@ msgctxt "telegram_inline_results_label"
 msgid "Bot results"
 msgstr "نتائج البوت"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_invoice"
+msgid "Invoice"
+msgstr "فاتورة"
+
 #. Telegram's New conversation dialog: button, and the caption of the prompt
 #. it opens
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
@@ -18868,6 +19098,49 @@ msgstr "هل تريد مغادرة مجموعة {name}؟"
 msgctxt "telegram_like_unavailable"
 msgid "The thumbs-up reaction is unavailable for this message."
 msgstr "تفاعل الإعجاب غير متاح لهذه الرسالة."
+
+#. Yes/No question before opening a link whose address the Telegram message
+#. hides behind other words; {url} is the address
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+#, python-brace-format
+msgctxt "telegram_link_confirm"
+msgid ""
+"The message does not show where this link leads. Open it?\n"
+"\n"
+"{url}"
+msgstr ""
+"لا تُظهر الرسالة إلى أين يؤدي هذا الرابط. هل تريد فتحه؟\n"
+"\n"
+"{url}"
+
+#. Spoken when a link to a Telegram message leads nowhere
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_link_not_available"
+msgid ""
+"This message is not available. It may have been deleted, or you may not have"
+" access to its chat."
+msgstr "هذه الرسالة غير متاحة. ربما حُذفت، أو لا يمكنك الوصول إلى دردشتها."
+
+#. Spoken when a tg:// link in a Telegram message leads to something WinZapp
+#. has no window for
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_link_unsupported"
+msgid "WinZapp cannot open this Telegram link."
+msgstr "لا يستطيع WinZapp فتح رابط تيليجرام هذا."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_live_location"
+msgid "Live location"
+msgstr "موقع مباشر"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_live_location_ended"
+msgid "Live location, no longer shared"
+msgstr "موقع مباشر، لم تعد مشاركته مستمرة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_loading_messages"
@@ -19164,6 +19437,13 @@ msgctxt "telegram_other_message"
 msgid "Unsupported message type"
 msgstr "نوع رسالة غير مدعوم"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_paid_media"
+msgid "Paid photos or videos"
+msgstr "صور أو فيديوهات مدفوعة"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_panel_keyboard"
 msgid ""
@@ -19186,6 +19466,20 @@ msgstr "الأجزاء المرسلة: {sent} من {count}. بقية النص م
 msgctxt "telegram_password"
 msgid "Two-step verification password"
 msgstr "كلمة مرور التحقق بخطوتين"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_payment"
+msgid "Payment"
+msgstr "دفعة"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_payment_refunded"
+msgid "Payment refunded"
+msgstr "تم رد المبلغ المدفوع"
 
 #. Telegram people window: menu command, removes the selected person and bans
 #. them from coming back
@@ -19320,12 +19614,177 @@ msgctxt "telegram_photo"
 msgid "Photo"
 msgstr "صورة"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_photo_suggested"
+msgid "Suggested profile photo"
+msgstr "صورة ملف شخصي مقترحة"
+
+#. A line about a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_anonymous"
+msgid "Anonymous poll"
+msgstr "استطلاع مجهول"
+
+#. Spoken in the window of a Telegram poll instead of voting: an option the
+#. user ticked has been removed meanwhile
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_changed"
+msgid ""
+"The options of the poll have changed. Check your answer and vote again."
+msgstr "تغيّرت خيارات الاستطلاع. راجع إجابتك ثم صوّت مجددًا."
+
+#. Spoken when Vote is pressed in a Telegram poll with no answer ticked
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_choose"
+msgid "Tick an answer first."
+msgstr "حدّد إجابة أولًا."
+
+#. Says why one cannot vote in a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_closed"
+msgid "The poll is closed."
+msgstr "الاستطلاع مغلق."
+
+#. After an answer of a Telegram quiz, in the list of answers: this one is
+#. correct
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+msgctxt "telegram_poll_correct"
+msgid "correct answer"
+msgstr "الإجابة الصحيحة"
+
+#. The author's explanation of a Telegram quiz's answer
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_poll_explanation"
+msgid "Explanation: {text}"
+msgstr "الشرح: {text}"
+
+#. Says why one cannot vote in a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_members"
+msgid "Only people who have been in this chat for at least a day can vote."
+msgstr "لا يمكن التصويت إلا لمن هم في هذه الدردشة منذ يوم على الأقل."
+
+#. Says that one cannot vote in a Telegram poll, for an unknown reason
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_no_vote"
+msgid "You cannot vote in this poll."
+msgstr "لا يمكنك التصويت في هذا الاستطلاع."
+
+#. Spoken when Retract vote is pressed in a Telegram poll without having voted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_not_voted"
+msgid "You have not voted."
+msgstr "لم تصوّت بعد."
+
+#. Says, before or after voting, that a vote in a Telegram poll is final
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_once"
+msgid "You can vote only once; the vote cannot be changed."
+msgstr "يمكن التصويت مرة واحدة فقط، ولا يمكن تغيير الصوت."
+
+#. Context menu command of a Telegram poll: opens the window with its question
+#. and answers
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_open"
+msgid "Open poll"
+msgstr "فتح الاستطلاع"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_option_added"
+msgid "Poll option added"
+msgstr "أُضيف خيار إلى الاستطلاع"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_option_deleted"
+msgid "Poll option removed"
+msgstr "أُزيل خيار من الاستطلاع"
+
+#. A line about a Telegram poll that is not anonymous
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_public"
+msgid "Everyone can see who voted for what"
+msgstr "يمكن للجميع رؤية من صوّت لأي خيار"
+
+#. A line about a Telegram poll in quiz mode
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_quiz"
+msgid "Quiz: the author has set the correct answer"
+msgstr "اختبار: حدّد صاحب الاستطلاع الإجابة الصحيحة"
+
+#. Button in the window of a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+msgctxt "telegram_poll_retract"
+msgid "&Retract vote"
+msgstr "&سحب الصوت"
+
+#. Spoken after a vote in a Telegram poll was retracted
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+msgctxt "telegram_poll_retracted"
+msgid "Vote retracted"
+msgstr "تم سحب الصوت"
+
+#. Spoken after the user answered a Telegram quiz correctly
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+msgctxt "telegram_poll_right"
+msgid "Correct answer"
+msgstr "إجابة صحيحة"
+
+#. A line about a Telegram poll that closes by itself; {date} is a date and
+#. time, or only a time
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_poll_until"
+msgid "Open until: {date}"
+msgstr "مفتوح حتى: {date}"
+
+#. A line about a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_poll_voters"
+msgid "People who voted: {count}"
+msgstr "عدد المصوّتين: {count}"
+
+#. Spoken when View votes is pressed before Telegram shows who voted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_votes_hidden"
+msgid "Telegram does not show the votes yet."
+msgstr "لا يعرض تيليجرام الأصوات بعد."
+
+#. Spoken after the user answered a Telegram quiz incorrectly; {answer} is the
+#. correct answer
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+#, python-brace-format
+msgctxt "telegram_poll_wrong"
+msgid "Wrong answer. The correct one: {answer}"
+msgstr "إجابة خاطئة. الإجابة الصحيحة: {answer}"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_post_approved"
+msgid "Suggested post approved"
+msgstr "تمت الموافقة على المنشور المقترح"
+
 #. Telegram message info (Alt+Shift+D): comments of a channel post
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_post_comments"
 msgid "Comments: {count}"
 msgstr "التعليقات: {count}"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_post_declined"
+msgid "Suggested post not accepted"
+msgstr "لم يُقبل المنشور المقترح"
 
 #. Telegram message info (Alt+Shift+D): interaction_info.forward_count
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -19366,6 +19825,13 @@ msgctxt "telegram_previous_topic"
 msgid "Previous topic"
 msgstr "الموضوع السابق"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_price_changed"
+msgid "Price of sending a message changed"
+msgstr "تغيّر سعر إرسال الرسالة"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_group_members.py
 msgctxt "telegram_profile"
@@ -19376,6 +19842,12 @@ msgstr "عرض الملف الشخصي"
 msgctxt "telegram_profile_empty"
 msgid "Telegram did not provide profile details."
 msgstr "لم يوفّر تيليغرام تفاصيل الملف الشخصي."
+
+#. Row of a Telegram message, followed by the distance
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_proximity"
+msgid "People sharing their location are close to each other"
+msgstr "الأشخاص الذين يشاركون مواقعهم قريبون من بعضهم"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_public_link"
@@ -19453,6 +19925,26 @@ msgctxt "telegram_return_to_reply"
 msgid "Return to the reply"
 msgstr "العودة إلى الرد"
 
+#. Row of a Telegram message of photos and the like, none of which has a text
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_rich_message"
+msgid "Message without text"
+msgstr "رسالة بلا نص"
+
+#. Yes/No question before downloading and opening a file that can run a
+#. program; {name} is the file, {type} its extension, such as EXE
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+#, python-brace-format
+msgctxt "telegram_runnable_confirm"
+msgid ""
+"{name}\n"
+"\n"
+"This file is of the type {type}, which can run a program on your computer or change its settings. Open it only if you trust the sender. Open the file?"
+msgstr ""
+"{name}\n"
+"\n"
+"هذا الملف من النوع {type}، ويمكنه تشغيل برنامج على جهازك أو تغيير إعداداته. لا تفتحه إلا إذا كنت تثق بمن أرسله. هل تريد فتح الملف؟"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_save_attachment"
 msgid "Save Telegram attachment"
@@ -19474,6 +19966,13 @@ msgstr "الحفظ في الرسائل المحفوظة"
 msgctxt "telegram_saved_messages"
 msgid "Saved Messages"
 msgstr "الرسائل المحفوظة"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_screenshot"
+msgid "Screenshot taken"
+msgstr "تم التقاط لقطة شاشة"
 
 #. Telegram's New conversation dialog: button; also the caption of its prompt
 #. and of the results
@@ -19576,6 +20075,13 @@ msgctxt "telegram_shared_contact"
 msgid "Contact"
 msgstr "جهة اتصال"
 
+#. Row of a Telegram message, followed by the names of the people or chat
+#. shared with it
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_shared_with_bot"
+msgid "Shared with the bot"
+msgstr "تمت المشاركة مع البوت"
+
 #. Spoken when the Telegram session was ended from another device
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_signed_out"
@@ -19625,6 +20131,13 @@ msgctxt "telegram_stop_recording"
 msgid "Stop recording"
 msgstr "أوقف التسجيل"
 
+#. Row of a Telegram message: a story (a post that disappears) sent in the
+#. chat
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_story"
+msgid "Story"
+msgstr "قصة"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_timeline_navigation"
 msgid "Find another message"
@@ -19649,6 +20162,13 @@ msgstr "تم إنشاء الموضوع"
 msgctxt "telegram_topic_edited"
 msgid "Topic edited"
 msgstr "تم تعديل الموضوع"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_hidden"
+msgid "Topic hidden"
+msgstr "تم إخفاء الموضوع"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 #, python-brace-format
@@ -19676,6 +20196,13 @@ msgstr "الموضوع {name}"
 msgctxt "telegram_topic_reopened"
 msgid "Topic reopened"
 msgstr "تمت إعادة فتح الموضوع"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_shown"
+msgid "Topic no longer hidden"
+msgstr "لم يعد الموضوع مخفيًا"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_transcribe"
@@ -19757,6 +20284,34 @@ msgstr "اسم المستخدم"
 msgctxt "telegram_video"
 msgid "Video"
 msgstr "فيديو"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_ended"
+msgid "Video chat ended"
+msgstr "انتهت دردشة الفيديو"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_invitation"
+msgid "Invitation to a video chat"
+msgstr "دعوة إلى دردشة فيديو"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_scheduled"
+msgid "Video chat scheduled"
+msgstr "تمت جدولة دردشة فيديو"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_started"
+msgid "Video chat started"
+msgstr "بدأت دردشة الفيديو"
 
 #. Telegram voice message: spoken when recording stopped by itself because the
 #. disk is almost full

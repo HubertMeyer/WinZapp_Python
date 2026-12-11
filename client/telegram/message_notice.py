@@ -44,6 +44,8 @@ MESSAGE_KINDS = frozenset((
 FILE_KINDS = frozenset((
     "messageDocument", "messagePhoto", "messageVideo", "messageAudio", "messageAnimation", "messageVoiceNote",
     "messageVideoNote"))
+#: How much is said of a message that is neither a text nor a file with its caption.
+_LONGEST = 300
 #: Telegram notifies of a newly pinned message, also in a muted chat.
 NOTIFIED_KINDS = MESSAGE_KINDS | {"messagePinMessage"}
 
@@ -114,8 +116,12 @@ def notice_body(panel, chat, message, raw) -> str:
             kind, fields = "documentMessage", {"fileName": message.media_name, "fileLength": size}
         case "messagePoll":
             kind, fields = "pollCreationMessage", {"name": message.content_detail}
-        case _:
+        case "messageText":
             return message_body(panel, message, chat=chat)
+        case _:
+            # An article, or a list of tasks, has no end; its beginning says what it is.
+            body = message_body(panel, message, chat=chat)
+            return body if len(body) <= _LONGEST else body[:_LONGEST].rsplit(None, 1)[0] + "…"
     body = format_notification_body({"messageType": kind, "message": {kind: fields}}, panel.main_window, panel.i18n)
     return body if kind == "imageMessage" or not message.text else f"{body}, {message.text}"
 

@@ -13,6 +13,7 @@ from core.keyboard_shortcuts import SECTION, binding_for
 from core.shortcut_catalog import SHORTCUTS
 
 from .panel_action_catalog import Action
+from .panel_message_actions import copy_allowed
 
 #: The chat views: those of WhatsApp, and Telegram's own.
 CHAT_SCOPES = frozenset(("chats", "archived", "messages", "message_list", "calls", "telegram_list", "telegram_chats"))
@@ -24,6 +25,8 @@ _MOVING = _ARROWS | {wx.WXK_HOME, wx.WXK_END, wx.WXK_PAGEUP, wx.WXK_PAGEDOWN, wx
                      wx.WXK_ESCAPE, wx.WXK_BACK}
 _EDITING = frozenset(map(ord, "ACVXYZ"))  # With Ctrl, in a text field and in a list of links.
 _NEEDS_RIGHTS = frozenset(("delete_message", "edit_message", "forward", "message_pin", "save_telegram"))
+# Refused where Telegram lets nothing be taken out of a chat.
+_TAKES_OUT = frozenset(("copy", "copy_file", "copy_content_link", "download", "forward", "save_telegram", "show_folder"))
 _WAITS_FOR_VOICE = frozenset(("back", "new_chat", "send_voice"))
 # Not among the actions at all while there is no phone number to copy.
 _COPY_PHONE = Action("copy_phone", "copy_number", "", keys=("chats.ID_ALT_SHIFT_C_LIST", "messages.ID_ALT_SHIFT_C"))
@@ -122,6 +125,11 @@ class TelegramUnavailableKeysMixin:
             return self._voice_busy_status()
         if action.name == "refresh_calls" and self._service is not None:
             return "loading"
+        if (message is not None and action.name in _TAKES_OUT
+                and not copy_allowed(self._current_chat, message, self._properties_for(message))):
+            return "telegram_bulk_protected"
+        if action.name == "download" and not (message is not None and message.file_id):
+            return "save_as_nothing_to_save"
         if message is not None and message.message_id > 0 and not message.send_state:
             if action.name in _NEEDS_RIGHTS and self._properties_for(message) is None:
                 # Not asked yet when too many other messages are being checked.

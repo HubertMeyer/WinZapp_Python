@@ -136,6 +136,46 @@ def now(monkeypatch):
     monkeypatch.setattr("core.quiet_hours.is_quiet_hours_active", lambda: False)
 
 
+def content(kind, **fields):
+    raw = message(kind=kind)
+    raw["content"].update(fields)
+    return raw
+
+
+@pytest.mark.parametrize("raw, words", [
+    (content("messageStory"), "telegram_story"),
+    (content("messageDice", emoji="🎲", value=5), "telegram_dice, 🎲 5"),
+    (content("messageGift", text={"text": "For you"}), "telegram_gift, For you"),
+    (content("messageExpiredPhoto"), "photo, telegram_expired_media"),
+    (content("messageChecklist", list={"title": {"text": "Shopping"}, "tasks": [
+        {"text": {"text": "Milk"}, "completed_by": {"@type": "messageSenderUser", "user_id": 7}}]}),
+     "telegram_checklist, Shopping\n✅ Milk"),
+])
+def test_the_less_common_messages_are_announced_by_name(raw, words):
+    for open_chat, options, start in ((ANNA, {}, "Anna: "), (None, {}, "New message from Anna: ")):
+        panel = make_panel(open_chat, **options)
+        (arrive if open_chat else notify)(panel, raw)
+        assert spoken(panel) == [start + words]
+
+
+@pytest.mark.parametrize("kind", sorted(message_notice.MESSAGE_KINDS - {"messageUnsupported", "messageText", "messageAnimatedEmoji"}))
+def test_no_kind_of_message_is_announced_as_unsupported(kind):
+    panel = make_panel(ANNA)
+    arrive(panel, message(kind=kind))
+    said, = spoken(panel)
+    assert said != "Anna: " and "telegram_other_message" not in said
+
+
+@pytest.mark.parametrize("background", [False, True])
+def test_an_article_is_announced_by_its_beginning(background):
+    panel = make_panel(active=not background)
+    raw = content("messageRichMessage", message={"is_full": True, "blocks": [
+        {"@type": "pageBlockParagraph", "text": {"@type": "richTextPlain", "text": "word " * 500}}]})
+    notify(panel, raw)
+    said = toasts(panel)[0][1] if background else spoken(panel)[0]
+    assert "word word" in said and said.endswith(" word…") and len(said) < 350
+
+
 @pytest.mark.parametrize("open_chat, options, sounds, words", [
     (ANNA, {}, ["current"], ["Anna: Hello"]),
     (GROUP, {}, ["foreground"], ["New message from Anna: Hello"]),

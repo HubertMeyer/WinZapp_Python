@@ -217,9 +217,11 @@ class TelegramBulkMessagesMixin(TelegramSelectionMixin):
         self._end_message_selection(files)
         self._set_status("telegram_download_started")
 
-        def saved(count):
+        def saved(copies):
             if not self.IsBeingDeleted() and self._service is service:
-                self._report_bulk("telegram_bulk_saved", count, len(files) - count)
+                for message, path in copies.items():
+                    self._remember_saved_attachment(message, path)
+                self._report_bulk("telegram_bulk_saved", len(copies), len(files) - len(copies))
 
         def downloaded(futures):
             sources = [(message, path) for message, future in zip(allowed, futures)
@@ -227,14 +229,15 @@ class TelegramBulkMessagesMixin(TelegramSelectionMixin):
             fallback = self.i18n.t("default_filename_generic")
 
             def save():
-                count = 0
+                copies = {}
                 for message, source in sources:
+                    target = unused_path(folder, attachment_filename(message, source, fallback))
                     try:
-                        copy_attachment(source, unused_path(folder, attachment_filename(message, source, fallback)))
+                        copy_attachment(source, target)
                     except OSError:
                         continue
-                    count += 1
-                wx.CallAfter(saved, count)
+                    copies[message] = target
+                wx.CallAfter(saved, copies)
 
             threading.Thread(target=save, name="winzapp-telegram-save", daemon=True).start()
 

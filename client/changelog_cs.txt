@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Enter na zprávě Telegramu ji otevře jako ve WhatsAppu: odkazy, fotky, videa, dokumenty, polohy a kontakty. Otevře i ankety, ve kterých můžete hlasovat. Odkazy samotného Telegramu se otevírají ve WinZappu. WinZapp se zeptá, než otevře odkaz se skrytou adresou nebo soubor, který spouští program.
+
 - V chatu Telegramu Ctrl+Shift+A připojí více souborů najednou a Ctrl+V vloží soubory nebo obrázek, s jedním popiskem. Ctrl+. vloží emoji, Ctrl+Shift+F prohledá chat a odpověď na starou zprávu uvede, na co odpovídá.
 
 - Nové zprávy Telegramu se čtou a zobrazují v oznámeních Windows podle stejných nastavení jako ve WhatsAppu a počítají se v titulku okna i na ikoně v oznamovací oblasti. U příspěvku v kanálu, který není otevřený, zazní jen zvuk. WinZapp oznámí ztrátu a obnovení spojení s Telegramem a režim offline platí i pro Telegram.

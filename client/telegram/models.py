@@ -9,8 +9,11 @@ from .call_history import CallRecord, call_record
 from .channel_info import can_change_channel_info
 from .chat_mute import raw_chat_is_muted
 from .membership_messages import membership_user_ids
+from .message_kinds import checklist_text, message_name
 from .message_links import message_links
+from .polls import Poll, poll_from_td
 from .reactions import ReactionDetail, reaction_fields
+from .rich_text import rich_text
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +151,11 @@ class MessagePreview:
     unread_reactions: tuple[tuple[str, tuple[str, int]], ...] = ()
     content_detail: str = ""
     via_bot_id: int | None = None
+    location: tuple[float, float] | None = None  # Latitude and longitude.
+    contact_user_id: int | None = None
+    contact_phone: str = ""
+    poll: Poll | None = None
+    content_label: str = ""  # The string that names a kind of message_kinds.py.
     reply_quote: str = ""  # The part of a message this one answers that its author chose.
     reply_source: MessagePreview | None = None  # The message of another chat or topic that this one answers.
     reply_author: str = ""  # Its author, where Telegram tells the name only.
@@ -282,7 +290,7 @@ def preview_detail(kind, content):
         return question.get("text", "") if isinstance(question, dict) else question
     if kind == "messageSticker":
         return (content.get("sticker") or {}).get("emoji") or ""
-    if kind in ("messageAnimatedEmoji", "messageDice"):
+    if kind == "messageAnimatedEmoji":
         return content.get("emoji") or ""
     if kind == "messageVenue":
         venue = content.get("venue") or {}
@@ -293,7 +301,20 @@ def preview_detail(kind, content):
         return content.get("name") or ""
     if kind == "messageCustomServiceAction":
         return content.get("text") or ""
-    return ""
+    if kind == "messageRichMessage":
+        # The rest of it is there for the asking (getFullRichMessage).
+        return "" if (content.get("message") or {}).get("is_full") else "partial"
+    return message_name(content)[1]
+
+
+def shared_location(kind, content):
+    if kind == "messageVenue":
+        content = content.get("venue") or {}
+    place = content.get("location") or {}
+    if kind == "messageLiveLocation":
+        place = place.get("location") or {}
+    point = place.get("latitude"), place.get("longitude")
+    return point if all(type(value) in (int, float) for value in point) else None
 
 
 def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> MessagePreview:
@@ -302,10 +323,17 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
     content_type = content.get("@type", "")
     formatted = content.get("text" if content_type == "messageText" else "caption") or {}
     text = formatted.get("text", "")
+    links = message_links(formatted)
+    contact = {}
     if content_type == "messageContact":
         contact = content.get("contact") or {}
         name = " ".join(part for key in ("first_name", "last_name") if (part := contact.get(key)))
         text = ", ".join(filter(None, (name, contact.get("phone_number"))))
+    elif content_type == "messageRichMessage":
+        text, links = rich_text(content.get("message") or {})
+    elif content_type == "messageChecklist":
+        text = checklist_text(content)
+        links = message_links({"text": text})
     media = {
         "messageDocument": ("document", "document", "file_name"),
         "messageAudio": ("audio", "audio", "file_name"),
@@ -330,6 +358,8 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
     elif content_type == "messagePhoto":
         sizes = (content.get("photo") or {}).get("sizes") or []
         file_id = ((sizes[-1].get("photo") or {}).get("id")) if sizes else None
+    elif content_type == "messageVideoChatEnded":
+        duration = content.get("duration")
     reaction_items = (((raw.get("interaction_info") or {}).get("reactions") or {})
                       .get("reactions") or [])
     reactions = tuple(
@@ -376,7 +406,7 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         is_pinned=bool(raw.get("is_pinned")),
         forwarded=bool(forward),
         forward_author=origin.get("sender_name") or origin.get("author_signature") or "",
-        links=message_links(formatted),
+        links=links,
         transcript=transcription.get("text") or "",
         transcription_state=transcription.get("@type") or "",
         bot_buttons=message_bot_buttons(raw.get("reply_markup"), formatted),
@@ -388,6 +418,11 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         **reaction_fields(raw),
         content_detail=preview_detail(content_type, content),
         via_bot_id=raw.get("via_bot_user_id") if isinstance(raw.get("via_bot_user_id"), int) else None,
+        location=shared_location(content_type, content),
+        contact_user_id=contact.get("user_id") or None,
+        contact_phone=contact.get("phone_number") or "",
+        poll=poll_from_td(content),
+        content_label=message_name(content)[0],
         **_reply_fields(reply, key),
         link_preview=_link_preview(content),
     )

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Bir Telegram mesajında Enter onu WhatsApp'taki gibi açar: bağlantılar, fotoğraflar, videolar, belgeler, konumlar ve kişiler. Oy verebileceğiniz anketleri de açar. Telegram'ın kendi bağlantıları WinZapp'ta açılır. WinZapp, adresi gizlenmiş bir bağlantıyı veya program çalıştıran bir dosyayı açmadan önce sorar.
+
 - Bir Telegram sohbetinde Ctrl+Shift+A aynı anda birden çok dosya ekler, Ctrl+V dosyaları veya bir resmi tek açıklamayla yapıştırır. Ctrl+. emoji ekler, Ctrl+Shift+F sohbette arar, eski bir mesaja verilen yanıt neyi yanıtladığını söyler.
 
 - Yeni Telegram mesajları WhatsApp ile aynı ayarlara göre okunur ve Windows bildirimlerinde gösterilir; pencere başlığında ve bildirim alanı simgesinde de sayılır. Açık olmayan bir kanaldaki gönderide yalnızca ses duyulur. WinZapp, Telegram bağlantısı koptuğunda ve geri geldiğinde haber verir, çevrimdışı mod Telegram'ı da kapsar.

@@ -15,6 +15,7 @@ from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 from .call_history import call_label
 from .membership_messages import CONTACT_REGISTERED, is_membership_message, membership_text
 from .models import ChatPreview, MessagePreview, is_failed
+from .polls import poll_row
 from .reactions import known_reactor_names, reaction_parts, row_clause, sender_dict
 
 
@@ -76,6 +77,8 @@ _CONTENT_LABELS = {
     "messageForumTopicCreated": "telegram_topic_created",
     "messageForumTopicEdited": "telegram_topic_edited",
 }
+_EXPIRED = {"messageExpiredPhoto": "photo", "messageExpiredVideo": "video", "messageExpiredVideoNote": "video_message",
+            "messageExpiredVoiceNote": "message_type_voice_message"}
 
 
 def message_body(panel, message, *, chat=None) -> str:
@@ -98,9 +101,11 @@ def message_body(panel, message, *, chat=None) -> str:
         body = " ".join(filter(None, (i18n.t(key), duration)))
         return f"{body}, {message.text}" if message.text else body
     media_key = {"messageDocument": "document", "messagePhoto": "photo", "messageVideo": "video",
-                 "messageVideoNote": "video"}.get(message.kind)
+                 "messageVideoNote": "video_message"}.get(message.kind)
     if media_key:
         media = " ".join(part for part in (i18n.t(media_key), message.media_name) if part)
+        if message.duration:
+            media = f"{media}, {i18n.t('duration')}: {FormattingMixin._format_duration(panel, message.duration)}"
         return f"{media}, {message.text}" if message.text else media
     if message.kind == "messageContact":
         return f"{i18n.t('telegram_shared_contact')}, {message.text}" if message.text else i18n.t("telegram_shared_contact")
@@ -109,8 +114,18 @@ def message_body(panel, message, *, chat=None) -> str:
         return i18n.t("poll_row_question").format(name=detail)
     if message.kind == "messageForumTopicIsClosedToggled":
         return i18n.t("telegram_topic_closed" if detail == "closed" else "telegram_topic_reopened")
-    if (label := _CONTENT_LABELS.get(message.kind)):
-        return ", ".join(filter(None, (i18n.t(label), detail or message.text)))
+    if message.kind in _EXPIRED:
+        return f"{i18n.t(_EXPIRED[message.kind])}, {i18n.t('telegram_expired_media')}"
+    if message.kind == "messageVideoChatEnded":
+        detail = FormattingMixin._format_duration(panel, message.duration)
+    elif message.kind == "messageVideoChatScheduled" and detail:
+        detail = FormattingMixin._format_date(panel, int(detail))
+    elif message.kind == "messageChatSetMessageAutoDeleteTime" and detail:
+        return i18n.t(message.content_label).format(days=detail)
+    if (label := message.content_label or _CONTENT_LABELS.get(message.kind)):
+        return ", ".join(filter(None, (i18n.t(label), detail, message.text)))
+    if message.kind == "messageRichMessage":
+        return message.text or i18n.t("telegram_rich_message")
     if message.text or detail:
         return message.text or detail
     if message.bot_buttons:
@@ -182,7 +197,11 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
             quoted_text = message_body(panel, quoted, chat=here)
     replying = i18n.t("replying_to").format(name=quoted_sender) if quoted_sender else ""
     hide_sender = not sender or (message.is_outgoing and hide_own_sender_enabled(window.settings))
-    body = message_body(panel, message, chat=chat)
+    if message.poll is not None:
+        # No counts in a channel, as with the reactions below.
+        body = poll_row(i18n, message.poll, counts=not (chat is not None and chat.is_channel))
+    else:
+        body = message_body(panel, message, chat=chat)
     translate = getattr(panel, "_telegram_translated_body", None)
     if translate is not None:
         body = translate(chat, message, body)

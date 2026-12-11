@@ -87,6 +87,7 @@ class KeyPanel(Panel):
     ("messages", "messages_list", CTRL, "O", HERE),
     ("messages", "messages_list", SHIFT, wx.WXK_RETURN, HERE),
     ("messages", "messages_list", CTRL, wx.WXK_RETURN, HERE),
+    ("messages", "messages_list", CTRL | SHIFT, "S", "save_as_nothing_to_save"),
     ("messages", "messages_list", ALT, wx.WXK_LEFT, None),
     ("messages", "messages_list", CTRL, wx.WXK_UP, HERE),  # No sender to follow.
 ])
@@ -187,6 +188,15 @@ def test_alt_e_and_delete_say_why_when_it_is_certain():
     assert panel.press(*edit) == HERE
     panel.message = None
     assert panel.press(*edit) == HERE
+
+
+def test_what_may_not_be_taken_out_of_a_protected_chat_says_so():
+    panel = KeyPanel()
+    keys = ((CTRL, "C"), (CTRL | SHIFT, "S"), (CTRL | SHIFT, "E"), (CTRL, wx.WXK_RETURN))
+    panel._current_chat = replace(panel._current_chat, protected=True)
+    assert {panel.press("messages", "messages_list", *key) for key in keys} == {"telegram_bulk_protected"}
+    panel._current_chat, panel.message = replace(panel._current_chat, protected=False), None
+    assert panel.press("messages", "messages_list", CTRL | SHIFT, "S") == "save_as_nothing_to_save"
 
 
 def test_what_has_to_wait_for_the_voice_message_says_so():

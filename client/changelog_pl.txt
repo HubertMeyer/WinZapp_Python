@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Enter na wiadomości Telegrama otwiera ją tak jak w WhatsAppie: linki, zdjęcia, filmy, dokumenty, lokalizacje i kontakty. Otwiera też ankiety, w których można głosować. Linki samego Telegrama otwierają się w WinZappie. WinZapp pyta, zanim otworzy link z ukrytym adresem albo plik uruchamiający program.
+
 - W czacie Telegrama Ctrl+Shift+A dołącza kilka plików naraz, a Ctrl+V wkleja pliki lub obraz, z jednym podpisem. Ctrl+. wstawia emoji, Ctrl+Shift+F przeszukuje czat, a odpowiedź na starą wiadomość podaje, czego dotyczy.
 
 - Nowe wiadomości Telegrama są odczytywane i pokazywane w powiadomieniach Windows według tych samych ustawień co w WhatsAppie i liczą się w tytule okna oraz na ikonie w zasobniku. Przy wpisie w kanale, który nie jest otwarty, słychać tylko dźwięk. WinZapp mówi o utracie i powrocie połączenia z Telegramem, a tryb offline obejmuje też Telegram.

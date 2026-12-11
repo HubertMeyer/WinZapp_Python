@@ -37,6 +37,7 @@ from telegram.panel_message_actions import TelegramMessageActionsMixin
 from telegram.panel_message_view import TelegramMessageViewMixin
 from telegram.panel_operations import TelegramOperationsMixin
 from telegram.panel_playback import TelegramPlaybackMixin
+from telegram.panel_polls import TelegramPollsMixin
 from telegram.panel_presence import TelegramPresenceMixin
 from telegram.panel_profiles import TelegramProfilesMixin
 from telegram.panel_receipts import TelegramReceiptsMixin
@@ -91,7 +92,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     TelegramOperationsMixin, TelegramPresenceMixin, TelegramProfilesMixin, TelegramReceiptsMixin,
                     TelegramMessageViewMixin, TelegramPrivateActionsMixin, TelegramSearchMixin,
                     TelegramTimelineNavigationMixin, TelegramTranslationMixin, TelegramMentionsMixin,
-                    TelegramInlineBotsMixin,
+                    TelegramInlineBotsMixin, TelegramPollsMixin,
                     TelegramAutoTranslationMixin, TelegramUnreadBadgeMixin,
                     TelegramVoiceMixin, TelegramPlaybackMixin, TelegramAudioSpeedMixin, wx.Panel):
     def __init__(self, main_window, parent, credentials: tuple[int, str]):
@@ -112,9 +113,6 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._last_viewed_message = None
         self._sending = False
         self._composer_had_text = False
-        self._pending_file_id: int | None = None
-        self._pending_download_message = None
-        self._pending_download_future = None
         self._reaction_pending = False
         self._bot_menu_followup = None
         self._adding_contact = set()
@@ -132,6 +130,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._init_presence()
         self._init_chat_search()
         self._init_message_actions()
+        self._init_downloads()
         self._init_reactions()
         self._init_voice()
         self._init_playback()
@@ -564,7 +563,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         elif event.kind == "file":
             data = event.data or {}
             self._audio_file_update(data)
-            self._on_download_file_update(data)
+            self._on_file_progress(data)
 
     def _play_effect(self, effect):
         sound = getattr(self.main_window, effect, None)
@@ -685,6 +684,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
     def close(self, *, keep_voice=False) -> None:
         self._connection_generation += 1
         self._history_generation += 1
+        if self._service is not None:
+            self._finish_viewing(at_once=True)
         service, self._service = self._service, None
         if wx.IsMainThread():
             self._release_ui_resources(keep_voice)
@@ -734,9 +735,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._message_capability_pending.clear()
         self._shared_sends.clear()
         self._early_share_events.clear()
-        self._pending_file_id = None
-        self._pending_download_message = None
-        self._pending_download_future = None
+        self._init_downloads()
         self._stop_playback()
         if not keep_voice:
             self._discard_voice()

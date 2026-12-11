@@ -14,7 +14,7 @@ from .long_text import length_limit
 from .panel_content import message_content_choices, openable_url
 from .panel_long_text import resend_kind
 from .panel_media_browser import media_sender
-from .panel_message_actions import EDITABLE, copy_allowed, message_delete_scopes
+from .panel_message_actions import EDITABLE, copy_allowed, message_delete_scopes, message_identity
 from .panel_profiles import profile_title
 from .panel_message_view import telegram_transcription_available
 from .panel_translation import configured_translation, telegram_translation_allowed, telegram_translation_available
@@ -49,6 +49,8 @@ class Action:
     navigation_row: bool = False
     # Acts on everything selected; first in the menu.
     bulk: bool = False
+    # What Enter on the row does, so its label names that key.
+    enter: bool = False
 
 
 def quick_chat_assignment_actions(chat, *, enabled, menu=False):
@@ -194,6 +196,7 @@ class TelegramActionCatalogMixin:
         can_copy = copy_allowed(self._current_chat, selected, properties)
         file_copy = bool(can_copy and selected.file_id)
         links = bool(can_copy and selected.links)
+        contact_number = bool(can_copy and selected.contact_phone)
         delete_scopes = message_delete_scopes(self._current_chat, properties, selected)
         open_links, open_file = message_content_choices(self._current_chat, selected, properties)
         open_label = ("open_link" if len(open_links) == 1 and not open_file else
@@ -213,13 +216,21 @@ class TelegramActionCatalogMixin:
             contact_view = "current"
             contact_profile = self._profile_for(contact_view)
         return (
-            Action("preview_photo", "telegram_open_photo", "_preview_photo", self._can_preview_photo(selected)),
+            Action("view_media", "telegram_open_photo" if selected and selected.kind == "messagePhoto" else "open_video_menu",
+                   "_view_media", self._can_view_media(selected)),
+            Action("open_location", "open_location", "_open_location", bool(selected and selected.location)),
+            Action("open_contact", "converse", "_open_contact",
+                   bool(self._service and selected and (selected.contact_user_id or selected.contact_phone))),
+            Action("open_poll", "telegram_poll_open", "_open_poll", bool(self._service and selected and selected.poll)),
             Action("bot_buttons", "telegram_message_bot_actions", "_on_bot_buttons",
                    bool(available_bot_buttons(selected, can_copy, chat=chat)), button=True, list_only=True),
-            Action("open_content", open_label, "_open_message_content", bool(open_links or open_file),
-                   ("telegram_list.open_content",), list_only=True),
+            Action("open_content", open_label, "_open_message_content", bool(open_links or open_file), list_only=True,
+                   enter=self._enter_action(selected) == "open_content"),
             Action("open_attachment", "telegram_open_attachment", "_open_selected_attachment",
                    open_file, button=True, context=False),
+            Action("show_folder", "show_in_folder", "_show_saved_attachment", file_copy,
+                   ("message_list.show_folder",), list_only=True,
+                   context=message_identity(selected) in self._saved_attachments),
             Action("bot_start", "telegram_bot_start", "_start_private_bot", bool(
                 bot and not chat.last_activity and not self._voice_pending())),
             Action("bot_commands", "telegram_bot_commands", "_insert_bot_command", bool(
@@ -251,8 +262,10 @@ class TelegramActionCatalogMixin:
                         and not self._saving_to_telegram), ("messages.ID_CTRL_SHIFT_O",), list_only=True),
             Action("copy", "copy_caption" if selected and selected.file_id else "copy_message_text",
                    "_copy_message", bool(can_copy and selected.text),
-                   ("messages.ID_CTRL_C",) if not file_copy else ("messages.ID_CTRL_SHIFT_C",) if not links else (),
-                   list_only=True),
+                   () if contact_number else ("messages.ID_CTRL_C",) if not file_copy
+                   else ("messages.ID_CTRL_SHIFT_C",) if not links else (), list_only=True),
+            Action("copy_contact_number", "contact_copy_number", "_copy_contact_number", contact_number,
+                   ("messages.ID_CTRL_C",), list_only=True),
             Action("copy_file", "copy_file", "_copy_attachment", file_copy,
                    ("messages.ID_CTRL_C",), list_only=True),
             Action("copy_content_link", "copy_link" if not links or len(selected.links) == 1 else "links_list_label",
