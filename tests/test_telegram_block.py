@@ -56,7 +56,7 @@ def make_people():
                      "value": {"@type": "optionValueInteger", "value": str(TELEGRAM)}})
     for user_id, name, username in ((ME, "Marek", ""), (ANNA, "Anna", "anna"), (TELEGRAM, "Telegram", "")):
         add_user(service, user_id, name, username)
-    add_user(service, BOT, "Weather", "weatherbot", kind="userTypeBot")
+    add_user(service, BOT, "Weather", "example_weather_bot", kind="userTypeBot")
     add_user(service, GONE, "", kind="userTypeDeleted")
     return service
 
@@ -575,7 +575,7 @@ def test_the_list_reads_its_pages_as_one_gets_to_the_end(blocked):
     blocked.browser.selection_changed()
     assert panel.sent("getBlockedMessageSenders")[1]["offset"] == 2
     panel.answer("getBlockedMessageSenders", **senders(BOT, total=3))
-    assert view.rows[2] == "Weather, @weatherbot" and view.status == "3/3"
+    assert view.rows[2] == "Weather, @example_weather_bot" and view.status == "3/3"
     view.index = 2
     blocked.browser.selection_changed()
     assert len(panel.sent("getBlockedMessageSenders")) == 2
@@ -630,12 +630,12 @@ def test_enter_opens_the_window_about_the_person_whose_row_goes_once_unblocked(b
     Window.play = staticmethod(play)
     blocked.browser.show_person()
     panel.answer("getUserFullInfo", bio={})
-    assert view.rows == ["Weather, @weatherbot"]
+    assert view.rows == ["Weather, @example_weather_bot"]
     # Unblocked only once that window is closed; blocked again, the row stays.
     Window.play = staticmethod(lambda shown: shown.press("block"))
     blocked.browser.show_person()
     panel.answer("getUserFullInfo", bio={})
-    assert view.rows == ["Weather, @weatherbot"]
+    assert view.rows == ["Weather, @example_weather_bot"]
     panel.answer("setMessageSenderBlockList")
     assert view.rows == ["telegram_blocked_nobody"]
 
