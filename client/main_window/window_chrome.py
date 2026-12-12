@@ -459,15 +459,23 @@ class WindowChromeMixin:
         first as it does when a row is opened (CombinedChatSources.open), so
         the jump lands on a message the user sees: the open conversation when
         the bookmark is in it, otherwise the chat list the bookmark's chat
-        then opens from. False while a recording keeps the list in place."""
+        then opens from. The view changes only once the jump is sure to open
+        a chat, by the lookups of BookmarksMixin._on_bookmark_set_or_jump()
+        in its order: a chat that is gone leaves the user on this list while
+        the jump says so. False while a recording keeps the list in place."""
         from core.conversation_view import MAIN
 
         if not combined.can_show():
             return False
-        combined.opened_row = None
         jid, _ = panel._msg_bookmarks[digit]
-        if jid == (panel.conversation or {}).get("remoteJid"):
+        current = jid == (panel.conversation or {}).get("remoteJid")
+        if not current and self.chats.get(jid) is None:
+            return True
+        combined.opened_row = None
+        if current:
             panel.reveal_open_conversation()
+            # As Alt+M: a message no longer found leaves the user on the messages.
+            panel.messages_list.SetFocus()
         else:
             panel.show_chat_panel(MAIN, focus=False)
         return True

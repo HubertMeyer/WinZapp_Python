@@ -17,6 +17,7 @@ from main_window import window_chrome
 from main_window.whatsapp_only import outside_whatsapp, refuse_outside_whatsapp, whatsapp_only
 from telegram.models import ChatKey
 from ui import shortcut_bindings
+from ui.conversation_panel.bookmarks import BookmarksMixin
 
 SCREENS = ("whatsapp", "telegram", "shared")
 
@@ -90,33 +91,36 @@ def ctrl(key, *, shift=False):
     return SimpleNamespace(GetKeyCode=lambda: ord(key), GetModifiers=lambda: modifiers, Skip=Mock())
 
 
-def bookmark_window(screen, *, bookmarks, provider="whatsapp", open_jid=None, recording=False, view="chats"):
+def bookmark_window(screen, *, bookmarks, provider="whatsapp", open_jid=None, recording=False, view="chats",
+                    chats=None):
     """A window with a WhatsApp bookmark per digit, and its steps in the order they come."""
     steps = Mock()
     panel = SimpleNamespace(_msg_bookmarks=bookmarks, conversation={"remoteJid": open_jid} if open_jid else None,
                             _on_bookmark_set_or_jump=steps.jump, _on_bookmark_remove=steps.remove,
-                            reveal_open_conversation=steps.reveal, show_chat_panel=steps.show)
+                            reveal_open_conversation=steps.reveal, show_chat_panel=steps.show,
+                            messages_list=SimpleNamespace(SetFocus=steps.focus))
     telegram = SimpleNamespace(IsShownOnScreen=lambda: screen == "telegram", _telegram_bookmark_ready=lambda digit: False,
                                _telegram_bookmark_command=steps.telegram, _command_view=lambda focus: view)
     row = CombinedChat(ChatKey(provider, "test", "a@s.whatsapp.net" if provider == "whatsapp" else 9), "Anna")
     combined = SimpleNamespace(IsShownOnScreen=lambda: screen == "shared", selected=lambda: row, opened_row=row,
                                can_show=lambda: not recording, sources=SimpleNamespace(telegram=telegram))
-    win = window(screen, conversations_panel=panel, account_id="test", _bookmark_hotkey_panel=lambda: panel)
+    win = window(screen, conversations_panel=panel, account_id="test", _bookmark_hotkey_panel=lambda: panel,
+                 chats={"a@s.whatsapp.net": {"remoteJid": "a@s.whatsapp.net"}} if chats is None else chats)
     win.telegram_panel, win.combined_chats_panel = telegram, combined
     win._show_whatsapp_for_bookmark = lambda *args: MainWindow._show_whatsapp_for_bookmark(win, *args)
     return win, steps
 
 
 @pytest.mark.parametrize("open_jid, shown", [
-    (None, call.show(MAIN, focus=False)),  # The jump opens the bookmark's chat from the chat list.
-    ("b@s.whatsapp.net", call.show(MAIN, focus=False)),
-    ("a@s.whatsapp.net", call.reveal()),  # The bookmark is in the open conversation.
+    (None, [call.show(MAIN, focus=False)]),  # The jump opens the bookmark's chat from the chat list.
+    ("b@s.whatsapp.net", [call.show(MAIN, focus=False)]),
+    ("a@s.whatsapp.net", [call.reveal(), call.focus()]),  # The bookmark is in the open conversation.
 ])
 def test_a_whatsapp_bookmark_from_the_shared_list_is_followed_in_whatsapp_s_view(open_jid, shown):
     win, steps = bookmark_window("shared", bookmarks={3: ("a@s.whatsapp.net", "message")}, open_jid=open_jid)
     event = ctrl("3")
     MainWindow._on_bookmark_hotkey_char(win, event)
-    assert steps.mock_calls == [shown, call.jump(3)]
+    assert steps.mock_calls == [*shown, call.jump(3)]
     assert win.combined_chats_panel.opened_row is None
     event.Skip.assert_not_called()
     win.output.assert_not_called()
@@ -127,6 +131,19 @@ def test_a_bookmark_never_opens_a_whatsapp_chat_behind_the_shared_list():
     win, steps = bookmark_window("shared", bookmarks={3: ("a@s.whatsapp.net", "message")}, recording=True)
     MainWindow._on_bookmark_hotkey_char(win, ctrl("3"))
     assert steps.mock_calls == []
+
+
+def test_a_failed_whatsapp_bookmark_jump_leaves_the_user_on_the_shared_list():
+    """The bookmark's chat is gone: nothing hid All conversations, so the
+    focus is still on its list, and WhatsApp's own jump says so."""
+    win, steps = bookmark_window("shared", bookmarks={3: ("a@s.whatsapp.net", "message")}, chats={})
+    row, panel = win.combined_chats_panel.opened_row, win.conversations_panel
+    panel.main_window = win
+    panel._on_bookmark_set_or_jump = lambda digit: BookmarksMixin._on_bookmark_set_or_jump(panel, digit)
+    MainWindow._on_bookmark_hotkey_char(win, ctrl("3"))
+    assert steps.mock_calls == []
+    assert win.combined_chats_panel.opened_row is row
+    assert win.output.call_args_list == [call("bookmark_not_found", interrupt=True)]
 
 
 @pytest.mark.parametrize("screen, provider", [("telegram", "whatsapp"), ("shared", "telegram")])
