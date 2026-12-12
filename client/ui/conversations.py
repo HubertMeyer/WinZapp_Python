@@ -31,6 +31,7 @@ from core.audio_devices import (
 )
 from core.quote_recovery import RECOVERED_FROM_QUOTE
 from core.audio_transcode import transcode_audio_to_wav
+from core.playback_controls import AUDIO_SPEED_STEPS, configured_speed_index
 from core.attachment_types import classify_attachment_media_type
 from core.message_edit import (
     EDIT_UI_WINDOW_SECONDS,
@@ -335,14 +336,9 @@ class ConversationsPanel(
         self._chain_repaint_guard = ChainRepaintGuard()
         self._audio_stream_duration = 0
         self._audio_temp_file = None
-        self._audio_speed_steps = [1.0, 1.5, 2.0]
+        self._audio_speed_steps = AUDIO_SPEED_STEPS
         self._audio_tempo_map = {1.0: 0, 1.5: 50, 2.0: 100}
-        # Restore the last-used speed from settings (persists across conversations/sessions)
-        _saved_speed = self.main_window.settings.get("audio_playback", {}).get("audio_default_speed", 1.0)
-        try:
-            self._audio_speed_index = self._audio_speed_steps.index(float(_saved_speed))
-        except (ValueError, TypeError):
-            self._audio_speed_index = 0
+        self._audio_speed_index = configured_speed_index(self.main_window.settings)
         self._audio_timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self.on_audio_timer, self._audio_timer)
         # msg_id → position (samples) saved when a *different* audio starts while
@@ -778,23 +774,7 @@ class ConversationsPanel(
         self._create_inline_poll_list(self.conversation_panel, conv_sizer)
 
         # ── Link controls (shown when focused message contains URLs) ─────────
-        self._links_panel = wx.Panel(self.conversation_panel)
-        self._links_label = wx.StaticText(
-            self._links_panel, label=i18n.t("links_section_label")
-        )
-        self._links_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._links_sizer.Add(self._links_label, 0, wx.LEFT | wx.TOP, 3)
-        self._links_panel.SetSizer(self._links_sizer)
-        self._links_panel.Hide()
-        # The list control _update_links_panel() builds when a message has 2+
-        # links (None otherwise, or before the first message with links is
-        # focused) — see that method.
-        self._links_list = None
-        # Its counterpart for a message with exactly one link: the
-        # HyperlinkCtrl that link gets instead of a list. Held for the same
-        # reason — _link_url_for() has to be able to recognise both shapes.
-        self._link_ctrl = None
-        conv_sizer.Add(self._links_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 5)
+        self._create_message_links(self.conversation_panel, conv_sizer)
 
         # ── Mention controls (shown when focused message contains @mentions) ──
         self._mentions_panel = wx.Panel(self.conversation_panel)
@@ -982,6 +962,9 @@ class ConversationsPanel(
             self.conversation_panel,
             style=wx.TE_MULTILINE | wx.TE_PROCESS_ENTER | wx.TE_DONTWRAP,
         )
+        from main_window.combined_chats import AccessibleCombinedMessageField
+
+        self.message_field.SetAccessible(AccessibleCombinedMessageField(self.main_window))
         self.message_field.Bind(wx.EVT_TEXT,       self.on_change_message_field)
         self.message_field.Bind(wx.EVT_TEXT_ENTER, self.on_send_message)
         self.message_field.Bind(wx.EVT_KEY_DOWN,   self._on_message_field_key_down)
@@ -1188,13 +1171,16 @@ class ConversationsPanel(
 
         label = self.main_window.i18n.t("messages").replace("&", "")
         control.InsertColumn(0, label, width=360)
-        accessible = AccessibleMessagesListControl(label)
+        from main_window.combined_chats import whatsapp_conversation_name
+
+        accessible = AccessibleMessagesListControl(label, lambda: whatsapp_conversation_name(self.main_window))
         control.SetAccessible(accessible)
         if hasattr(self, "_messages_list_accessibles"):
             self._messages_list_accessibles[mode] = accessible
         control.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.on_message_activated)
         control.Bind(wx.EVT_LIST_ITEM_SELECTED, self.on_message_selected)
         control.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._on_message_focused)
+        control.Bind(wx.EVT_SET_FOCUS, self._unread_message_list_focused)
         control.Bind(wx.EVT_CONTEXT_MENU, self.on_messages_context_menu)
         control.Bind(wx.EVT_KEY_DOWN, self._on_messages_list_key_down)
         if isinstance(control, CompatListBoxMessagesCtrl):

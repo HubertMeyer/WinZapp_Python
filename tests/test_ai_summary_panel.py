@@ -25,7 +25,7 @@ from ui.conversation_panel.summary_actions import SummaryActionsMixin
 from ui.conversation_panel.summary_voice import SummaryVoiceMixin
 from core.ai_media.summary_voice_choice import VoiceChoice
 
-JID = "5511999990000@s.whatsapp.net"
+JID = "12025550100@s.whatsapp.net"
 GROUP = "120363000000000000@g.us"
 TEXTS = {"ai_summary_left_out": "in {count} left {left_out}",
          "ai_summary_voice_missing": "markers {count}",
@@ -65,6 +65,9 @@ class Menu:
     def Append(self, item_id, label):
         self.labels.append(label)
         return label
+
+    def Bind(self, event_type, handler, item):
+        self.binding = event_type, handler, item
 
 
 class Store:

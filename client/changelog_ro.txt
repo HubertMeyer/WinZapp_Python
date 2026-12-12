@@ -1,5 +1,74 @@
 V3.0.1.0
 
+- Ctrl+Shift+B blochează sau deblochează o persoană în Telegram, iar Persoane blocate din navigarea principală le arată pe toate. Conversațiile lor sunt ascunse și nimic nu se șterge. Boții, necunoscuții și mesajele pot fi raportate moderatorilor Telegram.
+
+- Enter pe un mesaj Telegram îl deschide ca în WhatsApp: linkuri, fotografii, videoclipuri, documente, locații și contacte. Deschide și sondajele, în care poți vota. Linkurile proprii ale Telegram se deschid în WinZapp. WinZapp întreabă înainte să deschidă un link cu adresa ascunsă sau un fișier care pornește un program.
+
+- Într-o conversație Telegram, Ctrl+Shift+A atașează mai multe fișiere deodată, iar Ctrl+V lipește fișiere sau o imagine, cu o singură descriere. Ctrl+. inserează un emoji, Ctrl+Shift+F caută în conversație, iar un răspuns la un mesaj vechi spune la ce răspunde.
+
+- Mesajele Telegram noi sunt citite și apar în notificările Windows după aceleași setări ca în WhatsApp și sunt numărate în titlul ferestrei și pe pictograma din zona de notificare. La o postare într-un canal care nu este deschis se aude doar sunetul. WinZapp anunță când conexiunea cu Telegram se pierde sau revine, iar modul offline se aplică și la Telegram.
+
+- În Telegram se pot selecta mai multe conversații sau mesaje cu aceleași taste ca în WhatsApp, începând cu Ctrl+Spațiu. Acțiunile în masă din meniul contextual și comenzile lor rapide se aplică atunci tuturor.
+
+- O conversație Telegram cu multe mesaje necitite se deschide acolo unde încep ele. Alt+E editează și descrierea unui fișier trimis în Telegram, iar editarea păstrează formatarea. Un fișier trimis în timp ce răspunzi este un răspuns, iar mesajele vocale Telegram nu au limită de durată.
+
+- Când pe ecran este Telegram sau lista comună, o comandă rapidă care nu poate fi folosită acolo spune acest lucru, iar comenzile doar pentru WhatsApp cer să treci mai întâi la WhatsApp. În Telegram, Ctrl+Alt+Shift+M marchează toate conversațiile lui ca citite, după o întrebare.
+
+- În Telegram, Ctrl+N sau butonul Conversație nouă permite și crearea unui grup, alăturarea la un grup sau canal prin link și căutarea grupurilor publice. Meniul contextual al unei conversații conține doar ce ține de ea.
+
+- În Telegram, Membrii grupului și, într-un canal pe care îl administrezi, Administratori și urmăritori deschid o listă de persoane cu căutare. Din ea poți scrie unei persoane, vedea profilul, adăuga un contact sau elimina pe cineva.
+
+- Un text prea lung pentru un singur mesaj Telegram este trimis în mai multe părți. Un mesaj Telegram netrimis începe cu „Trimiterea eșuată”, iar Ctrl+Shift+Y încearcă să îl trimită din nou.
+
+- Rândul unui mesaj Telegram spune cine a reacționat, iar butonul Reacții de sub listă îi arată pe toți. Alt+Shift+E citește reacțiile recente, iar o reacție la mesajul tău este anunțată ca în WhatsApp. Deschiderea unei conversații Telegram o marchează ca citită și pe celelalte dispozitive.
+
+- Alt+Shift+S dezactivează sunetul unei conversații Telegram pentru perioada aleasă sau îi reactivează notificările. Rândurile acestor conversații spun acest lucru, în lista comună pentru ambele servicii.
+
+- Canalele Telegram: Ctrl+Shift+D deschide Informații despre canal. Dacă poți modifica un canal, îi editezi numele, descrierea și reacțiile permise. Alt+Shift+D pe o postare adaugă la informațiile mesajului vizualizările, redirecționările și comentariile.
+
+- Meniul Conturi are WhatsApp lângă Telegram, așa că din meniu poți reveni și la conversațiile WhatsApp.
+
+- Chaturile rapide afișează atribuirile curente și permit alegerea serviciului în lista comună. Telegram acceptă marcaje permanente și temporare pentru mesaje.
+
+- Afișează canalele în lista conversațiilor, în Setări > Interfață > Conversații, include canalele Telegram urmărite în lista obișnuită și în Toate conversațiile. Enter deschide postările canalului. Alt+9 deschide lista canalelor. Opțiunea este activată implicit în profilurile noi. Profilurile existente păstrează opțiunea salvată.
+
+- În listele de conversații și mesaje, Ctrl+Săgeată stânga sau dreapta trece la elementul necitit anterior sau următor. Ctrl+J adaugă sau elimină reacția de apreciere la un mesaj. În Setări > Accesibilitate > Conținut rostit, un sunet scurt poate marca începutul mesajelor necitite. Alt+3 citește în continuare numărul la cerere.
+
+- Numărul de mesaje necitite poate avea un rând propriu chiar deasupra primului mesaj necitit sau poate fi citit împreună cu acel mesaj. Alegerea se face din "Afișează numărul de mesaje necitite pe un rând separat", în Setări > Interfață > Conversații, la fel pentru WhatsApp și Telegram. Alt+3 trece la acel rând sau la acel mesaj. Starea de mesaj fixat sau marcat cu stea se citește împreună cu mesajul.
+
+- Neonize, diagnosticare: când WhatsApp nu reușește de multe ori la rând să decripteze mesajele contului (erori de MAC, de sesiune sau de cheie), WinZapp anunță o dată, cel mult la fiecare șase ore, și sugerează exportul jurnalelor din Setări, Avansate, pentru a fi trimise dezvoltatorului. Anunțul doar informează; nicio sesiune sau cheie nu este ștearsă.
+
+
+- În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+J adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Fiecare mențiune inserată are sub câmpul de mesaj un buton „Eliminați mențiunea”. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
+
+- Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp.
+
+- Mesajele și previzualizările Telegram arată cine a intrat într-un grup, cine a ieșit și ce contact s-a alăturat Telegramului. Informația apare și în lista comună.
+
+- Canalele Telegram au propria listă, ca în WhatsApp: Canale în navigarea principală sau Alt+9. Puteți citi și urmări canale, puteți renunța la urmărire și puteți publica în cele în care aveți acest drept.
+
+- Fiecare rând din lista comună se încheie cu numele serviciului. Dacă ai mai multe conturi, numele contului apare imediat înainte.
+- Când revii la WhatsApp din Telegram sau din lista comună, navigarea principală afișează opțiunile WhatsApp, inclusiv Canale, Comunități și Stare. Într-o conversație WhatsApp deschisă din lista comună, Alt+1 și primul element din navigare revin la Toate conversațiile.
+- Linkurile din mesajele Telegram se deschid cu Tab și Enter, ca în WhatsApp, inclusiv în conversațiile deschise din lista comună. Când ajungi la un singur link, NVDA anunță adresa și rolul său de link. Sub câmpul de mesaj Telegram, ca în WhatsApp, Trimite mesaj apare după ce scrii ceva. Când câmpul este gol, în locul lui este Înregistrați mesajul vocal. Celelalte butoane apar doar când pot fi folosite, iar butoanele de înregistrare sunt chiar lângă câmp. Înregistrarea, adăugarea unui atașament și revenirea nu se repetă în meniul contextual al mesajului. Folosește butoanele sau comenzile lor rapide.
+
+- Navigarea principală din vizualizarea Telegram afișează opțiuni Telegram. Sunetul unui mesaj nou Telegram funcționează și când folosești WhatsApp. Telegram are propriile sunete pentru mesaje: o bulă în conversația deschisă, două în altă conversație și trei când WinZapp este în fundal. Le poți schimba în Setări > Sunete de evenimente.
+
+- WhatsApp și Telegram redau consecutiv mesajele vocale conform setării. Delete funcționează în lista Telegram și în lista comună. Alegerea unei opțiuni de ștergere în Telegram confirmă ștergerea mesajului. Ctrl+Shift+L golește conversația Telegram selectată în lista de conversații, în arhivă sau în lista comună, iar într-o conversație Telegram deschisă golește acea conversație. Mesajele dispar doar pentru tine, iar conversația rămâne în listă. Funcționează acolo unde Telegram permite ștergerea conversației pentru contul tău, dar nu într-un singur subiect al unui grup cu subiecte.
+
+- Ctrl+V pe o conversație din WhatsApp, Telegram sau lista comună lipește textul în câmpul de mesaj ca ciornă. Dacă acel cont e în altă fereastră, treci mai întâi la el. În Telegram, Enter deschide fotografia, iar Spațiu redă sau întrerupe sunetul. Subiectele cu activitate recentă sunt la final. Alt+2 deschide ultimul mesaj din subiectul cel mai recent. Din conversația botului, scurtătura pentru câmpul de mesaj revine la ultimul subiect în care ai scris în sesiunea curentă. Pentru a crea unul, alege Subiect nou și confirmă numele, dacă ai permisiunea. În lista de mesaje a botului, Tab duce la lista Comenzile și butoanele botului când sunt disponibile. Enter execută elementul ales, iar când botul își schimbă butoanele, lista le arată și anunță asta. Comenzile text și răspunsurile pregătite sunt inserate ca ciorne. Butoanele cu o acțiune proprie o declanșează la selectare. Butoanele care caută prin bot scriu în câmpul de mesaj numele lui și căutarea, la fel ca atunci când scrii @, numele botului și un spațiu la începutul unui mesaj. Folosește săgeata jos pentru rezultatele botului, Enter pentru a trimite unul sau Escape pentru a le închide. Butoanele pe care WinZapp nu le acceptă încă apar și ele în listă și spun asta la selectare.
+
+- Lista comună răspunde la schimbările din conversații și actualizează fiecare rând vizibil când este necesar.
+
+- Fiecare rând indică numele conversației și serviciul. Dacă există mai multe conturi, indică și numele contului. La prima deschidere, lista comună primește focalizarea în timp ce Telegram se conectează. Comenzile pentru conversații rapide folosesc contul și serviciul conversației selectate. Pentru o conversație rapidă din altă fereastră, comută mai întâi la contul său.
+
+- Conversațiile fixate apar în partea de sus și își păstrează ordinea în fiecare cont. Pentru a deschide o vizualizare precum stările sau istoricul apelurilor, selectează mai întâi un cont din meniul Conturi.
+
+- Conversațiile conturilor deschise în această fereastră includ un fragment din ultimul mesaj.
+
+- Lista comună de conversații răspunde mai repede. În Telegram, Individuale afișează persoane și Mesajele salvate, iar Doar boți afișează conversațiile cu boți.
+
+- Ctrl+Alt+0 deschide lista comună pentru WhatsApp și Telegram. Fiecare rând indică numele conversației și serviciul. Dacă există mai multe conturi, indică și numele contului. Ctrl+F filtrează lista. Meniul contextual folosește contul conversației selectate. Ctrl+Shift+S salvează atașamentele Telegram cu numele inițial, dacă este disponibil. Formatul fișierului se păstrează.
+
 Această versiune aduce corectări față de 3.0.0.0.
 
 CORECTĂRI

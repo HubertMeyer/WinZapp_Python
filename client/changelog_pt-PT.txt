@@ -1,5 +1,74 @@
 V3.0.1.0
 
+- Ctrl+Shift+B bloqueia ou desbloqueia uma pessoa no Telegram, e Pessoas bloqueadas, na navegação principal, lista todas as que bloqueou. As conversas delas ficam ocultas e nada é apagado. Bots, desconhecidos e mensagens podem ser denunciados aos moderadores do Telegram.
+
+- Enter numa mensagem do Telegram abre-a como no WhatsApp: ligações, fotografias, vídeos, documentos, localizações e contactos. Também abre as sondagens, nas quais pode votar. As ligações do próprio Telegram abrem no WinZapp. O WinZapp pergunta antes de abrir uma ligação com endereço oculto ou um ficheiro que executa um programa.
+
+- Numa conversa do Telegram, Ctrl+Shift+A anexa vários ficheiros de uma vez e Ctrl+V cola ficheiros ou uma imagem, com uma só legenda. Ctrl+. insere um emoji, Ctrl+Shift+F pesquisa na conversa, e uma resposta a uma mensagem antiga diz a que responde.
+
+- As novas mensagens do Telegram são lidas e aparecem nas notificações do Windows conforme as mesmas definições do WhatsApp, e contam no título da janela e no ícone da área de notificação. Uma publicação num canal que não está aberto só reproduz o som. O WinZapp avisa quando a ligação ao Telegram cai ou volta, e o modo offline também se aplica ao Telegram.
+
+- No Telegram é possível selecionar várias conversas ou mensagens com as mesmas teclas do WhatsApp, a começar por Ctrl+Espaço. As ações em massa do menu de contexto e os seus atalhos passam a valer para todas.
+
+- Uma conversa do Telegram com muitas mensagens não lidas abre onde elas começam. Alt+E também edita a legenda de um ficheiro enviado no Telegram, e a edição mantém a formatação. Um ficheiro enviado ao responder é uma resposta, e as mensagens de voz do Telegram não têm limite de duração.
+
+- Com o Telegram ou Todas as conversas no ecrã, um atalho que não pode ser usado aí avisa disso, e os comandos só do WhatsApp pedem para mudar primeiro para o WhatsApp. No Telegram, Ctrl+Alt+Shift+M marca todas as suas conversas como lidas, depois de perguntar.
+
+- No Telegram, Ctrl+N ou o botão Nova conversa também permite criar um grupo, entrar num grupo ou canal por ligação e pesquisar grupos públicos. O menu de contexto de uma conversa só tem o que lhe diz respeito.
+
+- No Telegram, Membros do grupo e, num canal que administra, Administradores e seguidores abrem uma lista de pessoas com pesquisa. Nela pode escrever a uma pessoa, ver o perfil, adicionar um contacto ou remover alguém.
+
+- Um texto demasiado longo para uma mensagem do Telegram é enviado em várias partes. Uma mensagem do Telegram que não foi enviada começa com "Falha ao enviar", e Ctrl+Shift+Y tenta enviá-la de novo.
+
+- A linha de uma mensagem do Telegram diz quem reagiu, e o botão Reações por baixo da lista mostra todos. Alt+Shift+E lê as reações recentes, e uma reação à sua mensagem é anunciada como no WhatsApp. Abrir uma conversa do Telegram marca-a como lida também nos seus outros dispositivos.
+
+- Alt+Shift+S silencia uma conversa do Telegram pelo tempo escolhido ou reativa as suas notificações. As linhas das conversas silenciadas indicam-no; em Todas as conversas, nos dois serviços.
+
+- Canais do Telegram: Ctrl+Shift+D abre Detalhes do canal. Se puder alterar o canal, edita o nome, a descrição e as reações permitidas. Alt+Shift+D numa publicação inclui visualizações, reencaminhamentos e comentários nos detalhes da mensagem.
+
+- O menu Contas tem WhatsApp ao lado de Telegram, por isso também pode voltar às conversas do WhatsApp a partir do menu.
+
+- Os chats de acesso rápido mostram as atribuições atuais e permitem escolher o serviço na lista partilhada. O Telegram suporta marcadores de mensagens permanentes e temporários.
+
+- Mostrar canais na lista de conversas, em Definições > Interface > Conversas, inclui os canais seguidos do Telegram na lista normal e em Todas as conversas. Enter abre as publicações do canal. Alt+9 abre a lista de canais. A opção está ativada por predefinição nos perfis novos. Os perfis existentes mantêm a opção guardada.
+
+- Nas listas de conversas e mensagens, Ctrl+Seta para a esquerda ou direita vai para o item por ler anterior ou seguinte. Ctrl+J alterna a reação de polegar para cima numa mensagem. Em Definições > Acessibilidade > Conteúdo falado, um som curto pode marcar o início das mensagens por ler. Alt+3 continua a ler a contagem a pedido.
+
+- A contagem de mensagens por ler pode ficar numa linha própria logo acima da primeira mensagem por ler ou ser lida juntamente com essa mensagem. Escolhe-se em "Mostrar a contagem de mensagens por ler numa linha separada", em Definições > Interface > Conversas, da mesma forma para WhatsApp e Telegram. Alt+3 vai para essa linha ou para essa mensagem. Os indicadores de mensagem afixada e com estrela são lidos na própria mensagem.
+
+- Neonize, diagnóstico: quando o WhatsApp falha muitas vezes seguidas ao desencriptar mensagens da conta (erros de MAC, de sessão ou de chave), o WinZapp avisa por voz uma vez, no máximo a cada seis horas, e sugere exportar os registos em Definições, Avançadas, para enviar ao programador. O aviso só informa; nenhuma sessão ou chave é apagada.
+
+
+- No Telegram, Ctrl+P afixa ou desafixa a mensagem se tiver permissão e Ctrl+Shift+O reencaminha-a para as Mensagens guardadas. Ctrl+J adiciona ou remove a reação de gosto em ambos os serviços. Num grupo, escreva @ e use seta para baixo para aceder às sugestões, Enter para escolher ou Escape para voltar. Cada menção inserida tem um botão "Remover menção" abaixo do campo de mensagem. Pode adicionar uma legenda antes de enviar um ficheiro. A data da mensagem e um número identificam os ficheiros sem nome. O menu da conversa ativa a tradução automática. Shift+Enter traduz uma mensagem pelo Telegram. O menu da mensagem permite usar o serviço configurado nas definições de IA.
+
+- As mensagens de voz e de áudio apresentam a duração diretamente. Os atalhos de reprodução de áudio do Telegram são os mesmos do WhatsApp.
+
+- As mensagens e a pré-visualização das conversas do Telegram indicam quem entrou ou saiu de um grupo e que contacto aderiu ao Telegram. A informação também aparece na lista conjunta.
+
+- Os canais do Telegram têm uma lista própria, como no WhatsApp: Canais na navegação principal ou Alt+9. Pode ler, seguir e deixar de seguir canais, e publicar naqueles em que tem permissão.
+
+- Cada linha da lista conjunta termina com o nome do serviço. Quando existem várias contas, o nome da conta aparece imediatamente antes.
+- Ao regressar do Telegram ou da lista conjunta ao WhatsApp, a navegação principal apresenta as opções do WhatsApp, incluindo Canais, Comunidades e Estado. Numa conversa do WhatsApp aberta a partir da lista conjunta, Alt+1 e o primeiro item da navegação voltam a Todas as conversas.
+- As ligações das mensagens do Telegram usam Tab e Enter como no WhatsApp, incluindo nas conversas abertas em Todas as conversas. O NVDA anuncia o endereço e a função de ligação ao chegar a uma ligação única. Por baixo do campo de mensagem do Telegram, tal como no WhatsApp, Enviar mensagem aparece depois de escrever algo. Com o campo vazio, Gravar mensagem de voz fica no seu lugar. Os outros botões só aparecem quando podem ser usados, e os botões de gravação ficam mesmo ao lado do campo. Gravar, anexar um ficheiro e voltar não se repetem no menu de contexto da mensagem. Utilize os botões ou os atalhos correspondentes.
+
+- A navegação principal na vista do Telegram apresenta opções do Telegram. O som de uma nova mensagem do Telegram também funciona enquanto usa o WhatsApp. O Telegram tem sons de mensagem próprios: uma bolha na conversa aberta, duas noutra conversa e três quando o WinZapp está em segundo plano. Pode alterá-los em Definições > Sons de eventos.
+
+- O WhatsApp e o Telegram reproduzem mensagens de voz consecutivas de acordo com a definição. Delete funciona na lista do Telegram e na lista partilhada. Escolher uma opção de eliminação no Telegram confirma a eliminação da mensagem. Ctrl+Shift+L limpa a conversa do Telegram selecionada na lista de conversas, no arquivo ou em Todas as conversas e, numa conversa do Telegram aberta, limpa essa conversa. As mensagens desaparecem só para si e a conversa continua na lista. Funciona quando o Telegram permite eliminar a conversa na sua conta, mas não dentro de um único tópico de um grupo com tópicos.
+
+- Ctrl+V numa linha da lista de conversas do WhatsApp, do Telegram ou da lista partilhada cola o texto no campo de mensagem como rascunho. Para uma conta noutra janela, mude primeiro para essa conta. No Telegram, Enter abre a pré-visualização de fotografias e Espaço reproduz ou pausa o áudio. Os tópicos com atividade recente ficam no fim da lista. Alt+2 abre a última mensagem do tópico mais recente. O atalho do campo de mensagem na conversa do bot retoma o último tópico em que escreveu nesta sessão. Para criar um tópico, escolha Novo tópico e confirme o nome, se tiver permissão. Na mensagem do bot, Tab leva à lista Comandos e botões do bot, quando disponível. Enter executa o item escolhido e, quando o bot troca os botões, a lista mostra-os e avisa. Os comandos de texto e as respostas prontas entram como rascunho. Os botões com uma ação própria executam-na quando selecionados. Os botões que pesquisam através do bot escrevem o nome dele e a pesquisa no campo de mensagem, tal como escrever @, o nome do bot e um espaço no início de uma mensagem. Use a seta para baixo para ir aos resultados do bot, Enter para enviar um deles ou Escape para os fechar. Os botões que o WinZapp ainda não suporta também aparecem na lista e indicam-no quando selecionados.
+
+- A lista partilhada acompanha as alterações nas conversas e atualiza cada linha visível quando necessário.
+
+- Cada linha indica o nome da conversa e o serviço. Com várias contas, indica também o nome da conta. Na primeira abertura, a lista partilhada recebe o foco enquanto o Telegram se liga. Os atalhos das conversas rápidas usam a conta e o serviço da conversa selecionada. Para usar uma conversa rápida de outra janela, mude primeiro para a respetiva conta.
+
+- As conversas afixadas aparecem no topo e mantêm a ordem em cada conta. Para abrir uma vista como os estados ou o histórico de chamadas, selecione primeiro uma conta no menu Contas.
+
+- As conversas das contas abertas nesta janela incluem uma pré-visualização da última mensagem.
+
+- A lista partilhada de conversas responde mais depressa. No Telegram, Individuais mostra pessoas e Mensagens guardadas e Só bots mostra conversas com bots.
+
+- Ctrl+Alt+0 abre a lista partilhada de WhatsApp e Telegram. Cada linha indica o nome da conversa e o serviço. Com várias contas, indica também o nome da conta. Ctrl+F filtra a lista. O menu de contexto usa a conta da conversa seleccionada. Ctrl+Shift+S guarda os anexos do Telegram com o nome original, quando disponível. O formato do ficheiro é mantido.
+
 Esta versão traz correções sobre a 3.0.0.0.
 
 CORREÇÕES

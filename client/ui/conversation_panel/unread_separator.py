@@ -3,18 +3,44 @@
 Moved verbatim out of ui/conversations.py. Methods run with ``self`` bound to
 the ConversationsPanel instance, so every attribute set in
 ConversationsPanel.__init__/init_UI is available here.
+
+Settings > Interface > Chats (core.unread_types.unread_count_separate_row)
+picks how the unread count is shown, in WhatsApp as in Telegram. On:
+an "N unread messages" row of its own just above the first unread
+message, handled by the ``*_unread_row*`` methods below. Off: the count starts
+the first unread message's own row. ``_unread_sep_idx`` is that separator row
+in the first case and the first unread message in the second.
 """
 
 import logging
 
 import wx
 
+from core.unread_types import counts_as_unread, show_unread_separator_row, unread_count_label
 from core.utils import first_unread_index
 
 
+def _row_id(message):
+    return (message.get("key") or {}).get("id") if isinstance(message, dict) else None
+
+
+def _unread_index(rows, anchor):
+    if not anchor:
+        return -1
+    return next((index for index, row in enumerate(rows) if _row_id(row) == anchor), -1)
+
+
+def _is_unread_row(message):
+    return isinstance(message, dict) and message.get("_type") == "unread_separator"
+
+
+def _separate_row(panel) -> bool:
+    return show_unread_separator_row(getattr(getattr(panel, "main_window", None), "settings", None))
+
+
 class UnreadSeparatorMixin:
-    """The unread-messages separator row: placing, moving and dismissing it.
-    """
+    """Mark where the unread messages start: a separator row of its own, or
+    the count on the first unread message."""
 
     @staticmethod
     def _should_dismiss_unread_separator(focused_idx: int, sep_idx: int) -> bool:
@@ -39,6 +65,24 @@ class UnreadSeparatorMixin:
         return focused_idx > sep_idx
 
     def _dismiss_unread_separator(self):
+        """Remove the separator row, or clear the label on the first unread
+        message, without moving focus."""
+        index = self._unread_sep_idx
+        if 0 <= index < len(self._sorted_messages) and _is_unread_row(self._sorted_messages[index]):
+            self._dismiss_unread_row()
+            return
+        if index < 0 and _separate_row(self):
+            return
+        self._unread_sep_idx = -1
+        self._sep_anchors_read_position = False
+        self._first_unread_msg_id = None
+        self._first_unread_count = 0
+        if 0 <= index < len(self._sorted_messages):
+            self.messages_list.SetItemText(index, self._render_message_line(self._sorted_messages[index]))
+        if wx.GetApp() is not None:
+            wx.CallAfter(getattr(self, "_update_summary_button", lambda: None))
+
+    def _dismiss_unread_row(self):
         """Remove the unread separator row without stealing focus."""
         if self._unread_sep_idx < 0:
             return
@@ -83,19 +127,15 @@ class UnreadSeparatorMixin:
         return isinstance(msg, dict) and msg.get("_type") in ("unread_separator", "empty_placeholder")
 
     def _recompute_unread_sep_idx(self):
-        """Re-locate the unread separator's row index by scanning
-        ``_sorted_messages`` from scratch, setting ``_unread_sep_idx`` to -1
-        if it isn't present. Call after prepending older history — the
-        separator's row shifts by however many rows were inserted above it,
-        and a plain offset adjustment isn't available in every caller.
-        Duplicated as an identical inline loop in two separate call sites
-        before this existed.
-        """
-        self._unread_sep_idx = -1
-        for idx, msg in enumerate(self._sorted_messages):
-            if self._is_separator(msg):
-                self._unread_sep_idx = idx
-                break
+        """Re-locate the separator row, or else the first unread message, after
+        history or row changes. A separator row on screen always wins, so a
+        list built before the setting changed stays consistent until the next
+        rebuild."""
+        rows = self._sorted_messages
+        index = next((idx for idx, row in enumerate(rows) if _is_unread_row(row)), -1)
+        if index < 0 and not _separate_row(self):
+            index = _unread_index(rows, self._first_unread_msg_id)
+        self._unread_sep_idx = index
 
     def _counts_toward_unread_separator(self, msg: dict) -> bool:
         """Mesmo teste que main.py usa para incrementar o unreadCount do chat.
@@ -132,6 +172,36 @@ class UnreadSeparatorMixin:
         return is_countable_message(msg)
 
     def _update_unread_separator_for_incoming(self, msg: dict) -> None:
+        """Update the unread label immediately before appending the message."""
+        if _separate_row(self):
+            self._update_unread_row_for_incoming(msg)
+            return
+        msg_id = _row_id(msg)
+        if not msg_id:
+            return
+
+        self._unread_sep_marked_read = False
+        previous = self._unread_sep_idx
+        rows = self._sorted_messages
+        existing = (0 <= previous < len(rows)
+                    and _row_id(rows[previous]) == self._first_unread_msg_id)
+        if not existing or self._sep_anchors_read_position:
+            self._unread_sep_idx = len(rows)
+            self._sep_anchors_read_position = False
+            self._first_unread_msg_id = msg_id
+            self._first_unread_count = 1
+        else:
+            self._first_unread_count = max(1, self._first_unread_count) + 1
+        if existing:
+            self.messages_list.SetItemText(previous, self._render_message_line(rows[previous]))
+
+        cache = getattr(self, "_messages_signature_cache", None)
+        if isinstance(cache, tuple) and len(cache) == 4:
+            self._messages_signature_cache = (
+                cache[0], self._first_unread_msg_id, cache[2], cache[3]
+            )
+
+    def _update_unread_row_for_incoming(self, msg: dict) -> None:
         """Insere, move ou incrementa o separador para *msg*, que o chamador
         acrescenta à cauda logo em seguida.
 
@@ -248,7 +318,44 @@ class UnreadSeparatorMixin:
                 return mid
         return None
 
+    def _update_unread_before_deleting(self, indices):
+        """Keep the label on a surviving unread message when rows go away."""
+        anchor = self._unread_sep_idx
+        rows = self._sorted_messages
+        # A separator row keeps its count, as it always did.
+        if not 0 <= anchor < len(rows) or _is_unread_row(rows[anchor]):
+            return False
+        unread_deletions = {index for index in indices
+                            if index >= anchor and counts_as_unread(rows[index])}
+        if not unread_deletions:
+            return False
+        self._first_unread_count = max(0, self._first_unread_count - len(unread_deletions))
+        if not self._first_unread_count:
+            self._first_unread_msg_id = None
+        elif anchor in indices:
+            self._first_unread_msg_id = next(
+                (_row_id(row) for index, row in enumerate(rows[anchor:], start=anchor)
+                 if index not in unread_deletions and counts_as_unread(row)), None,
+            )
+        return True
+
     def _place_unread_separator_for_rebuild(self, displayable: list) -> list:
+        """Locate the first unread message inside the real message rows."""
+        if _separate_row(self):
+            return self._place_unread_row_for_rebuild(displayable)
+        unread_count = self._pending_open_unread
+        self._pending_open_unread = 0
+        first = first_unread_index(displayable, unread_count)
+        if first >= 0:
+            self._first_unread_msg_id = _row_id(displayable[first])
+            self._first_unread_count = unread_count
+            self._sep_anchors_read_position = False
+            self._unread_sep_marked_read = False
+
+        self._unread_sep_idx = _unread_index(displayable, self._first_unread_msg_id)
+        return displayable
+
+    def _place_unread_row_for_rebuild(self, displayable: list) -> list:
         """Devolve *displayable* com o separador de não lidas na posição certa.
 
         Dois casos, e confundi-los é metade do bug do separador:
@@ -300,7 +407,4 @@ class UnreadSeparatorMixin:
         return displayable
 
     def _render_separator(self, count: int) -> str:
-        i18n = self.main_window.i18n
-        if count == 1:
-            return i18n.t("unread_sep_singular")
-        return i18n.t("unread_sep_plural").format(count=count)
+        return unread_count_label(count, self.main_window.i18n.t)

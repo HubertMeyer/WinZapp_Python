@@ -25,6 +25,7 @@ from core.commerce import (
     message_label as commerce_message_label,
 )
 from core.quote_recovery import RECOVERED_FROM_QUOTE
+from core.unread_types import unread_boundary_tone, unread_count_separate_row
 from core.profile_names import freshest_profile_name
 from core.message_sender_labels import (
     hide_unnamed_sender_numbers_enabled, message_sender_label, quoted_sender_label,
@@ -236,13 +237,8 @@ class MessageRenderingMixin:
             is_ptt = is_voice_message(msg)
             vm_mode = (self.main_window.settings.get("user_interface", {}) if hasattr(self, "main_window") and self.main_window and hasattr(self.main_window, "settings") else {}).get("voice_message_mode", "voice_message")
             lbl = i18n.t("message_type_voice_message") if (vm_mode == "voice_message" and is_ptt) else i18n.t("message_type_audio")
-            # Unknown duration (e.g. a non-.wav file sent via the attachment
-            # picker — see _probe_audio_duration()): omit the clause entirely
-            # rather than read "duração: " with nothing after the colon.
-            line = f"{lbl}, {i18n.t('duration')}: {dur}" if dur else lbl
-            # A transcription the user asked to have in the line (Alt+Shift+N,
-            # or Enter when it is set to transcribe): "…, duração: 0:12,
-            # transcrição: texto".
+            line = " ".join(filter(None, (lbl, dur)))
+            # Append a transcription the user explicitly asked to see.
             written = stored_transcription.inline_row_text(
                 msg, stored_transcription.selection_from_settings(
                     getattr(self.main_window, "settings", None)))
@@ -1264,7 +1260,7 @@ class MessageRenderingMixin:
                                    self.main_window.settings)))]
         is_forwarded = not self._is_system_event(msg) and self._is_message_forwarded(msg)
         if msg.get("pinInChat") and pin_marker:
-            pieces[0] = f"📌 {i18n.t('message_pinned')}, {pieces[0]}"
+            pieces[0] = f"{i18n.t('message_pinned')}, {pieces[0]}"
         # Settings > User interface > "Announce 'Starred' at the start of the
         # message" (default off): off keeps the word as a trailing clause
         # below, like "Edited". On moves it to the front, before the sender.
@@ -1355,6 +1351,12 @@ class MessageRenderingMixin:
             )
 
         line = " ".join(pieces)
+        # The unread count starts this row only when it has no row of its own.
+        settings = getattr(self.main_window, "settings", None)
+        if (msg_id and msg_id == getattr(self, "_first_unread_msg_id", None)
+                and not unread_boundary_tone(settings) and not unread_count_separate_row(settings)):
+            count = max(1, self._first_unread_count)
+            line = f"{self._render_separator(count)}, {line}"
         is_selected = bool(msg_id) and msg_id in getattr(self, "selected_messages", ())
         position = self.main_window.settings.get("user_interface", {}).get(
             "selected_announcement_position", "end"

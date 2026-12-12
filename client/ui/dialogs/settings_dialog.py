@@ -846,6 +846,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._speech_page, label=i18n.t("speech_announce_pinned_label")
         )
         speech_sizer.Add(self._announce_pinned_check, 0, wx.ALL, 8)
+        self._unread_boundary_tone_check = wx.CheckBox(
+            self._speech_page, label=i18n.t("speech_unread_boundary_tone"))
+        speech_sizer.Add(self._unread_boundary_tone_check, 0, wx.ALL, 8)
 
         self._announce_group_multiple_check = wx.CheckBox(
             self._speech_page, label=i18n.t("speech_announce_group_multiple_label")
@@ -2966,7 +2969,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             ))
             self._show_channels_cb.SetValue(
                 self.main_window.settings.get("user_interface", {}).get(
-                    "show_channels_in_chat_list", False
+                    "show_channels_in_chat_list", True
                 ) is True
             )
 
@@ -2982,6 +2985,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._announce_typing_check.SetValue(speech.get("announce_typing", True))
             self._announce_recording_check.SetValue(speech.get("announce_recording", True))
             self._announce_pinned_check.SetValue(speech.get("announce_pinned_messages", True))
+            self._unread_boundary_tone_check.SetValue(speech.get("unread_boundary_tone", False))
             self._announce_group_multiple_check.SetValue(
                 speech.get("announce_group_multiple_activity", True)
             )
@@ -4243,7 +4247,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
         """Validate, save, and apply all settings. Returns True on success."""
         # Set where their options are read; a window never opened changed nothing.
         channels_changed = unsaved_mark_changed = sender_numbers_changed = False
-        unread_position_changed = False
+        unread_position_changed = unread_row_changed = False
         self_reference_changed = vm_mode_changed = False
         if ready(self, "general") and self._global_hotkey_changed():
             # A new global hotkey is checked against every shortcut, which
@@ -4304,6 +4308,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
                 else "message_field"
             )
             self.main_window.settings.setdefault("user_interface", {})["focus_on_open"] = focus_on_open
+            # Read before the save below, like unread_position_changed.
+            unread_row_changed = self.main_window.settings.get("user_interface", {}).get(
+                "unread_count_separate_row", False) != self._unread_count_separate_row_cb.GetValue()
             self._save_open_position_options()
             self._save_bookmark_removal_options()
 
@@ -4536,6 +4543,10 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._typing_feedback.apply(self.main_window.settings)
         if ready(self, "speech"):
             # Spoken content: typing/recording announcements
+            previous_unread_tone = self.main_window.settings.get("speech_content", {}).get("unread_boundary_tone", False)
+            unread_tone = self._unread_boundary_tone_check.GetValue()
+            unread_row_changed |= previous_unread_tone != unread_tone
+            self.main_window.settings.setdefault("speech_content", {})["unread_boundary_tone"] = unread_tone
             self.main_window.settings.setdefault("speech_content", {})[
                 "announce_typing"
             ] = self._announce_typing_check.GetValue()
@@ -4847,6 +4858,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             listbox_count_changed = new_show_listbox_count != old_show_listbox_count
             if cp is not None and (message_list_mode_changed or listbox_count_changed):
                 cp.apply_message_list_mode(new_message_list_mode)
+            telegram = getattr(self.main_window, "telegram_panel", None)
+            if telegram is not None and (message_list_mode_changed or listbox_count_changed):
+                telegram.apply_message_list_mode(new_message_list_mode)
         # Show or remove the typing row at once if "show typing row" changed;
         # a no-op otherwise (it only writes when the row's text changes).
         if cp is not None and hasattr(cp, "refresh_typing_row"):
@@ -4865,8 +4879,21 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
                 cp.populate_messages(preserve_focus=True)
             self.main_window._chats_ui_fp = None
             self.main_window.add_chats_to_ui()
-        if sender_numbers_changed and not (self_reference_changed or vm_mode_changed or unsaved_mark_changed
-                                           or channels_changed or unread_position_changed):
+        if channels_changed:
+            telegram = getattr(self.main_window, "telegram_panel", None)
+            if telegram is not None:
+                telegram._schedule_chat_refresh()
+            combined = getattr(self.main_window, "combined_chats_panel", None)
+            if combined is not None:
+                combined.directory_changed()
+        if unread_row_changed:
+            # The open Telegram chat redraws at once, like WhatsApp's below.
+            telegram = getattr(self.main_window, "telegram_panel", None)
+            if getattr(telegram, "_current_chat", None) is not None:
+                telegram._refresh_messages()
+        if (sender_numbers_changed or unread_row_changed) and not (
+                self_reference_changed or vm_mode_changed or unsaved_mark_changed
+                or channels_changed or unread_position_changed):
             if cp is not None and getattr(cp, "conversation", None) is not None:
                 cp.populate_messages(preserve_focus=True)
         if self_reference_changed or vm_mode_changed:
@@ -5270,6 +5297,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._announce_typing_check.SetLabel(i18n.t("speech_announce_typing_label"))
             self._announce_recording_check.SetLabel(i18n.t("speech_announce_recording_label"))
             self._announce_pinned_check.SetLabel(i18n.t("speech_announce_pinned_label"))
+            self._unread_boundary_tone_check.SetLabel(i18n.t("speech_unread_boundary_tone"))
             self._announce_group_multiple_check.SetLabel(
                 i18n.t("speech_announce_group_multiple_label")
             )

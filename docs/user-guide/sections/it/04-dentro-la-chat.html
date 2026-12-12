@@ -1,4 +1,5 @@
 <!--nav: 📨 Inside a chat-->
+<p>Negli elenchi di chat e messaggi, Ctrl+Freccia sinistra o destra passa all’elemento non letto precedente o successivo. Ctrl+J attiva o rimuove il pollice in su su un messaggio. In Impostazioni &gt; Accessibilità &gt; Contenuto vocale, un suono breve può indicare l’inizio dei messaggi non letti. Alt+3 legge ancora il conteggio su richiesta.</p>
 <p class="lead">When you open a chat you get the message list and the message field. Each message is a row that the screen reader reads with sender, content and state.</p>
 
 <h3>Send messages</h3>
@@ -68,8 +69,10 @@
 
 <h3>Bookmarks</h3>
 <p>Bookmarks are positions you create on messages to come back to later. With the message focused, Ctrl+0 to Ctrl+9 creates a bookmark (or, if that number already exists, goes to it); Ctrl+Shift+0 to 9 removes it. Alt+Shift+0 to 9 creates temporary bookmarks, deleted when you leave the chat; Ctrl+Alt+Shift+0 to 9 removes the temporary ones. In Settings &gt; Interface &gt; Chats, "Rimuovi automaticamente i segnalibri permanenti dopo il primo utilizzo" and "Rimuovi automaticamente i segnalibri temporanei dopo il primo utilizzo" make jumping to a bookmark remove it right away, so the same key creates a new bookmark next time.</p>
+<p>I segnalibri dei messaggi funzionano anche in Telegram e mantengono l’argomento del messaggio. Nell’elenco condiviso, Ctrl più un numero torna a un segnalibro esistente nel servizio della riga selezionata. Metti a fuoco un messaggio per creare un segnalibro. Quelli temporanei scadono quando esci dalla chat o dall’argomento.</p>
 <h3>Quick chats</h3>
 <p>With a chat focused in a chat list or open, press Ctrl+Alt+Shift+F1 to F10 to assign it to a quick slot. Ctrl+Shift+the same function key opens it from anywhere in the main window. F1 to F9 are slots 1 to 9; F10 is slot 0. Assignments are separate for each account and persist after restart. You can change these shortcuts in Settings, User Interface, Keyboard shortcuts, or assign a chat from its context menu. Protected chats cannot be assigned.</p>
+<p>Nell’elenco delle chat, apri il menu contestuale e scegli Chat rapide. Ogni numero mostra la chat assegnata oppure indica che è libero. Invio assegna la chat selezionata e sostituisce l’assegnazione precedente. Nell’elenco condiviso, la scorciatoia di apertura mostra le chat disponibili di WhatsApp e Telegram. Usa le frecce e premi Invio. Nella vista di ciascun servizio la chat si apre direttamente.</p>
 
 <h3>Search in the chat</h3>
 <p>Ctrl+Shift+F opens the search. F3 goes to the next result and Shift+F3 to the previous one, from anywhere in the open chat; focus follows the result and the screen reader announces the position. The "Previous result" and "Next result" buttons also work, and inside the search field Enter and Shift+Enter do the same.</p>
@@ -140,3 +143,4 @@
 
 <h3>Traduzione offline e servizi di traduzione</h3>
 <p>Traduzione dei messaggi: oltre ai tuoi fornitori di IA online, "Fornitore" nelle impostazioni di traduzione offre "Modello offline su questo computer" (dodici modelli, SMaLL-100, M2M-100, mBART-50, NLLB-200 e MADLAD-400 in varie dimensioni, scaricati con "Scarica il modello" ed eseguiti sul processore o sulla scheda grafica; il testo non lascia mai il computer, quindi non c'è domanda di consenso né limite giornaliero), i servizi di traduzione LibreTranslate, DeepL, Google Cloud Translation, Microsoft Translator (con la regione della risorsa) e Google Translate, e Ollama e LM Studio come fornitori locali. Con il modello offline la lingua di origine viene rilevata o scelta.</p>
+<p>Con l’opzione attiva, Alt+3 porta alla riga con il numero di messaggi non letti, subito sopra il primo messaggio non letto, e la legge. Se disattivi "Mostra il numero di messaggi non letti in una riga extra" in Impostazioni &gt; Interfaccia &gt; Chat, WinZapp legge il conteggio insieme al primo messaggio non letto e Alt+3 porta a quel messaggio. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.</p>

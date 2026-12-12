@@ -8,6 +8,7 @@ import unicodedata
 import requests
 from cryptography.fernet import Fernet
 from core.link_preview import decode_html_entities
+from core.listed_chats import DEFAULT_SHOW_CHANNELS
 from core.reaction_shortcuts import DEFAULT_QUICK_REACTIONS
 
 
@@ -1190,6 +1191,7 @@ DEFAULT_SETTINGS = {
         "page_jump_size": 15,
         "focus_on_open": "message_field",
         "message_list_open_position": "unread_or_last",
+        "unread_count_separate_row": False,
         "remove_bookmarks_after_use": False,
         "remove_temp_bookmarks_after_use": False,
         "voice_record_focus": "send",
@@ -1216,7 +1218,7 @@ DEFAULT_SETTINGS = {
         # opens the community's own chat, as before.
         "open_communities_in_panel": True,
         "keep_pinned_chat_order": False,
-        "show_channels_in_chat_list": False,
+        "show_channels_in_chat_list": DEFAULT_SHOW_CHANNELS,
         # What happens to what was typed and not sent when the conversation
         # is left: one draft per conversation, like WhatsApp Web
         # (core/message_drafts.py MODES).
@@ -1394,6 +1396,7 @@ DEFAULT_SETTINGS = {
         "announce_recording": True,
         # "Pinned messages in this chat: N" when a chat opens (issue #848).
         "announce_pinned_messages": True,
+        "unread_boundary_tone": False,
         # Groups: name everyone typing/recording at once; off = the old
         # one-participant preview, speech and Alt+T.
         "announce_group_multiple_activity": True,

@@ -1,5 +1,74 @@
 V3.0.1.0
 
+- Ctrl+Shift+B Telegram'da bir kişiyi engeller veya engelini kaldırır, ana gezinmedeki Engellenen kişiler engellediğiniz herkesi listeler. Sohbetleri gizlenir, hiçbir şey silinmez. Botlar, yabancılar ve mesajlar Telegram moderatörlerine bildirilebilir.
+
+- Bir Telegram mesajında Enter onu WhatsApp'taki gibi açar: bağlantılar, fotoğraflar, videolar, belgeler, konumlar ve kişiler. Oy verebileceğiniz anketleri de açar. Telegram'ın kendi bağlantıları WinZapp'ta açılır. WinZapp, adresi gizlenmiş bir bağlantıyı veya program çalıştıran bir dosyayı açmadan önce sorar.
+
+- Bir Telegram sohbetinde Ctrl+Shift+A aynı anda birden çok dosya ekler, Ctrl+V dosyaları veya bir resmi tek açıklamayla yapıştırır. Ctrl+. emoji ekler, Ctrl+Shift+F sohbette arar, eski bir mesaja verilen yanıt neyi yanıtladığını söyler.
+
+- Yeni Telegram mesajları WhatsApp ile aynı ayarlara göre okunur ve Windows bildirimlerinde gösterilir; pencere başlığında ve bildirim alanı simgesinde de sayılır. Açık olmayan bir kanaldaki gönderide yalnızca ses duyulur. WinZapp, Telegram bağlantısı koptuğunda ve geri geldiğinde haber verir, çevrimdışı mod Telegram'ı da kapsar.
+
+- Telegram'da birden çok sohbet veya mesaj, Ctrl+Boşluk ile başlayarak WhatsApp'taki tuşlarla seçilebilir. Bağlam menüsündeki toplu işlemler ve kısayolları o zaman hepsine uygulanır.
+
+- Çok sayıda okunmamış mesajı olan Telegram sohbeti, bunların başladığı yerde açılır. Alt+E, Telegram'da gönderdiğiniz dosyanın açıklamasını da düzenler ve düzenleme biçimlendirmeyi korur. Yanıtlarken gönderilen dosya yanıt olur, Telegram sesli mesajlarında süre sınırı yoktur.
+
+- Ekranda Telegram veya Tüm sohbetler varken orada kullanılamayan bir kısayol bunu söyler, yalnızca WhatsApp'a ait komutlar ise önce WhatsApp'a geçmenizi ister. Telegram'da Ctrl+Alt+Shift+M, sorduktan sonra tüm sohbetlerini okundu olarak işaretler.
+
+- Telegram'da Ctrl+N veya Yeni sohbet düğmesiyle grup oluşturabilir, bir gruba veya kanala bağlantıyla katılabilir ve herkese açık grupları arayabilirsiniz. Sohbetin bağlam menüsünde yalnızca o sohbetle ilgili komutlar bulunur.
+
+- Telegram'da Grup üyeleri ve yönettiğiniz bir kanalda Yöneticiler ve takipçiler, arama yapılabilen bir kişi listesi açar. Buradan birine yazabilir, profilini görebilir, kişi ekleyebilir veya birini çıkarabilirsiniz.
+
+- Tek bir Telegram mesajı için fazla uzun olan metin parçalar hâlinde gönderilir. Gönderilemeyen Telegram mesajı "Gönderilemedi" ile başlar, Ctrl+Shift+Y onu yeniden göndermeyi dener.
+
+- Telegram mesaj satırı kimlerin tepki verdiğini söyler, listenin altındaki Tepkiler düğmesi hepsini gösterir. Alt+Shift+E son tepkileri okur, mesajınıza verilen tepki WhatsApp'taki gibi duyurulur. Bir Telegram sohbetini açmak onu diğer cihazlarınızda da okundu olarak işaretler.
+
+- Alt+Shift+S bir Telegram sohbetini seçtiğiniz süre için sessize alır veya bildirimlerini yeniden açar. Sessize alınan sohbetlerin satırları bunu belirtir; Tüm sohbetler listesinde her iki hizmet için de geçerlidir.
+
+- Telegram kanalları: Ctrl+Shift+D Kanal bilgisi penceresini açar. Kanalı değiştirme yetkiniz varsa adını, açıklamasını ve izin verilen tepkileri düzenleyebilirsiniz. Bir gönderide Alt+Shift+D görüntülenme, iletme ve yorum sayılarını da gösterir.
+
+- Hesaplar menüsünde Telegram'ın yanında WhatsApp da vardır; böylece menüden WhatsApp sohbetlerinize de dönebilirsiniz.
+
+- Hızlı sohbetler mevcut atamaları gösterir ve ortak listede hizmet seçimi sunar. Telegram kalıcı ve geçici mesaj yer imlerini destekler.
+
+- Ayarlar > Arayüz > Sohbetler içindeki Kanalları sohbet listesinde göster seçeneği, takip edilen Telegram kanallarını normal sohbet listesinde ve Tüm sohbetler içinde gösterir. Enter kanal gönderilerini, Alt+9 kanal listesini açar. Bu seçenek yeni profillerde varsayılan olarak açıktır. Mevcut profillerde kayıtlı seçim korunur.
+
+- Sohbet ve mesaj listelerinde Ctrl+Sol veya Sağ Ok önceki veya sonraki okunmamış öğeye gider. Ctrl+J bir mesaja beğeni ekler veya kaldırır. Ayarlar > Erişilebilirlik > Seslendirilen içerik bölümünde kısa bir ses okunmamış mesajların başlangıcını belirtebilir. Alt+3 istendiğinde sayıyı okumaya devam eder.
+
+- Okunmamış mesaj sayısı ilk okunmamış mesajın hemen üstünde ayrı bir satırda gösterilebilir veya o mesajla birlikte okunabilir. Bu, Ayarlar > Arayüz > Sohbetler içindeki "Okunmamış mesaj sayısını ayrı bir satırda göster" seçeneğiyle belirlenir; WhatsApp ve Telegram için aynıdır. Alt+3 bu satıra veya bu mesaja gider. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.
+
+- Neonize, tanılama: WhatsApp hesaptaki mesajların şifresini art arda çok kez çözemediğinde (MAC, oturum veya anahtar hataları), WinZapp bunu en fazla altı saatte bir olmak üzere bir kez bildirir ve günlükleri Ayarlar, Gelişmiş bölümünden dışa aktarıp geliştiriciye göndermenizi önerir. Bildirim yalnızca bilgi verir; hiçbir oturum veya anahtar silinmez.
+
+
+- Telegram’da Ctrl+P yetkiniz varsa mesajı sabitler veya sabitlemeyi kaldırır, Ctrl+Shift+O Kaydedilen Mesajlar’a iletir. Ctrl+J iki hizmette de beğeni tepkisini ekler veya kaldırır. Grupta @ yazıp Aşağı Ok ile önerilere geçin, Enter ile seçin veya Escape ile dönün. Eklenen her bahsetme için mesaj alanının altında "Bahsetmeyi kaldır" düğmesi bulunur. Dosyayı göndermeden önce açıklama ekleyebilirsiniz. İsimsiz dosyalara mesaj tarihi ve dosya numarası verilir. Sohbet menüsünden otomatik çeviriyi açabilirsiniz. Shift+Enter tek bir mesajı Telegram ile çevirir. Mesaj menüsünden yapay zekâ ayarlarında seçili hizmeti de kullanabilirsiniz.
+
+- Sesli mesajlar ve ses dosyaları süreyi doğrudan gösterir. Telegram’da ses dinleme kısayolları WhatsApp ile aynıdır.
+
+- Telegram mesajları ve sohbet önizlemeleri, gruba kimin katıldığını veya gruptan kimin ayrıldığını ve hangi kişinin Telegram’a katıldığını gösterir. Bu bilgiler ortak sohbet listesinde de görünür.
+
+- Telegram kanallarının WhatsApp'taki gibi kendi listesi var: ana gezinmede Kanallar veya Alt+9. Kanalları okuyabilir, takip edebilir, takibi bırakabilir ve yetkiniz olan kanallarda paylaşım yapabilirsiniz.
+
+- Ortak listedeki her satır hizmetin adıyla biter. Birden fazla hesap varsa hesap adı hemen önce gelir.
+- Telegram’dan veya ortak listeden WhatsApp’a döndüğünüzde ana gezinmede Kanallar, Topluluklar ve Durumlar dahil WhatsApp seçenekleri görünür. Ortak listeden açılan bir WhatsApp sohbetinde Alt+1 ve ilk gezinme öğesi Tüm sohbetler listesine döner.
+- Telegram mesajlarındaki bağlantılar, WhatsApp'taki gibi Tab ve Enter ile açılır. Bu, ortak listeden açılan sohbetlerde de çalışır. Tek bir bağlantıya geçtiğinizde NVDA adresi ve bağlantı rolünü okur. Telegram mesaj alanının altında, WhatsApp'taki gibi, Mesaj gönder düğmesi bir şey yazdığınızda görünür. Alan boşken onun yerinde Sesli mesaj kaydet bulunur. Diğer düğmeler yalnızca kullanılabildiklerinde görünür ve kayıt düğmeleri alanın hemen yanındadır. Kayıt, dosya ekleme ve geri dönme, mesajın bağlam menüsünde tekrarlanmaz. Bunların düğmelerini veya kısayollarını kullanın.
+
+- Telegram görünümünde ana gezinme Telegram seçeneklerini gösterir. Yeni Telegram mesajının sesi WhatsApp kullanırken de çalışır. Telegram'ın kendi mesaj sesleri vardır: açık sohbette bir kabarcık, başka bir sohbette iki, WinZapp arka plandayken üç. Bunları Ayarlar > Olay sesleri bölümünden değiştirebilirsiniz.
+
+- WhatsApp ve Telegram sesli mesajları ayara göre sırasıyla çalar. Delete, Telegram sohbet listesinde ve ortak listede çalışır. Telegram'da silme seçeneğini belirlemek mesajın silinmesini onaylar. Ctrl+Shift+L, Telegram sohbet listesinde, arşivde veya ortak listede seçili sohbeti temizler; açık bir Telegram sohbetinde ise o sohbeti temizler. Mesajlar yalnızca sizin için silinir ve sohbet listede kalır. Telegram'ın hesabınız için sohbeti silmeye izin verdiği yerlerde çalışır, ancak konuları olan bir grubun tek bir konusunda çalışmaz.
+
+- WhatsApp, Telegram veya ortak listedeki bir sohbette Ctrl+V, panodaki metni mesaj alanına taslak olarak yapıştırır. Hesap başka bir penceredeyse önce o hesaba geçin. Telegram’da Enter fotoğrafı önizler, Boşluk sesi oynatır veya duraklatır. En son etkin olan konular listenin sonundadır. Alt+2 en güncel konudaki son mesajı açar. Bot sohbetinde yazma alanı kısayolu bu oturumda yazdığınız son konuya döner. İzin varsa Yeni konu seçeneğini seçin ve konunun adını onaylayın. Bir bot mesajında Tab, varsa Bot komutları ve düğmeleri listesine gider. Enter seçilen öğeyi çalıştırır; bot düğmelerini değiştirdiğinde liste yenilerini gösterir ve bunu söyler. Metin komutları ve hazır yanıtlar taslak olarak eklenir. Kendi eylemi olan düğmeler seçildiğinde o eylemi gerçekleştirir. Bot üzerinden arama yapan düğmeler, botun adını ve aramayı mesaj alanına yazar. Mesajın başına @, bot adı ve bir boşluk yazmak da aynı işi görür. Botun sonuçlarına Aşağı Ok ile geçin, birini Enter ile gönderin veya listeyi Escape ile kapatın. WinZapp'ın henüz desteklemediği düğmeler de listede yer alır ve seçildiğinde bunu söyler.
+
+- Ortak liste sohbet değişikliklerine yanıt verir ve gerektiğinde ilgili görünür satırları yeniden çizer.
+
+- Her satır sohbetin adını ve hizmeti belirtir. Birden çok hesap varsa hesap adı da belirtilir. Ortak liste ilk açılışta Telegram bağlanırken odağı alır. Hızlı sohbet kısayolları seçili sohbetin hesabını ve hizmetini kullanır. Başka bir penceredeki hızlı sohbeti kullanmak için önce onun hesabına geçin.
+
+- Sabitlenen sohbetler en üstte görünür ve her hesabın kendi sırasını korur. Durum güncellemeleri veya arama geçmişi gibi bir görünümü açmak için önce Hesaplar menüsünden bir hesap seçin.
+
+- Bu pencerede açık olan hesaplardaki sohbetler son mesajın önizlemesini içerir.
+
+- Ortak sohbet listesi daha hızlı tepki verir. Telegram'da Bireysel filtresi kişileri ve Kayıtlı Mesajları, Yalnızca botlar filtresi bot sohbetlerini gösterir.
+
+- Ctrl+Alt+0 ortak WhatsApp ve Telegram listesini açar. Her satır sohbetin adını ve hizmeti belirtir. Birden çok hesap varsa hesap adı da belirtilir. Ctrl+F listeyi filtreler. Bağlam menüsü seçilen sohbetin hesabını kullanır. Ctrl+Shift+S Telegram ekini varsa özgün adıyla kaydeder. Dosya biçimi korunur.
+
 Bu sürüm 3.0.0.0 üzerine düzeltmeler getirir.
 
 DÜZELTMELER

@@ -1,10 +1,12 @@
 """Settings > Conversations: where the messages list lands when a conversation
-opens (core/reading_position.py), next to "focus_on_open", and bookmarks that
-remove themselves after the first use (core/bookmark_settings.py)."""
+opens (core/reading_position.py), next to "focus_on_open", whether the unread
+count is a row of its own (core/unread_types.py), and bookmarks that remove
+themselves after the first use (core/bookmark_settings.py)."""
 
 import wx
 
 from core import reading_position
+from core.unread_types import unread_count_separate_row
 
 _POSITION_KEYS = ("ui_message_list_open_position_unread_or_last",
                   "ui_message_list_open_position_last_focused",
@@ -23,6 +25,11 @@ class ReadingPositionOptionsMixin:
             style=wx.RA_SPECIFY_COLS,
         )
         sizer.Add(self._open_position_radio, 0, wx.EXPAND | wx.ALL, 8)
+        # WhatsApp and Telegram alike; off attaches the count to the first
+        # unread message.
+        self._unread_count_separate_row_cb = wx.CheckBox(
+            parent, label=i18n.t("ui_unread_count_separate_row"))
+        sizer.Add(self._unread_count_separate_row_cb, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
     def _build_bookmark_removal_options(self, parent, sizer):
         i18n = self.main_window.i18n
@@ -43,6 +50,7 @@ class ReadingPositionOptionsMixin:
         if mode not in reading_position.MODES:
             mode = reading_position.DEFAULT
         self._open_position_radio.SetSelection(reading_position.MODES.index(mode))
+        self._unread_count_separate_row_cb.SetValue(unread_count_separate_row(self.main_window.settings))
 
     def _load_bookmark_removal_options(self):
         ui = self.main_window.settings.get("user_interface", {})
@@ -55,8 +63,9 @@ class ReadingPositionOptionsMixin:
         index = self._open_position_radio.GetSelection()
         modes = reading_position.MODES
         mode = modes[index] if 0 <= index < len(modes) else reading_position.DEFAULT
-        self.main_window.settings.setdefault("user_interface", {})[
-            "message_list_open_position"] = mode
+        ui = self.main_window.settings.setdefault("user_interface", {})
+        ui["message_list_open_position"] = mode
+        ui["unread_count_separate_row"] = self._unread_count_separate_row_cb.GetValue()
 
     def _save_bookmark_removal_options(self):
         ui = self.main_window.settings.setdefault("user_interface", {})
@@ -69,6 +78,7 @@ class ReadingPositionOptionsMixin:
         self._open_position_radio.SetLabel(i18n.t("ui_message_list_open_position_label"))
         for index, key in enumerate(_POSITION_KEYS):
             self._open_position_radio.SetItemLabel(index, i18n.t(key))
+        self._unread_count_separate_row_cb.SetLabel(i18n.t("ui_unread_count_separate_row"))
 
     def _relabel_bookmark_removal_options(self):
         i18n = self.main_window.i18n

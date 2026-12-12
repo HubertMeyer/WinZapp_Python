@@ -1,4 +1,5 @@
 <!--nav: 📨 Dentro de un chat-->
+<p>En las listas de chats y mensajes, Ctrl+Flecha izquierda o derecha va al elemento no leído anterior o siguiente. Ctrl+J alterna la reacción de pulgar arriba en un mensaje. En Configuración &gt; Accesibilidad &gt; Contenido hablado, un sonido corto puede marcar el inicio de los mensajes no leídos. Alt+3 sigue leyendo el número cuando se solicita.</p>
 <p class="lead">Al abrir un chat obtienes la lista de mensajes y el campo de mensaje. Cada mensaje es una fila que el lector de pantalla lee con remitente, contenido y estado.</p>
 
 <h3>Enviar mensajes</h3>
@@ -68,8 +69,10 @@
 
 <h3>Marcadores</h3>
 <p>Los marcadores son posiciones que creas en los mensajes para volver a ellos más tarde. Con el mensaje con el foco, Ctrl+0 a Ctrl+9 crea un marcador (o, si ese número ya existe, va a él); Ctrl+Shift+0 a 9 lo quita. Alt+Shift+0 a 9 crea marcadores temporales, que se borran al salir del chat; Ctrl+Alt+Shift+0 a 9 quita los temporales. En Configuración &gt; Interfaz &gt; Chats, "Eliminar marcadores permanentes automáticamente tras el primer uso" y "Quitar marcadores temporales automáticamente tras el primer uso" hacen que ir a un marcador lo quite enseguida, y la misma tecla crea un marcador nuevo la próxima vez.</p>
+<p>Los marcadores de mensajes también funcionan en Telegram y conservan el tema del mensaje. En la lista compartida, Ctrl más un número vuelve a un marcador existente en el servicio de la fila seleccionada. Enfoca un mensaje para crear un marcador. Los temporales caducan al salir del chat o tema.</p>
 <h3>Chats de acceso rápido</h3>
 <p>Con un chat enfocado en la lista o abierto, pulsa Ctrl+Alt+Shift+F1 a F10 para asignarlo a una posición de acceso rápido. Ctrl+Shift+la misma tecla de función abre el chat desde cualquier lugar de la ventana principal. F1 a F9 corresponden a las posiciones 1 a 9; F10 corresponde a la 0. Las asignaciones son independientes para cada cuenta y se conservan al reiniciar. Puedes cambiar los atajos en Configuración, Interfaz de usuario, Atajos de teclado, o asignar un chat desde su menú contextual. Los chats protegidos no se pueden asignar.</p>
+<p>En la lista de chats, abre el menú contextual y elige Chats de acceso rápido. Cada número muestra el chat asignado o indica que está libre. Intro asigna el chat seleccionado y sustituye la asignación anterior. En la lista compartida, el atajo de apertura muestra los chats disponibles de WhatsApp y Telegram. Elige con las flechas y pulsa Intro. En la vista de cada servicio, el atajo abre el chat directamente.</p>
 
 <h3>Buscar en el chat</h3>
 <p>Ctrl+Shift+F abre la búsqueda. F3 va al resultado siguiente y Shift+F3 al anterior, desde cualquier punto del chat abierto; el foco sigue al resultado y el lector de pantalla anuncia la posición. Los botones "Resultado anterior" y "Resultado siguiente" también funcionan, y dentro del campo de búsqueda Intro y Shift+Intro hacen lo mismo.</p>
@@ -140,3 +143,4 @@
 
 <h3>Traducción sin conexión y servicios de traducción</h3>
 <p>Traducción de mensajes: además de tus proveedores de IA en línea, "Proveedor", en la configuración de traducción, ofrece "Modelo sin conexión en este equipo" (doce modelos, SMaLL-100, M2M-100, mBART-50, NLLB-200 y MADLAD-400 en varios tamaños, descargados con "Descargar modelo" y ejecutados en el procesador o en la tarjeta gráfica; el texto nunca sale del equipo, así que no hay pregunta de consentimiento ni límite diario), los servicios de traducción LibreTranslate, DeepL, Google Cloud Translation, Microsoft Translator (con la región del recurso) y Google Translate, y Ollama y LM Studio como proveedores locales. En el modelo sin conexión, el idioma de origen se detecta o se elige.</p>
+<p>Con la opción activada, Alt+3 lleva a la fila con el número de mensajes no leídos, justo encima del primer mensaje no leído, y la lee. Si desactivas "Mostrar el número de mensajes no leídos en una fila aparte" en Configuración &gt; Interfaz &gt; Chats, WinZapp lee el número junto con el primer mensaje no leído y Alt+3 lleva a ese mensaje. Las indicaciones de fijado y destacado se leen en el mensaje correspondiente.</p>

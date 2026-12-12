@@ -562,6 +562,27 @@ def test_upgrade_overwrites_existing_real_files_in_place(cli, tmp_path):
     assert _tree(dest)[0] == _expected(entries)[0]
 
 
+def test_upgrade_without_telegram_config_keeps_the_existing_configuration_and_session(cli, tmp_path):
+    dest = tmp_path / "install"
+    retained = {
+        "_internal/telegram/application.json": b"local build configuration",
+        "data/accounts/test/telegram/database-key.dpapi": b"test session key",
+        "data/accounts/test/telegram/db/td.binlog": b"test Telegram database",
+    }
+    for name, contents in retained.items():
+        path = dest / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(contents)
+    archive = tmp_path / "upgrade.zip"
+    payload = {"WinZapp.exe": b"new", "_internal/telegram/native/tdjson.dll": b"runtime"}
+    _write_zip(archive, payload)
+
+    info = _run(cli, archive, dest)
+
+    assert info["rc"] == 0, info["out"]
+    assert _tree(dest)[0] == _expected(payload | retained)[0]
+
+
 def test_many_files_in_few_directories(cli, tmp_path):
     entries = {f"d{i % 5}/sub/f{i}.txt": b"x" * (i % 7) for i in range(400)}
     archive = tmp_path / "many.zip"
