@@ -11,6 +11,7 @@ import pytest
 import wx
 
 from core.combined_chats import CombinedChat
+from core.conversation_view import MAIN
 from main import MainWindow
 from main_window import window_chrome
 from main_window.whatsapp_only import outside_whatsapp, refuse_outside_whatsapp, whatsapp_only
@@ -82,6 +83,83 @@ def test_on_a_telegram_screen_only_the_whatsapp_menu_items_refuse(monkeypatch):
         "_ID_INSTALL_PENDING", "_ID_WHATS_NEW", "_ID_WHATS_NEW_SINCE", "_ID_ABOUT", "_ID_HELP_GUIDE",
         "_ID_WHATSAPP", "_ID_TELEGRAM", "_ID_COMBINED_CHATS",
         "accounts open_switch", "accounts open_manager", "accounts close_current"}
+
+
+def ctrl(key, *, shift=False):
+    modifiers = wx.MOD_CONTROL | (wx.MOD_SHIFT if shift else 0)
+    return SimpleNamespace(GetKeyCode=lambda: ord(key), GetModifiers=lambda: modifiers, Skip=Mock())
+
+
+def bookmark_window(screen, *, bookmarks, provider="whatsapp", open_jid=None, recording=False, view="chats"):
+    """A window with a WhatsApp bookmark per digit, and its steps in the order they come."""
+    steps = Mock()
+    panel = SimpleNamespace(_msg_bookmarks=bookmarks, conversation={"remoteJid": open_jid} if open_jid else None,
+                            _on_bookmark_set_or_jump=steps.jump, _on_bookmark_remove=steps.remove,
+                            reveal_open_conversation=steps.reveal, show_chat_panel=steps.show)
+    telegram = SimpleNamespace(IsShownOnScreen=lambda: screen == "telegram", _telegram_bookmark_ready=lambda digit: False,
+                               _telegram_bookmark_command=steps.telegram, _command_view=lambda focus: view)
+    row = CombinedChat(ChatKey(provider, "test", "a@s.whatsapp.net" if provider == "whatsapp" else 9), "Anna")
+    combined = SimpleNamespace(IsShownOnScreen=lambda: screen == "shared", selected=lambda: row, opened_row=row,
+                               can_show=lambda: not recording, sources=SimpleNamespace(telegram=telegram))
+    win = window(screen, conversations_panel=panel, account_id="test", _bookmark_hotkey_panel=lambda: panel)
+    win.telegram_panel, win.combined_chats_panel = telegram, combined
+    win._show_whatsapp_for_bookmark = lambda *args: MainWindow._show_whatsapp_for_bookmark(win, *args)
+    return win, steps
+
+
+@pytest.mark.parametrize("open_jid, shown", [
+    (None, call.show(MAIN, focus=False)),  # The jump opens the bookmark's chat from the chat list.
+    ("b@s.whatsapp.net", call.show(MAIN, focus=False)),
+    ("a@s.whatsapp.net", call.reveal()),  # The bookmark is in the open conversation.
+])
+def test_a_whatsapp_bookmark_from_the_shared_list_is_followed_in_whatsapp_s_view(open_jid, shown):
+    win, steps = bookmark_window("shared", bookmarks={3: ("a@s.whatsapp.net", "message")}, open_jid=open_jid)
+    event = ctrl("3")
+    MainWindow._on_bookmark_hotkey_char(win, event)
+    assert steps.mock_calls == [shown, call.jump(3)]
+    assert win.combined_chats_panel.opened_row is None
+    event.Skip.assert_not_called()
+    win.output.assert_not_called()
+
+
+def test_a_bookmark_never_opens_a_whatsapp_chat_behind_the_shared_list():
+    """While a recording keeps the list in place, nothing is opened behind it."""
+    win, steps = bookmark_window("shared", bookmarks={3: ("a@s.whatsapp.net", "message")}, recording=True)
+    MainWindow._on_bookmark_hotkey_char(win, ctrl("3"))
+    assert steps.mock_calls == []
+
+
+@pytest.mark.parametrize("screen, provider", [("telegram", "whatsapp"), ("shared", "telegram")])
+def test_a_whatsapp_bookmark_is_left_alone_where_the_digit_is_telegram_s(screen, provider):
+    win, steps = bookmark_window(screen, bookmarks={3: ("a@s.whatsapp.net", "message")}, provider=provider)
+    event = ctrl("3")
+    MainWindow._on_bookmark_hotkey_char(win, event)
+    assert steps.mock_calls == []
+    event.Skip.assert_called_once_with()
+
+
+def test_in_whatsapp_a_bookmark_jumps_as_before():
+    win, steps = bookmark_window("whatsapp", bookmarks={3: ("a@s.whatsapp.net", "message")})
+    MainWindow._on_bookmark_hotkey_char(win, ctrl("3"))
+    assert steps.mock_calls == [call.jump(3)]
+    other = ctrl("4")
+    MainWindow._on_bookmark_hotkey_char(win, other)
+    other.Skip.assert_called_once_with()
+
+
+@pytest.mark.parametrize("screen, provider, view, done, said", [
+    ("whatsapp", "whatsapp", "chats", call.remove(0), False),
+    ("telegram", "whatsapp", "messages", call.telegram(0, remove=True), False),
+    ("telegram", "whatsapp", "chats", None, True),  # As Ctrl+Shift+1 to 9 in Telegram's chat list.
+    ("shared", "whatsapp", "chats", None, True),  # And in All conversations.
+    ("shared", "telegram", "chats", None, True),
+])
+def test_ctrl_shift_0_removes_or_says_why_it_cannot(monkeypatch, screen, provider, view, done, said):
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: None))
+    win, steps = bookmark_window(screen, bookmarks={}, provider=provider, view=view)
+    MainWindow._on_bookmark_zero_hotkey(win, None)
+    assert steps.mock_calls == ([done] if done else [])
+    assert win.output.call_args_list == ([call("telegram_command_unavailable_here", interrupt=True)] if said else [])
 
 
 @pytest.mark.parametrize("screen", SCREENS)

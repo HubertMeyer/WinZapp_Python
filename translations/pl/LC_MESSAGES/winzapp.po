@@ -19092,7 +19092,8 @@ msgstr "To polecenie jest niedostępne w Telegramie."
 
 #. Spoken when the key of a command is pressed where it cannot be used, for
 #. example Delete on a chat that cannot be deleted
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/window_chrome.py client/telegram/panel_chats.py
 #: client/telegram/panel_read_state.py
 #: client/telegram/panel_unavailable_keys.py
 msgctxt "telegram_command_unavailable_here"

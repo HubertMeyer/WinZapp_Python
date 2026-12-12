@@ -419,7 +419,10 @@ class WindowChromeMixin:
         messages list itself focused, so that continues to go through
         ConversationsPanel's own Ctrl+0..9 AcceleratorTable entry
         unchanged. Anything that isn't our exact combo, or a digit with no
-        bookmark set, is passed through untouched with event.Skip().
+        bookmark set, is passed through untouched with event.Skip(). While
+        Telegram is on screen, or All conversations with a Telegram row, the
+        digit is Telegram's bookmark; from a WhatsApp row of All conversations
+        WhatsApp's own view comes on screen before the jump.
         """
         try:
             from ui.shortcut_bindings import matches
@@ -443,11 +446,31 @@ class WindowChromeMixin:
             for digit in range(10):
                 if (panel is not None and digit in getattr(panel, '_msg_bookmarks', {})
                         and matches(self, event, f'messages.ID_BOOKMARK[{digit}]')):
-                    panel._on_bookmark_set_or_jump(digit)
+                    if combined is None or self._show_whatsapp_for_bookmark(panel, combined, digit):
+                        panel._on_bookmark_set_or_jump(digit)
                     return
         except Exception:
             logging.exception("[bookmarks] hotkey char handler failed")
         event.Skip()
+
+    def _show_whatsapp_for_bookmark(self, panel, combined, digit):
+        """All conversations is on screen with a WhatsApp row selected. The
+        bookmark is followed in WhatsApp's own view, which comes on screen
+        first as it does when a row is opened (CombinedChatSources.open), so
+        the jump lands on a message the user sees: the open conversation when
+        the bookmark is in it, otherwise the chat list the bookmark's chat
+        then opens from. False while a recording keeps the list in place."""
+        from core.conversation_view import MAIN
+
+        if not combined.can_show():
+            return False
+        combined.opened_row = None
+        jid, _ = panel._msg_bookmarks[digit]
+        if jid == (panel.conversation or {}).get("remoteJid"):
+            panel.reveal_open_conversation()
+        else:
+            panel.show_chat_panel(MAIN, focus=False)
+        return True
 
     # ── Ctrl+Shift+0: reclaimed from the Windows IME hotkey ─────────────────
 
@@ -563,6 +586,9 @@ class WindowChromeMixin:
                 panel = self._bookmark_hotkey_panel()
                 if panel is not None:
                     panel._on_bookmark_remove(0)
+                return
+            # Telegram's other views and All conversations: as Ctrl+Shift+1 to 9 there.
+            self.output(self.i18n.t("telegram_command_unavailable_here"), interrupt=True)
         except Exception:
             logging.exception("[bookmarks] Ctrl+Shift+0 hotkey handler failed")
 
