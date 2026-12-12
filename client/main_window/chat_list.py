@@ -97,6 +97,8 @@ class ChatListMixin:
         moment (e.g. the user has already moved to another app after clicking
         the toast).
         """
+        if not jid:
+            return
         if self._window_hidden:
             self.restore_window()
         if not hasattr(self, "conversations_panel"):
@@ -159,6 +161,10 @@ class ChatListMixin:
                 return
             # Stale archived state (or panel missing) — fall through to the
             # non-archived path below as a defensive fallback.
+        from main_window.combined_chats import remember_notification_origin
+        from telegram.models import ChatKey
+
+        remember_notification_origin(self, ChatKey("whatsapp", getattr(self, "account_id", None) or "local", jid))
         if hasattr(self, "archived_conversations_panel"):
             self.archived_conversations_panel.Hide()
         if hasattr(self, "locked_conversations_panel"):

@@ -158,6 +158,17 @@ def return_to_combined_chats(window):
     return False
 
 
+def remember_notification_origin(window, key):
+    panel = getattr(window, "combined_chats_panel", None)
+    if panel is None:
+        return
+    shared = (COMBINED_CHATS_COMMAND.selected(window) or panel.owns_open_conversation())
+    if key is not None and key.topic_id is not None:
+        key = ChatKey(key.provider, key.account_id, key.chat_id)
+    panel.notification_key = key if shared else None
+    panel.opened_row = None
+
+
 def receive_combined_open(window):
     panel = getattr(window, "combined_chats_panel", None)
     if panel is not None:

@@ -623,10 +623,12 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
     def _on_back(self, event=None):
         if self._voice_pending():
             return
-        from main_window.combined_chats import return_to_combined_chats
+        from main_window.combined_chats import open_combined_chats
 
-        if return_to_combined_chats(self.main_window):
-            self._close_current_chat()
+        combined = getattr(self.main_window, "combined_chats_panel", None)
+        if combined is not None and combined.owns_open_conversation():
+            if open_combined_chats(self.main_window):
+                self._close_current_chat()
             return
         self._close_current_chat()
         self._show_pane("chats")

@@ -88,6 +88,9 @@ class TelegramQuickChatsMixin:
         """Open the chat a Windows notification was shown for, or with None the view."""
         from main_window.content_panels import TELEGRAM_COMMAND
 
+        from main_window.combined_chats import remember_notification_origin
+
+        remember_notification_origin(self.main_window, key)
         TELEGRAM_COMMAND.execute(self.main_window)
         # While signing in or disconnected, the view that appeared says so.
         if key is not None and self._service is not None and not self.auth_pane.IsShown():

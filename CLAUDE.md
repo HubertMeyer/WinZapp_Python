@@ -262,3 +262,13 @@ Issues: GitHub Issues on `gabrielhhaber/WinZapp_Python` via `gh`
 (`docs/agents/issue-tracker.md`). Triage labels: the five defaults
 (`docs/agents/triage-labels.md`). Domain docs: `CONTEXT.md` + `docs/adr/`,
 created by `/domain-modeling` (`docs/agents/domain.md`).
+
+## Release privacy
+
+Before sharing source, a Git branch, or an installer, inspect the new commits,
+its author and co-author metadata, and the packaged files. Use fictional data
+in tests. Keep personal contact data, phone numbers, profile and session
+databases, Telegram application credentials, logs, and local paths out of
+shared artifacts. Use confirmed GitHub noreply addresses in public commits.
+Keep settings and credentials in the private installation data directory.
+Record what was checked without reproducing sensitive values.

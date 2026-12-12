@@ -164,3 +164,51 @@ def test_startup_reconnects_only_when_there_is_a_saved_telegram_session(tmp_path
     panel._service = object()
     TelegramPanel.start_background_session(panel)
     panel._connect.assert_called_once_with()
+
+
+@pytest.mark.parametrize("provider", ["telegram", "whatsapp"])
+@pytest.mark.parametrize("entry", ["list", "shared_notice", "service_notice"])
+def test_escape_returns_to_the_list_used_before_opening(provider, entry, monkeypatch):
+    from main_window import combined_chats
+    from telegram.models import ChatKey
+    from telegram.panel_chats import TelegramChatsMixin
+    from ui.combined_chats import CombinedChatsPanel
+    from ui.conversation_panel.conversation_navigation import ConversationNavigationMixin
+
+    key = ChatKey(provider, "account", 12 if provider == "telegram" else "fixture-chat")
+    shared = SimpleNamespace(opened_row=None, notification_key=None,
+                             IsShown=lambda: entry == "shared_notice",
+                             sources=SimpleNamespace(current_chat_key=lambda: key))
+    shared.owns_open_conversation = lambda: CombinedChatsPanel.owns_open_conversation(shared)
+    window = SimpleNamespace(combined_chats_panel=shared)
+    if entry == "list":
+        shared.opened_row = SimpleNamespace(key=key)
+    else:
+        combined_chats.remember_notification_origin(window, key)
+    open_shared = Mock(return_value=shared)
+    monkeypatch.setattr(combined_chats, "open_combined_chats", open_shared)
+    panel = SimpleNamespace(main_window=window, _voice_pending=lambda: False,
+                            _close_current_chat=Mock(), _show_pane=Mock(),
+                            _close_conversation_core=lambda: (True, key.chat_id),
+                            _restore_conversation_selection=Mock())
+    if provider == "telegram":
+        TelegramChatsMixin._on_back(panel)
+        assert panel._show_pane.called == (entry == "service_notice")
+    else:
+        monkeypatch.setattr(wx, "CallAfter", lambda f: f())
+        monkeypatch.setattr("ui.dialogs.channels.channel_closed", lambda *args: False)
+        ConversationNavigationMixin.close_conversation(panel, from_user=True)
+        assert panel._restore_conversation_selection.called == (entry == "service_notice")
+    assert open_shared.called == (entry != "service_notice")
+
+
+def test_return_focus_selects_the_replied_chat_once(monkeypatch):
+    from ui import combined_chats
+
+    focus = Mock()
+    monkeypatch.setattr(combined_chats, "focused_index", lambda view: 0)
+    monkeypatch.setattr(combined_chats, "focus_row", focus)
+    panel = SimpleNamespace(refresh=Mock(), list=object(), _chats=[
+        SimpleNamespace(key="old"), SimpleNamespace(key="replied")])
+    combined_chats.CombinedChatsPanel.restore_focus(panel, "replied")
+    focus.assert_called_once_with(panel.list, 1, take_focus=True)

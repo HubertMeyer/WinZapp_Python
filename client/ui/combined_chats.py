@@ -31,6 +31,7 @@ class CombinedChatsPanel(wx.Panel):
         self.i18n = window.i18n
         self.sources = CombinedChatSources(window)
         self.opened_row = None
+        self.notification_key = None
         self._selected_key = None
         self._chats = []
         self._snapshot = None
@@ -79,7 +80,10 @@ class CombinedChatsPanel(wx.Panel):
         event.Skip()
 
     def on_show(self):
-        self.restore_focus()
+        return_key = self.opened_row.key if self.opened_row is not None else self.notification_key
+        self.opened_row = None
+        self.notification_key = None
+        self.restore_focus(return_key)
         wx.CallAfter(self._prepare_sources)
         self._schedule_poll(RECONCILE_MS)
 
@@ -204,12 +208,16 @@ class CombinedChatsPanel(wx.Panel):
         chat = self.selected()
         return (chat.key, self._row_label(chat)) if chat else (None, "")
 
-    def restore_focus(self):
+    def restore_focus(self, preferred_key=None):
         self.refresh()
-        focus_row(self.list, max(0, focused_index(self.list)), take_focus=True)
+        index = max(0, focused_index(self.list))
+        if preferred_key is not None:
+            index = next((i for i, row in enumerate(self._chats) if row.key == preferred_key), index)
+        focus_row(self.list, index, take_focus=True)
 
     def owns_open_conversation(self):
-        return bool(self.opened_row is not None and self.sources.current_chat_key() == self.opened_row.key)
+        key = self.opened_row.key if self.opened_row is not None else self.notification_key
+        return key is not None and self.sources.current_chat_key() == key
 
     def _search_changed(self, event):
         self._prefix = ""

@@ -121,9 +121,10 @@ def test_on_show_focuses_the_list_before_starting_the_provider(monkeypatch):
     monkeypatch.setattr(wx, "CallLater", Mock(return_value=object()))
     panel = SimpleNamespace(
         window=SimpleNamespace(),
+        opened_row=None, notification_key=None,
         sources=SimpleNamespace(prepare=lambda: seen.append("prepare"),
                                 directory=SimpleNamespace(schedule_publish=lambda: seen.append("publish"))),
-        restore_focus=lambda: seen.append("focus"),
+        restore_focus=lambda key: seen.append("focus"),
         IsBeingDeleted=lambda: False, IsShownOnScreen=lambda: shown, _schedule_poll=Mock(),
     )
     panel._prepare_sources = lambda: CombinedChatsPanel._prepare_sources(panel)
