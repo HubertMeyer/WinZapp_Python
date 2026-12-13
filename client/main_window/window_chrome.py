@@ -467,7 +467,11 @@ class WindowChromeMixin:
 
         if not combined.can_show():
             return False
-        jid, _ = panel._msg_bookmarks[digit]
+        from ui.conversation_panel.bookmarks import bookmark_access
+        entry = panel._msg_bookmarks[digit]
+        jid, _ = entry
+        if not bookmark_access(self, jid) or panel._msg_bookmarks.get(digit) != entry:
+            return False
         current = jid == (panel.conversation or {}).get("remoteJid")
         if not current and self.chats.get(jid) is None:
             return True

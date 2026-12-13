@@ -219,3 +219,17 @@ def test_alt_t_on_telegram_is_still_telegrams():
     MainWindow._on_global_alt_t(win, None)
     win.telegram_panel.run_navigation_shortcut.assert_called_once_with("main.ID_ALT_T")
     win.output.assert_not_called()
+
+
+@pytest.mark.parametrize("opened", [None, "a@s.whatsapp.net"])
+def test_locked_bookmark_cancel_keeps_shared_selection(opened):
+    win, steps = bookmark_window("shared", bookmarks={3: ("a@s.whatsapp.net", "message")}, open_jid=opened)
+    original = win.combined_chats_panel.opened_row
+    win.is_chat_hidden_by_vault = lambda jid: True
+    win.unlock_chat_lock_vault = Mock(return_value=False)
+    event = ctrl("3")
+    MainWindow._on_bookmark_hotkey_char(win, event)
+    assert steps.mock_calls == []
+    assert win.combined_chats_panel.opened_row is original
+    win.unlock_chat_lock_vault.assert_called_once_with(show_panel=False)
+    event.Skip.assert_not_called()

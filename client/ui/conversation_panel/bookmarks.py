@@ -10,6 +10,18 @@ import wx
 from core.bookmark_settings import remove_after_use
 
 
+def bookmark_access(window, jid, *, prompt=True):
+    """Use the chat vault's own policy, including linked phone locks."""
+    hidden = getattr(window, "is_chat_hidden_by_vault", None)
+    if hidden is None:
+        return not getattr(window, "is_chat_locked", lambda _: False)(jid)
+    if not hidden(jid):
+        return True
+    if not prompt or not window.unlock_chat_lock_vault(show_panel=False):
+        return False
+    return not hidden(jid)
+
+
 class BookmarksMixin:
     """Message bookmarks and temporary bookmarks.
     """
@@ -20,6 +32,10 @@ class BookmarksMixin:
         list and announce the jump. Shared by the same-conversation and
         just-navigated-to-a-different-conversation cases below — the only
         difference is which text explains where the message ended up."""
+        if not bookmark_access(self.main_window, jid, prompt=False):
+            return
+        if not self.conversation or self.conversation.get("remoteJid") != jid:
+            return
         idx = self._find_index_by_msg_id(msg_id)
         if idx < 0:
             self._msg_bookmarks.pop(digit, None)
@@ -83,6 +99,10 @@ class BookmarksMixin:
         existing = self._msg_bookmarks.get(digit)
         if existing is not None:
             bm_jid, existing_id = existing
+            if not bookmark_access(self.main_window, bm_jid):
+                return
+            if self._msg_bookmarks.get(digit) != existing:
+                return
             current_jid = self.conversation.get("remoteJid", "") if self.conversation else ""
             if bm_jid == current_jid:
                 self._select_bookmarked_message(digit, bm_jid, existing_id, i18n, other_conversation=False)
@@ -182,6 +202,8 @@ class BookmarksMixin:
         """Alt+Shift+<digit>: bookmark the focused message temporarily, or —
         if <digit> already holds one — move focus/selection to it instead."""
         i18n = self.main_window.i18n
+        if not bookmark_access(self.main_window, (self.conversation or {}).get("remoteJid", ""), prompt=False):
+            return
         existing = self._msg_temp_bookmarks.get(digit)
         if existing is not None:
             idx = self._find_index_by_msg_id(existing)

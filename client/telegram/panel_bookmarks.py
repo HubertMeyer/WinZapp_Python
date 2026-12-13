@@ -15,6 +15,11 @@ BOOKMARK_COMMANDS = (
 )
 
 
+def _blocked(service, key):
+    # A Telegram private chat has its user's id. A story-only block is separate.
+    return bool(getattr(service, "is_blocked", lambda _: False)(key.chat_id))
+
+
 class TelegramBookmarksMixin:
     def _telegram_bookmark_store(self, temporary):
         return getattr(self, "_telegram_temporary_bookmarks" if temporary else "_telegram_bookmarks", {})
@@ -30,7 +35,8 @@ class TelegramBookmarksMixin:
             for slots in (self._telegram_bookmark_store(temporary),) for digit in QUICK_CHAT_DIGITS)
 
     def _telegram_bookmark_ready(self, digit):
-        return (digit in self._telegram_bookmark_store(False)
+        entry = self._telegram_bookmark_store(False).get(digit)
+        return (entry is not None and not _blocked(self._service, entry[0])
                 and getattr(self._service, "authorization_state", None) == "authorizationStateReady")
 
     def _telegram_bookmark_command(self, digit, temporary=False, remove=False):
@@ -68,13 +74,20 @@ class TelegramBookmarksMixin:
             return
 
         key, message_id = entry
+        service = self._service
+        if service is None or _blocked(service, key):
+            speak("temp_bookmark_not_found" if temporary else "bookmark_not_found")
+            return
         token = self._telegram_bookmark_request = object()
 
         def valid():
-            return (self._telegram_bookmark_request is token and slots.get(digit) == entry
+            return (self._service is service and not _blocked(service, key)
+                    and self._telegram_bookmark_request is token and slots.get(digit) == entry
                     and self.IsShownOnScreen() and self.messages_list.HasFocus())
 
         def found():
+            if not valid():
+                return
             index = self._message_row_for(message_id)
             if remove_after_use(self.main_window.settings, temporary) and slots.get(digit) == entry:
                 del slots[digit]
@@ -84,12 +97,17 @@ class TelegramBookmarksMixin:
             speak("temp_bookmark_not_found" if temporary else "bookmark_not_found")
 
         def focus_message():
+            if self._service is not service or _blocked(service, key):
+                return
             self._focus_history_message(key, message_id, found, valid, failed)
 
         if self._current_chat is not None and self._current_chat.key == key:
             self.messages_list.SetFocus()
             focus_message()
         elif not temporary and self._telegram_bookmark_ready(digit) and (chat := self._service.chat(key)):
+            if getattr(chat, "is_blocked", False) or _blocked(service, key):
+                failed()
+                return
             self._open_chat_preview(chat, choose_topic=False, after_open=focus_message)
         else:
             failed()

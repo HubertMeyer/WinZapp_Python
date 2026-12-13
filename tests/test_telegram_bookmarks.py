@@ -82,3 +82,29 @@ def test_shared_bookmark_context_cannot_route_a_row_from_another_account():
     frame = SimpleNamespace(account_id="local", combined_chats_panel=combined)
     assert telegram_bookmark_target(frame) == (None, None, combined)
     assert telegram_bookmark_target(frame) == ("telegram", telegram, combined)
+
+
+def test_blocked_private_contact_bookmark_stays_hidden():
+    panel = Panel()
+    panel._telegram_bookmark_command(4)
+    panel._current_chat = None
+    panel._service.chat.return_value = SimpleNamespace(key=panel.key, is_blocked=True)
+    panel._service.is_blocked = lambda chat_id: chat_id == panel.key.chat_id
+    panel._telegram_bookmark_command(4)
+    panel._open_chat_preview.assert_not_called()
+    panel._focus_history_message.assert_not_called()
+    assert 4 in panel._telegram_bookmarks
+
+
+def test_telegram_block_during_jump_prevents_delayed_focus():
+    panel = Panel()
+    panel._telegram_bookmark_command(1)
+    panel._current_chat = None
+    panel._service.chat.return_value = SimpleNamespace(key=panel.key, is_blocked=False)
+    panel._service.is_blocked = Mock(return_value=False)
+    panel._telegram_bookmark_command(1)
+    panel._service.is_blocked.return_value = True
+    panel._open_chat_preview.call_args.kwargs["after_open"]()
+    panel._focus_history_message.assert_not_called()
+    assert not panel._telegram_bookmark_ready(1)
+    assert 1 in panel._telegram_bookmarks

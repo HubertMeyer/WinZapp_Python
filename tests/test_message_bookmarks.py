@@ -530,3 +530,37 @@ class TestRemoveAfterFirstUse:
         panel._drop_bookmark_after_use(5, (CONV_A, "OLD"), temporary=False)
 
         assert panel._msg_bookmarks == {5: (CONV_A, "NEW")}
+
+
+def test_closed_vault_denies_bookmark_without_changing_focus_or_speech():
+    from unittest.mock import Mock
+    panel = _Stub([_msg("X")], focused_item=0, conversation_jid=CONV_A)
+    panel.main_window.chats = {CONV_B: _chat(CONV_B, "Test")}
+    panel.main_window.is_chat_hidden_by_vault = lambda jid: jid == CONV_B
+    panel.main_window.unlock_chat_lock_vault = Mock(return_value=False)
+    panel._msg_bookmarks[3] = (CONV_B, "X")
+    panel._on_bookmark_set_or_jump(3)
+    assert not panel.navigate_calls and not panel.main_window.outputs
+    assert panel._msg_bookmarks[3] == (CONV_B, "X")
+    panel.main_window.unlock_chat_lock_vault.assert_called_once_with(show_panel=False)
+
+
+def test_bookmark_rechecks_after_unlock_and_before_deferred_selection(monkeypatch):
+    from unittest.mock import Mock
+    panel = _Stub([_msg("X")], focused_item=0, conversation_jid=CONV_A)
+    panel.main_window.chats = {CONV_B: _chat(CONV_B, "Test")}
+    panel.main_window.is_chat_hidden_by_vault = Mock(return_value=True)
+    panel.main_window.unlock_chat_lock_vault = Mock(return_value=True)
+    panel._msg_bookmarks[3] = (CONV_B, "X")
+    panel._on_bookmark_set_or_jump(3)
+    assert panel.navigate_calls == []
+    deferred = []
+    monkeypatch.setattr("ui.conversations.wx.CallAfter", lambda f, *a: deferred.append((f, a)))
+    panel.main_window.is_chat_hidden_by_vault.side_effect = [True, False, True]
+    panel._on_bookmark_set_or_jump(3)
+    assert panel.navigate_calls == [CONV_B]
+    callback, args = deferred[-1]
+    callback(*args)
+    assert panel.main_window.outputs == []
+    assert not panel.messages_list.set_focus_called
+    assert panel._msg_bookmarks[3] == (CONV_B, "X")
