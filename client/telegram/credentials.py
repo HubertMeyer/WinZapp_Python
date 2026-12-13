@@ -12,7 +12,13 @@ from app_paths import global_dir
 
 
 def _validate(api_id, api_hash) -> tuple[int, str] | None:
-    api_id = int(api_id)
+    if isinstance(api_id, str):
+        api_id = api_id.strip()
+        if not re.fullmatch(r"[0-9]{1,10}", api_id):
+            return None
+        api_id = int(api_id)
+    if type(api_id) is not int or not isinstance(api_hash, str):
+        return None
     if 0 < api_id < 2**31 and re.fullmatch(r"[a-fA-F0-9]{32}", api_hash):
         return api_id, api_hash
     return None

@@ -167,7 +167,7 @@ def test_startup_reconnects_only_when_there_is_a_saved_telegram_session(tmp_path
 
 
 @pytest.mark.parametrize("provider", ["telegram", "whatsapp"])
-@pytest.mark.parametrize("entry", ["list", "shared_notice", "service_notice"])
+@pytest.mark.parametrize("entry", ["list", "shared_notice", "service_notice", "different_chat"])
 def test_escape_returns_to_the_list_used_before_opening(provider, entry, monkeypatch):
     from main_window import combined_chats
     from telegram.models import ChatKey
@@ -177,7 +177,7 @@ def test_escape_returns_to_the_list_used_before_opening(provider, entry, monkeyp
 
     key = ChatKey(provider, "account", 12 if provider == "telegram" else "fixture-chat")
     shared = SimpleNamespace(opened_row=None, notification_key=None,
-                             IsShown=lambda: entry == "shared_notice",
+                             IsShown=lambda: entry in ("shared_notice", "different_chat"),
                              sources=SimpleNamespace(current_chat_key=lambda: key))
     shared.owns_open_conversation = lambda: CombinedChatsPanel.owns_open_conversation(shared)
     window = SimpleNamespace(combined_chats_panel=shared)
@@ -185,6 +185,8 @@ def test_escape_returns_to_the_list_used_before_opening(provider, entry, monkeyp
         shared.opened_row = SimpleNamespace(key=key)
     else:
         combined_chats.remember_notification_origin(window, key)
+    if entry == "different_chat":
+        shared.sources.current_chat_key = lambda: ChatKey(provider, "account", 98 if provider == "telegram" else "other")
     open_shared = Mock(return_value=shared)
     monkeypatch.setattr(combined_chats, "open_combined_chats", open_shared)
     panel = SimpleNamespace(main_window=window, _voice_pending=lambda: False,
@@ -193,13 +195,31 @@ def test_escape_returns_to_the_list_used_before_opening(provider, entry, monkeyp
                             _restore_conversation_selection=Mock())
     if provider == "telegram":
         TelegramChatsMixin._on_back(panel)
-        assert panel._show_pane.called == (entry == "service_notice")
+        assert panel._show_pane.called == (entry in ("service_notice", "different_chat"))
     else:
         monkeypatch.setattr(wx, "CallAfter", lambda f: f())
         monkeypatch.setattr("ui.dialogs.channels.channel_closed", lambda *args: False)
         ConversationNavigationMixin.close_conversation(panel, from_user=True)
-        assert panel._restore_conversation_selection.called == (entry == "service_notice")
-    assert open_shared.called == (entry != "service_notice")
+        assert panel._restore_conversation_selection.called == (entry in ("service_notice", "different_chat"))
+    assert open_shared.called == (entry in ("list", "shared_notice"))
+    if entry == "different_chat":
+        shared.sources.current_chat_key = lambda: key
+        assert not shared.owns_open_conversation()
+
+
+@pytest.mark.parametrize("provider", ["telegram", "whatsapp"])
+def test_explicit_service_switch_forgets_notification(provider, monkeypatch):
+    from main_window import window_chrome
+    from main_window.window_chrome import WindowChromeMixin
+    shared = SimpleNamespace(opened_row=None, notification_key=object(),
+                             IsShownOnScreen=lambda: False, owns_open_conversation=lambda: True)
+    window = SimpleNamespace(account_id="local", combined_chats_panel=shared, _show_whatsapp_chats=Mock())
+    if provider == "telegram":
+        monkeypatch.setattr(window_chrome, "TELEGRAM_COMMAND", Mock())
+        WindowChromeMixin._on_menu_telegram(window, None)
+    else:
+        assert WindowChromeMixin._return_to_whatsapp(window, "local")
+    assert shared.notification_key is None and shared.opened_row is None
 
 
 def test_return_focus_selects_the_replied_chat_once(monkeypatch):
@@ -212,3 +232,18 @@ def test_return_focus_selects_the_replied_chat_once(monkeypatch):
         SimpleNamespace(key="old"), SimpleNamespace(key="replied")])
     combined_chats.CombinedChatsPanel.restore_focus(panel, "replied")
     focus.assert_called_once_with(panel.list, 1, take_focus=True)
+
+
+def test_alt1_in_telegram_forgets_both_shared_origins(monkeypatch):
+    from telegram import panel_chats
+    shared = SimpleNamespace(opened_row=object(), notification_key=object())
+    panel = SimpleNamespace(main_window=SimpleNamespace(combined_chats_panel=shared),
+                            auth_pane=SimpleNamespace(IsShown=lambda: False),
+                            calls_pane=SimpleNamespace(IsShown=lambda: False),
+                            chats_list=object(), _switch_chat_list=Mock())
+    monkeypatch.setattr(panel_chats, "focused_index", lambda view: 3)
+    focus = Mock()
+    monkeypatch.setattr(panel_chats, "focus_row", focus)
+    panel_chats.TelegramChatsMixin._focus_chats(panel)
+    assert shared.opened_row is None and shared.notification_key is None
+    focus.assert_called_once_with(panel.chats_list, 3, take_focus=True)

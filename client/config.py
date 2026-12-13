@@ -43,7 +43,7 @@ TELEGRAM_RELEASE_REPO = "michalkasperczak/WinZapp_Python"
 _bundle = getattr(sys, "_MEIPASS", None)
 APP_UPDATE_REPO = (
     TELEGRAM_RELEASE_REPO
-    if _bundle and os.path.isfile(os.path.join(_bundle, "telegram", "application.json"))
+    if _bundle and os.path.isfile(os.path.join(_bundle, "telegram", "native", "tdjson.dll"))
     else GITHUB_REPO
 )
 

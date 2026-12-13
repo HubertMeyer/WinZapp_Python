@@ -17,7 +17,10 @@ def test_telegram_preview_only_offers_fork_app_updates(tmp_path, monkeypatch):
 
     telegram = tmp_path / "telegram"
     telegram.mkdir()
-    (telegram / "application.json").write_text("{}", encoding="utf-8")
+    native = telegram / "native"
+    native.mkdir()
+    assert runpy.run_path(str(CONFIG))["APP_UPDATE_REPO"] == plain["GITHUB_REPO"]
+    (native / "tdjson.dll").touch()
     preview = runpy.run_path(str(CONFIG))
     assert preview["GITHUB_REPO"] == plain["GITHUB_REPO"]
     assert preview["APP_UPDATE_REPO"] == "michalkasperczak/WinZapp_Python"

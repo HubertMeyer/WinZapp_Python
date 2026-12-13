@@ -752,6 +752,9 @@ class ConversationNavigationMixin:
 
             open_combined_chats(mw)
             return
+        if from_user:
+            from main_window.combined_chats import forget_combined_origin
+            forget_combined_origin(combined)
         # A channel opened from the Channels panel goes back to it, when the
         # user closed it: a resync or an archive used to pop the window up.
         from ui.dialogs.channels import channel_closed, forget_channel_return

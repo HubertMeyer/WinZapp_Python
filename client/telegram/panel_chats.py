@@ -48,6 +48,8 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         if self.auth_pane.IsShown():
             self.restore_focus()
             return
+        from main_window.combined_chats import forget_combined_origin
+        forget_combined_origin(getattr(self.main_window, "combined_chats_panel", None))
         self._pending_message_jump = None
         self._switch_chat_list("chats")
         if self.calls_pane.IsShown():
@@ -630,6 +632,8 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
             if open_combined_chats(self.main_window):
                 self._close_current_chat()
             return
+        from main_window.combined_chats import forget_combined_origin
+        forget_combined_origin(combined)
         self._close_current_chat()
         self._show_pane("chats")
 

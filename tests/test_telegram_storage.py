@@ -65,3 +65,15 @@ def test_session_key_persists_without_plaintext(tmp_path):
         app_version="test", session=session)
     assert parameters["database_directory"] == str(tmp_path / "telegram" / "db")
     assert parameters["use_secret_chats"] is False
+
+
+@pytest.mark.parametrize("number", ["1e400", "Infinity", "true", "1234.9", "1.0"])
+def test_malformed_app_id_does_not_break_startup(tmp_path, monkeypatch, number):
+    import telegram.credentials as credentials
+    monkeypatch.delattr(sys, "_MEIPASS", raising=False)
+    for name in ("WINZAPP_TELEGRAM_APP_CONFIG", "WINZAPP_TELEGRAM_API_ID", "WINZAPP_TELEGRAM_API_HASH"):
+        monkeypatch.delenv(name, raising=False)
+    path = tmp_path / "application.json"
+    monkeypatch.setattr(credentials, "global_dir", lambda *parts: str(path))
+    path.write_text('{"api_id": ' + number + ', "api_hash": "' + 'a'*32 + '"}', encoding="utf-8")
+    assert application_credentials() is None

@@ -334,8 +334,8 @@ class WindowChromeMixin:
 
     def _on_menu_telegram(self, _event):
         combined = getattr(self, "combined_chats_panel", None)
-        if combined is not None:
-            combined.opened_row = None
+        from main_window.combined_chats import forget_combined_origin
+        forget_combined_origin(combined)
         panel = TELEGRAM_COMMAND.execute(self)
         if combined is not None and panel is not None:
             panel._refresh_chat_heading()
@@ -350,8 +350,8 @@ class WindowChromeMixin:
         combined = getattr(self, "combined_chats_panel", None)
         combined_active = combined is not None and (combined.IsShownOnScreen() or combined.owns_open_conversation())
         if account_id == self.account_id and (combined_active or (panel is not None and panel.IsShownOnScreen())):
-            if combined is not None:
-                combined.opened_row = None
+            from main_window.combined_chats import forget_combined_origin
+            forget_combined_origin(combined)
             self._show_whatsapp_chats()
             return True
         return False
@@ -475,7 +475,8 @@ class WindowChromeMixin:
         current = jid == (panel.conversation or {}).get("remoteJid")
         if not current and self.chats.get(jid) is None:
             return True
-        combined.opened_row = None
+        from main_window.combined_chats import forget_combined_origin
+        forget_combined_origin(combined)
         if current:
             panel.reveal_open_conversation()
             # As Alt+M: a message no longer found leaves the user on the messages.

@@ -158,6 +158,12 @@ def return_to_combined_chats(window):
     return False
 
 
+def forget_combined_origin(panel):
+    if panel is not None:
+        panel.opened_row = None
+        panel.notification_key = None
+
+
 def remember_notification_origin(window, key):
     panel = getattr(window, "combined_chats_panel", None)
     if panel is None:
