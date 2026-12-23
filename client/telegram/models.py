@@ -163,6 +163,8 @@ class MessagePreview:
     reply_source: MessagePreview | None = None  # The message of another chat or topic that this one answers.
     reply_author: str = ""  # Its author, where Telegram tells the name only.
     link_preview: tuple[str, str] = ("", "")  # The title and description of the page the text links to.
+    # A still sticker's picture (WEBP), for the AI description: not a file to save or copy.
+    sticker_file_id: int | None = None
 
 
 SENDING_FAILED = "messageSendingStateFailed"
@@ -360,7 +362,13 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         duration = details.get("duration")
     elif content_type == "messagePhoto":
         sizes = (content.get("photo") or {}).get("sizes") or []
-        file_id = ((sizes[-1].get("photo") or {}).get("id")) if sizes else None
+        file = (sizes[-1].get("photo") or {}) if sizes else {}
+        file_id = file.get("id")
+        # An edited photo is another file: its kept description is not its own.
+        file_unique_id = str((file.get("remote") or {}).get("unique_id") or "")
+    elif content_type == "messageSticker" and _still_sticker(content_type, content):
+        file_unique_id = str((((content.get("sticker") or {}).get("sticker") or {}).get("remote") or {})
+                             .get("unique_id") or "")
     elif content_type == "messageVideoChatEnded":
         duration = content.get("duration")
     reaction_items = (((raw.get("interaction_info") or {}).get("reactions") or {})
@@ -427,12 +435,23 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         content_label=message_name(content)[0],
         **_reply_fields(reply, key),
         link_preview=_link_preview(content),
+        sticker_file_id=_still_sticker(content_type, content),
     )
 
 
 def _link_preview(content):
     preview = content.get("link_preview") or {}
     return preview.get("title") or "", (preview.get("description") or {}).get("text") or ""
+
+
+def _still_sticker(content_type, content):
+    """The file of a sticker that is one picture (WEBP), or None: an animated
+    one (TGS) or a video one (WEBM) has no picture to describe."""
+    sticker = (content.get("sticker") or {}) if content_type == "messageSticker" else {}
+    if (sticker.get("format") or {}).get("@type") != "stickerFormatWebp":
+        return None
+    file_id = (sticker.get("sticker") or {}).get("id")
+    return file_id if isinstance(file_id, int) and file_id > 0 else None
 
 
 def _reply_fields(reply, key):

@@ -16,7 +16,7 @@ import wx
 from core.message_copy_format import format_copied_message
 from core.transcription import errors, message_run, stored
 from main_window.auto_transcription import AutoTranscriptionMixin
-from telegram import panel_bulk_messages, panel_bulk_transcription, transcriptions
+from telegram import panel_bulk_transcription, transcriptions
 from telegram.block_list import BLOCK_LIST
 from telegram.models import message_from_td
 from telegram.service import TelegramEvent
@@ -535,7 +535,3 @@ def test_the_bulk_submenu_has_whatsapps_transcription_items_in_its_order(anna, m
     save = labels.index("Save selected")
     assert labels[save + 1:save + 5] == [STRINGS[key].replace("&", "") for key in (
         "transcribe_selected", "transcribe_selected_inline", "translate_selected", "transcription_bulk_delete_menu")]
-
-
-def test_only_summarizing_the_selection_is_left_unavailable():
-    assert panel_bulk_messages._UNAVAILABLE.keys == ("messages.ID_SUMMARIZE_SELECTED",)

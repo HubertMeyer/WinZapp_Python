@@ -18052,6 +18052,30 @@ msgctxt "telegram_ad_reported"
 msgid "Ad report accepted."
 msgstr "Reklam bildirimi kabul edildi."
 
+#. Telegram: said by an AI or translation item (describe, transcribe with
+#. online AI, summarize, translate) in a chat whose content Telegram does not
+#. let be saved or copied
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ai_protected"
+msgid ""
+"Telegram does not allow content from this chat to be sent to AI or "
+"translation services."
+msgstr ""
+"Telegram, bu sohbetin içeriğinin yapay zekâ veya çeviri hizmetlerine "
+"gönderilmesine izin vermiyor."
+
+#. Telegram: in an AI summary's window, how many messages were left out
+#. because Telegram does not let them be saved (protected content); {count} is
+#. a number
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_ai_summary_unsaved"
+msgid ""
+"Messages left out because Telegram does not allow them to be saved: {count}."
+msgstr ""
+"Telegram kaydedilmesine izin vermediği için dışarıda kalan mesajlar: "
+"{count}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_animation"
 msgid "Animation"
@@ -18133,16 +18157,6 @@ msgstr "Mesajların otomatik silinmesi kapatıldı"
 msgctxt "telegram_auto_delete_on"
 msgid "Automatic deletion of messages turned on, days: {days}"
 msgstr "Mesajların otomatik silinmesi açıldı, gün sayısı: {days}"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_auto_translation_off"
-msgid "Automatic translation disabled for this Telegram chat."
-msgstr "Bu Telegram sohbetinde otomatik çeviri kapatıldı."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_auto_translation_on"
-msgid "Automatic translation enabled for this Telegram chat."
-msgstr "Bu Telegram sohbetinde otomatik çeviri açıldı."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_back"
@@ -18317,7 +18331,7 @@ msgstr "Silinen mesaj: {count}."
 #. After the result of a Telegram bulk action, for example: Messages deleted:
 #. 3. Could not be done: 1.
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_selection.py
+#: client/telegram/panel_selection.py
 #, python-brace-format
 msgctxt "telegram_bulk_failed"
 msgid "Could not be done: {count}."
@@ -18384,23 +18398,6 @@ msgstr "Kayıtlı Mesajlara dokunulmaz."
 msgctxt "telegram_bulk_transcription_stopped_blocked"
 msgid "The bulk transcription stopped because you blocked this account."
 msgstr "Bu hesabı engellediğiniz için toplu yazıya döküm durdu."
-
-#. Below the translations, when too many Telegram messages were selected
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
-#, python-brace-format
-msgctxt "telegram_bulk_translate_limit"
-msgid ""
-"At most {limit} messages are translated at a time. Not translated: {count}."
-msgstr "Bir seferde en fazla {limit} mesaj çevrilir. Çevrilmeyen: {count}."
-
-#. A WhatsApp shortcut for several messages (transcribe, summarize) pressed in
-#. Telegram
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_selection.py
-msgctxt "telegram_bulk_unavailable"
-msgid "This bulk action is not available in Telegram."
-msgstr "Bu toplu işlem Telegram'da kullanılamıyor."
 
 #. Line of a question about selected Telegram chats or messages: how many of
 #. them the list does not show, for example because of a search
@@ -19686,11 +19683,6 @@ msgctxt "telegram_open_photo"
 msgid "Open photo"
 msgstr "Fotoğrafı aç"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_original_transcript"
-msgid "Original transcript"
-msgstr "Orijinal döküm"
-
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_other_message"
 msgid "Unsupported message type"
@@ -20580,11 +20572,6 @@ msgctxt "telegram_topic_shown"
 msgid "Topic no longer hidden"
 msgstr "Konu artık gizli değil"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcribe_translate"
-msgid "Transcribe and translate"
-msgstr "Yazıya dök ve çevir"
-
 #. Telegram: said when a local transcription finished after you blocked the
 #. person, whose chat is now hidden; the text was kept
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -20614,31 +20601,6 @@ msgid ""
 "You blocked this account, and the transcription was not inserted into the "
 "message."
 msgstr "Bu hesabı engellediniz ve döküm mesaja eklenmedi."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translate_with_provider"
-msgid "Translate with configured provider"
-msgstr "Seçili hizmetle çevir"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_failed"
-msgid "Telegram could not translate this message."
-msgstr "Telegram bu mesajı çeviremedi."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_language_invalid"
-msgid "The selected translation language is unavailable in Telegram."
-msgstr "Seçilen çeviri dili Telegram’da kullanılamıyor."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_timeout"
-msgid "The Telegram translation timed out."
-msgstr "Telegram çevirisi zaman aşımına uğradı."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_unavailable"
-msgid "Translation is currently unavailable in Telegram."
-msgstr "Çeviri şu anda Telegram’da kullanılamıyor."
 
 #. Telegram: spoken once the person or bot {name} has been unblocked
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -23189,7 +23151,7 @@ msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/status_tab/my_status_transcription.py
-#: client/status_tab/status_transcription.py client/telegram/presentation.py
+#: client/status_tab/status_transcription.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "transcription_row_label"
 msgid "transcription"
@@ -23673,7 +23635,6 @@ msgid "Translation finished: {count} messages translated."
 msgstr "Çeviri tamamlandı: {count} mesaj çevrildi."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
 msgctxt "translation_bulk_none"
 msgid "None of the selected messages has text to translate."
 msgstr "Seçili mesajların hiçbirinde çevrilecek metin yok."
@@ -23821,7 +23782,6 @@ msgstr ""
 " gönderilsin mi?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 msgctxt "translation_message"
 msgid "Translate message"
@@ -23863,7 +23823,7 @@ msgid "Microsoft resource regio&n, blank for a global resource"
 msgstr "Mi&crosoft kaynak bölgesi, genel kaynak için boş bırakın"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_auto_translation.py
+#: client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 #, python-brace-format
 msgctxt "translation_result"
@@ -26385,6 +26345,52 @@ msgstr "&Evet"
 msgctxt "yesterday_at"
 msgid "Yesterday at {time}"
 msgstr "Dün {time}"
+
+#~ msgctxt "telegram_auto_translation_off"
+#~ msgid "Automatic translation disabled for this Telegram chat."
+#~ msgstr "Bu Telegram sohbetinde otomatik çeviri kapatıldı."
+
+#~ msgctxt "telegram_auto_translation_on"
+#~ msgid "Automatic translation enabled for this Telegram chat."
+#~ msgstr "Bu Telegram sohbetinde otomatik çeviri açıldı."
+
+#, python-brace-format
+#~ msgctxt "telegram_bulk_translate_limit"
+#~ msgid ""
+#~ "At most {limit} messages are translated at a time. Not translated: {count}."
+#~ msgstr "Bir seferde en fazla {limit} mesaj çevrilir. Çevrilmeyen: {count}."
+
+#~ msgctxt "telegram_original_transcript"
+#~ msgid "Original transcript"
+#~ msgstr "Orijinal döküm"
+
+#~ msgctxt "telegram_transcribe_translate"
+#~ msgid "Transcribe and translate"
+#~ msgstr "Yazıya dök ve çevir"
+
+#~ msgctxt "telegram_translate_with_provider"
+#~ msgid "Translate with configured provider"
+#~ msgstr "Seçili hizmetle çevir"
+
+#~ msgctxt "telegram_translation_failed"
+#~ msgid "Telegram could not translate this message."
+#~ msgstr "Telegram bu mesajı çeviremedi."
+
+#~ msgctxt "telegram_translation_language_invalid"
+#~ msgid "The selected translation language is unavailable in Telegram."
+#~ msgstr "Seçilen çeviri dili Telegram’da kullanılamıyor."
+
+#~ msgctxt "telegram_translation_timeout"
+#~ msgid "The Telegram translation timed out."
+#~ msgstr "Telegram çevirisi zaman aşımına uğradı."
+
+#~ msgctxt "telegram_translation_unavailable"
+#~ msgid "Translation is currently unavailable in Telegram."
+#~ msgstr "Çeviri şu anda Telegram’da kullanılamıyor."
+
+#~ msgctxt "telegram_bulk_unavailable"
+#~ msgid "This bulk action is not available in Telegram."
+#~ msgstr "Bu toplu işlem Telegram'da kullanılamıyor."
 
 #~ msgctxt "telegram_transcribe"
 #~ msgid "Transcribe with Telegram"

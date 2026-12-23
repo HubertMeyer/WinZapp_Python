@@ -75,6 +75,11 @@ class TelegramBulkRun(_BulkRun):
         #: The messages whose downloaded file is deleted after their run.
         self.protected = frozenset(protected)
 
+    @property
+    def key(self):
+        """The chat's key (WhatsApp's run calls it its jid)."""
+        return self.jid
+
     def message(self, msg):
         return self.messages.get((msg.get("key") or {}).get("id", ""))
 
@@ -210,7 +215,11 @@ class TelegramBulkTranscriptionMixin(BulkTranscriptionMixin):
     # ── Back on the wx thread ────────────────────────────────────────────────
 
     def _store_bulk_transcription(self, jid, msg, result, inline_run=False, item=None):
-        run = self._bulk_transcription
+        self._keep_run_transcription(self._bulk_transcription, msg, result, inline_run, item)
+
+    def _keep_run_transcription(self, run, msg, result, inline_run=False, item=None):
+        """*result* kept for *msg* of *run*: a bulk run, or a summary's voice
+        step (panel_ai_summary.py), which keeps its texts as a bulk run does."""
         if run is None or run.hidden(self.main_window):
             # As in WhatsApp: nothing is kept for a chat hidden meanwhile.
             return
@@ -225,7 +234,7 @@ class TelegramBulkTranscriptionMixin(BulkTranscriptionMixin):
             answer = None
         note_answer(self, item, answer)
         if answer == stored_transcription.SAVE_STORED:
-            self._refresh_bulk_rows(jid)
+            self._refresh_bulk_rows(run.key)
 
     def _bulk_shown_entries(self, run):
         def current(msg_id):

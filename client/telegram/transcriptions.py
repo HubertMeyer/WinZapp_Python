@@ -89,7 +89,10 @@ def transcribable(message) -> bool:
 
 
 def _value(main_window, message):
-    store = store_of(main_window) if transcribable(message) else None
+    # A picture's or a video's AI description put in its line is kept here too
+    # (panel_ai_media.py), as in WhatsApp.
+    kept = transcribable(message) or (message is not None and bool(message.file_id or message.sticker_file_id))
+    store = store_of(main_window) if kept else None
     return store.get(message) if store is not None else None
 
 
@@ -110,7 +113,7 @@ def holds_transcription(main_window, message) -> bool:
 
 def transcript_text(main_window, message) -> str:
     """The saved transcription's text, to translate; "" when there is none."""
-    value = saved_value(main_window, message)
+    value = saved_value(main_window, message) if transcribable(message) else None
     return value["text"].strip() if value is not None else ""
 
 
@@ -131,6 +134,13 @@ def inline_toggle_label(panel, message) -> str:
     if not transcribable(message):
         return "transcribe_inline_menu"
     return inline_toggle_menu_key(whatsapp_shaped(message), enter_transcribes_voice(panel))
+
+
+def row_label_key(main_window, message) -> str:
+    """The word before the row's text: "description" for an AI description,
+    "transcription" otherwise (stored.inline_row_label_key())."""
+    return stored.inline_row_label_key({stored.TRANSCRIPTION_KEY: _value(main_window, message)},
+                                       stored.selection_from_settings(getattr(main_window, "settings", None)))
 
 
 def row_text(main_window, message) -> str:

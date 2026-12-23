@@ -209,7 +209,8 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     inline = getattr(panel, "_telegram_inline_transcription", None)
     written = inline(message) if inline is not None else ""
     if written:
-        body = f"{body}, {i18n.t('transcription_row_label')}: {written}"
+        label = getattr(panel, "_telegram_inline_label", lambda _message: "transcription_row_label")(message)
+        body = f"{body}, {i18n.t(label)}: {written}"
     if message.kind == "messageText" and any(message.link_preview):
         title, description = message.link_preview
         body = link_preview_text({"title": title, "description": shorten(description, _LINK_DESCRIPTION_UNITS)}, body,

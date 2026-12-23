@@ -6,7 +6,6 @@ from ui.message_viewer import show_message_text
 
 from . import transcriptions
 from .panel_message_actions import copy_allowed, message_identity
-from .panel_translation import telegram_translation_allowed, translation_target
 from .rich_text import rich_text
 
 
@@ -35,6 +34,9 @@ class TelegramMessageViewMixin:
 
     def _telegram_inline_transcription(self, message):
         return transcriptions.row_text(self.main_window, message)
+
+    def _telegram_inline_label(self, message):
+        return transcriptions.row_label_key(self.main_window, message)
 
     def _transcribe_telegram_message(self):
         """Alt+Shift+T: the saved transcription in a window, or a run."""
@@ -75,19 +77,3 @@ class TelegramMessageViewMixin:
             self.main_window.output(self.i18n.t("transcription_none_to_delete"), interrupt=True)
             return
         delete_transcription(self, message)
-
-    def _transcribe_and_translate_telegram(self):
-        from .transcription_flow import transcribe_and_translate
-
-        message = self._selected_message()
-        if message is None or not telegram_translation_allowed(self._current_chat, message):
-            return
-        language = translation_target(self.main_window, self.i18n.language)
-        if not language:
-            self._set_status("telegram_translation_language_invalid")
-            return
-        text = transcriptions.transcript_text(self.main_window, message)
-        if text:
-            self._request_telegram_translation(message, transcript=text, language=language)
-        else:
-            transcribe_and_translate(self, message, language)

@@ -18339,6 +18339,29 @@ msgctxt "telegram_ad_reported"
 msgid "Ad report accepted."
 msgstr "La segnalazione è stata accettata."
 
+#. Telegram: said by an AI or translation item (describe, transcribe with
+#. online AI, summarize, translate) in a chat whose content Telegram does not
+#. let be saved or copied
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ai_protected"
+msgid ""
+"Telegram does not allow content from this chat to be sent to AI or "
+"translation services."
+msgstr ""
+"Telegram non consente di inviare il contenuto di questa chat a servizi di IA"
+" o di traduzione."
+
+#. Telegram: in an AI summary's window, how many messages were left out
+#. because Telegram does not let them be saved (protected content); {count} is
+#. a number
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_ai_summary_unsaved"
+msgid ""
+"Messages left out because Telegram does not allow them to be saved: {count}."
+msgstr ""
+"Messaggi rimasti fuori perché Telegram non consente di salvarli: {count}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_animation"
 msgid "Animation"
@@ -18421,16 +18444,6 @@ msgstr "Eliminazione automatica dei messaggi disattivata"
 msgctxt "telegram_auto_delete_on"
 msgid "Automatic deletion of messages turned on, days: {days}"
 msgstr "Eliminazione automatica dei messaggi attivata, giorni: {days}"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_auto_translation_off"
-msgid "Automatic translation disabled for this Telegram chat."
-msgstr "Traduzione automatica disattivata per questa chat di Telegram."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_auto_translation_on"
-msgid "Automatic translation enabled for this Telegram chat."
-msgstr "Traduzione automatica attivata per questa chat di Telegram."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_back"
@@ -18605,7 +18618,7 @@ msgstr "Messaggi eliminati: {count}."
 #. After the result of a Telegram bulk action, for example: Messages deleted:
 #. 3. Could not be done: 1.
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_selection.py
+#: client/telegram/panel_selection.py
 #, python-brace-format
 msgctxt "telegram_bulk_failed"
 msgid "Could not be done: {count}."
@@ -18672,24 +18685,6 @@ msgid "The bulk transcription stopped because you blocked this account."
 msgstr ""
 "La trascrizione in blocco è stata interrotta perché hai bloccato questo "
 "account."
-
-#. Below the translations, when too many Telegram messages were selected
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
-#, python-brace-format
-msgctxt "telegram_bulk_translate_limit"
-msgid ""
-"At most {limit} messages are translated at a time. Not translated: {count}."
-msgstr ""
-"Si traducono al massimo {limit} messaggi alla volta. Non tradotti: {count}."
-
-#. A WhatsApp shortcut for several messages (transcribe, summarize) pressed in
-#. Telegram
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_selection.py
-msgctxt "telegram_bulk_unavailable"
-msgid "This bulk action is not available in Telegram."
-msgstr "Questa azione in blocco non è disponibile in Telegram."
 
 #. Line of a question about selected Telegram chats or messages: how many of
 #. them the list does not show, for example because of a search
@@ -19980,11 +19975,6 @@ msgctxt "telegram_open_photo"
 msgid "Open photo"
 msgstr "Apri foto"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_original_transcript"
-msgid "Original transcript"
-msgstr "Trascrizione originale"
-
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_other_message"
 msgid "Unsupported message type"
@@ -20873,11 +20863,6 @@ msgctxt "telegram_topic_shown"
 msgid "Topic no longer hidden"
 msgstr "Argomento non più nascosto"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcribe_translate"
-msgid "Transcribe and translate"
-msgstr "Trascrivi e traduci"
-
 #. Telegram: said when a local transcription finished after you blocked the
 #. person, whose chat is now hidden; the text was kept
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -20910,31 +20895,6 @@ msgid ""
 msgstr ""
 "Hai bloccato questo account e la trascrizione non è stata inserita nel "
 "messaggio."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translate_with_provider"
-msgid "Translate with configured provider"
-msgstr "Traduci con il servizio configurato"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_failed"
-msgid "Telegram could not translate this message."
-msgstr "Telegram non ha potuto tradurre questo messaggio."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_language_invalid"
-msgid "The selected translation language is unavailable in Telegram."
-msgstr "La lingua di destinazione scelta non è disponibile in Telegram."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_timeout"
-msgid "The Telegram translation timed out."
-msgstr "Il tempo di attesa per la traduzione in Telegram è scaduto."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_unavailable"
-msgid "Translation is currently unavailable in Telegram."
-msgstr "La traduzione non è al momento disponibile in Telegram."
 
 #. Telegram: spoken once the person or bot {name} has been unblocked
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -23574,7 +23534,7 @@ msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/status_tab/my_status_transcription.py
-#: client/status_tab/status_transcription.py client/telegram/presentation.py
+#: client/status_tab/status_transcription.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "transcription_row_label"
 msgid "transcription"
@@ -24066,7 +24026,6 @@ msgid "Translation finished: {count} messages translated."
 msgstr "Traduzione completata: {count} messaggi tradotti."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
 msgctxt "translation_bulk_none"
 msgid "None of the selected messages has text to translate."
 msgstr "Nessuno dei messaggi selezionati contiene testo da tradurre."
@@ -24217,7 +24176,6 @@ msgstr ""
 "{provider} per la traduzione?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 msgctxt "translation_message"
 msgid "Translate message"
@@ -24258,7 +24216,7 @@ msgid "Microsoft resource regio&n, blank for a global resource"
 msgstr "Regione della risorsa Microsoft, vuoto per una risorsa glo&bale"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_auto_translation.py
+#: client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 #, python-brace-format
 msgctxt "translation_result"
@@ -26844,6 +26802,53 @@ msgstr "&Sì"
 msgctxt "yesterday_at"
 msgid "Yesterday at {time}"
 msgstr "Ieri alle {time}"
+
+#~ msgctxt "telegram_auto_translation_off"
+#~ msgid "Automatic translation disabled for this Telegram chat."
+#~ msgstr "Traduzione automatica disattivata per questa chat di Telegram."
+
+#~ msgctxt "telegram_auto_translation_on"
+#~ msgid "Automatic translation enabled for this Telegram chat."
+#~ msgstr "Traduzione automatica attivata per questa chat di Telegram."
+
+#, python-brace-format
+#~ msgctxt "telegram_bulk_translate_limit"
+#~ msgid ""
+#~ "At most {limit} messages are translated at a time. Not translated: {count}."
+#~ msgstr ""
+#~ "Si traducono al massimo {limit} messaggi alla volta. Non tradotti: {count}."
+
+#~ msgctxt "telegram_original_transcript"
+#~ msgid "Original transcript"
+#~ msgstr "Trascrizione originale"
+
+#~ msgctxt "telegram_transcribe_translate"
+#~ msgid "Transcribe and translate"
+#~ msgstr "Trascrivi e traduci"
+
+#~ msgctxt "telegram_translate_with_provider"
+#~ msgid "Translate with configured provider"
+#~ msgstr "Traduci con il servizio configurato"
+
+#~ msgctxt "telegram_translation_failed"
+#~ msgid "Telegram could not translate this message."
+#~ msgstr "Telegram non ha potuto tradurre questo messaggio."
+
+#~ msgctxt "telegram_translation_language_invalid"
+#~ msgid "The selected translation language is unavailable in Telegram."
+#~ msgstr "La lingua di destinazione scelta non è disponibile in Telegram."
+
+#~ msgctxt "telegram_translation_timeout"
+#~ msgid "The Telegram translation timed out."
+#~ msgstr "Il tempo di attesa per la traduzione in Telegram è scaduto."
+
+#~ msgctxt "telegram_translation_unavailable"
+#~ msgid "Translation is currently unavailable in Telegram."
+#~ msgstr "La traduzione non è al momento disponibile in Telegram."
+
+#~ msgctxt "telegram_bulk_unavailable"
+#~ msgid "This bulk action is not available in Telegram."
+#~ msgstr "Questa azione in blocco non è disponibile in Telegram."
 
 #~ msgctxt "telegram_transcribe"
 #~ msgid "Transcribe with Telegram"

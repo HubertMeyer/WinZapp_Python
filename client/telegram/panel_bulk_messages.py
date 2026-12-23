@@ -21,29 +21,19 @@ import wx
 from core.message_copy_format import format_copied_message
 from core.save_location import resolve_save_dialog_folder
 from ui.conversation_panel.bulk_copy_files import set_clipboard_files_and_text
-from ui.message_viewer import show_message_text
 
 from .attachment_names import attachment_filename
 from .models import is_failed
 from .panel_action_catalog import Action
 from .panel_bulk_transcription import TelegramBulkTranscriptionMixin
 from .panel_downloads import copy_attachment
-from .panel_message_actions import copy_allowed, message_delete_scopes, message_identity
+from .panel_message_actions import copy_allowed, message_delete_scopes
 from .panel_selection import TelegramSelectionMixin, succeeded
-from .panel_translation import (
-    _message_text, _translation_error_status, telegram_translation_available, translation_target,
-)
 from .presentation import sender_label
-from .transcriptions import transcript_text
 
 
 # TDLib's limit for one forwardMessages; deleting keeps to it too.
 MESSAGES_PER_REQUEST = 100
-# As many as WhatsApp translates in one go.
-TRANSLATED_AT_ONCE = 50
-
-# WhatsApp's bulk commands without a Telegram equivalent.
-_UNAVAILABLE = Action("unavailable", "", "", keys=("messages.ID_SUMMARIZE_SELECTED",))
 
 
 def chunks(ids):
@@ -76,9 +66,9 @@ class TelegramBulkMessagesMixin(TelegramBulkTranscriptionMixin, TelegramSelectio
         selected = bool(self._selected_items("messages"))
         own_chat = bool(self._current_chat and self._current_chat.is_self)
 
-        def action(name, label, handler, *keys, context=True, args=()):
+        def action(name, label, handler, *keys, context=True, args=(), menu_handler=""):
             return Action(name, label, handler, True, keys, list_only=True, context=selected and context, args=args,
-                          submenu="mass_actions", bulk=True)
+                          submenu="mass_actions", bulk=True, menu_handler=menu_handler)
 
         # Cancel the bulk transcription under way, or show its texts together,
         # whatever is selected, as in WhatsApp.
@@ -96,17 +86,16 @@ class TelegramBulkMessagesMixin(TelegramBulkTranscriptionMixin, TelegramSelectio
                    "messages.ID_BULK_TRANSCRIBE", args=(False,)),
             action("transcribe_selected_inline", "transcribe_selected_inline", "_start_bulk_transcription",
                    "messages.ID_BULK_TRANSCRIBE_INLINE", args=(True,)),
-            action("translate_selected", "translate_selected", "_translate_selection",
-                   "messages.ID_TRANSLATE_SELECTED"),
+            # WhatsApp's: the key starts a run or cancels the one under way; the
+            # item starts one, and says one is under way (panel_translation.py).
+            action("translate_selected", "translate_selected", "_on_translate_selected_shortcut",
+                   "messages.ID_TRANSLATE_SELECTED", menu_handler="_on_mass_translate_messages"),
             action("delete_selected_transcriptions", "transcription_bulk_delete_menu",
                    "_delete_selected_transcriptions", "messages.ID_BULK_DELETE_TRANSCRIPTIONS"),
             action("delete_selected", "delete_selected", "_delete_selection", "messages.ID_BULK_DELETE"),
             Action("bulk_transcription", run_item or "bulk_transcription_show_menu", "_bulk_transcription_menu_item",
                    bool(run_item), list_only=True, context=bool(run_item), bulk=True),
         )
-
-    def _is_unavailable_bulk_chord(self, chord):
-        return chord in self._action_bindings(_UNAVAILABLE)
 
     # -- What every one of them needs ----------------------------------------
 
@@ -391,65 +380,6 @@ class TelegramBulkMessagesMixin(TelegramBulkTranscriptionMixin, TelegramSelectio
                             for message in allowed], report)
 
         self._with_message_rights(targets, change)
-
-    # -- Translate -----------------------------------------------------------
-
-    def _translate_selection(self):
-        """Telegram's own translation of the selected texts, in one window."""
-        chat, service = self._current_chat, self._service
-        selected = self._bulk_messages()
-        # A voice message or video with no text: its saved local transcription.
-        transcripts = {message_identity(message): transcript_text(self.main_window, message) for message in selected}
-        messages = [message for message in selected
-                    if telegram_translation_available(chat, message, transcripts[message_identity(message)])]
-        surplus = len(messages) - TRANSLATED_AT_ONCE
-        messages = messages[:TRANSLATED_AT_ONCE]
-        if not messages:
-            if selected:
-                self.main_window.output(self.i18n.t("translation_bulk_none"), interrupt=True)
-            return
-        language = translation_target(self.main_window, self.i18n.language)
-        if not language:
-            self._set_status("telegram_translation_language_invalid")
-            return
-
-        def translate(message):
-            if _message_text(message):
-                return service.message_action(message.key, message.message_id, "translateMessageText",
-                                              to_language_code=language, tone="")
-            return service.request({"@type": "translateText", "to_language_code": language, "tone": "", "text": {
-                "@type": "formattedText", "text": transcripts[message_identity(message)], "entities": []}})
-
-        def translated(rights, futures):
-            if self._status_key == "translation_waiting":
-                self._set_status("telegram_connected", announce=False)
-            if (self._current_chat is None or self._current_chat.key != chat.key
-                    or not self.IsShownOnScreen() or not self.messages_list.HasFocus()):
-                return
-            parts = []
-            for message, future in zip(messages, futures):
-                text = future.result().get("text") if succeeded(future) else ""
-                if isinstance(text, str) and text.strip():
-                    sender = sender_label(self.main_window, service, chat, message)
-                    parts.append(f"{sender}: {text.strip()}" if sender else text.strip())
-            if not parts:
-                error = next((future.exception() for future in futures if not succeeded(future)), None)
-                self._set_status(_translation_error_status(error))
-                return
-            if missing := len(selected) - max(0, surplus) - len(parts):
-                parts.append(self.i18n.t("telegram_bulk_failed").format(count=missing))
-            if surplus > 0:
-                parts.append(self.i18n.t("telegram_bulk_translate_limit").format(
-                    limit=TRANSLATED_AT_ONCE, count=surplus))
-            # What Telegram has not said may be copied may not be.
-            show_message_text(self.main_window, "\n\n".join(parts), title=self.i18n.t("translation_message"),
-                              allow_copy=all(rights[message.message_id]
-                                             and copy_allowed(chat, message, rights[message.message_id])
-                                             for message in messages))
-
-        self._set_status("translation_waiting")
-        self._with_message_rights(messages, lambda rights: self._run_bulk(
-            [partial(translate, message) for message in messages], partial(translated, rights)))
 
     # -- Delete --------------------------------------------------------------
 

@@ -134,7 +134,6 @@ class Panel:
         self.messages_list = SimpleNamespace(IsShown=lambda: True, SetFocus=Mock())
         self._focus_message_row = Mock()
         self._refresh_messages = Mock()
-        self._request_telegram_translation = Mock()
 
     def _message_row_for(self, message_id):
         return 3
@@ -791,6 +790,29 @@ def test_a_late_result_opens_nothing_moves_no_focus_and_is_read_out(tmp_path, wi
     assert panel.spoken == [SAID]
     assert transcriptions.transcript_text(panel.main_window, message()) == TEXT
     assert transcriptions.row_text(panel.main_window, message()) == (TEXT if inline else "")
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_translating_a_voice_message_hands_its_text_on_instead_of_opening_a_window(tmp_path, windows, late):
+    """"Translate message" on a voice message (panel_translation.py): the
+    text goes to the translation; a late one only to the ear, as any late one."""
+    panel = Panel(tmp_path)
+    translate = Mock()
+    flow = TelegramTranscriptionFlow(panel, message(), translate=translate)
+    if late:
+        flow._background = True
+        leave(panel, "another chat")
+
+    flow._finish(SimpleNamespace(prepared_handover=None), result(), None)
+
+    windows.result.assert_not_called()
+    if late:
+        translate.assert_not_called()
+        no_focus_moved(panel)
+        assert panel.spoken == [SAID]
+    else:
+        translate.assert_called_once_with(TEXT)
+        panel._focus_message_row.assert_called_once_with(3)
 
 
 def test_a_late_failure_asks_no_question_and_is_said(tmp_path, windows, monkeypatch):

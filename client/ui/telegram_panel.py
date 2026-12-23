@@ -13,6 +13,8 @@ from main_window.content_panels import refresh_navigation_labels
 from telegram.list_rows import focus_row, focused_index, nearest_kept, sync_rows
 from telegram.modal_windows import end_windows
 from telegram.models import SENDING_FAILED, ChatKey, ChatPreview, ExternalReply, MessagePreview, forum_topic_id
+from telegram.panel_ai_media import close_ai_of_deleted
+from telegram.panel_ai_summary import end_ai_summary
 from telegram.panel_audio_speed import TelegramAudioSpeedMixin
 from telegram.panel_blocked_people import TelegramBlockedPeopleMixin
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin
@@ -46,10 +48,9 @@ from telegram.panel_report import TelegramReportMixin
 from telegram.panel_private_actions import TelegramPrivateActionsMixin
 from telegram.panel_search import TelegramSearchMixin
 from telegram.panel_timeline_navigation import TelegramTimelineNavigationMixin
-from telegram.panel_translation import TelegramTranslationMixin
+from telegram.panel_translation import end_translations, translate_arrival
 from telegram.panel_inline_bots import TelegramInlineBotsMixin
 from telegram.panel_mentions import TelegramMentionsMixin
-from telegram.panel_auto_translation import TelegramAutoTranslationMixin
 from telegram.panel_voice import TelegramVoiceMixin
 from telegram.message_notice import MessageNotices
 from telegram.pasted_pictures import discard_old
@@ -61,8 +62,9 @@ from telegram.toasts import clear_all_toasts
 from telegram.transcriptions import (arrived as transcribe_arrival, deleted as transcriptions_deleted,
                                      forget as forget_transcriptions)
 from telegram.unread_badge import TelegramUnreadBadgeMixin
-from ui.accessible import (AccessibleConversationFilter, AccessibleEmojiButton, AccessibleName as _AccessibleName,
-                           AccessibleNewConversationButton, CompatListBoxMessagesCtrl)
+from ui.accessible import (AccessibleConversationFilter, AccessibleDescribeButton, AccessibleEmojiButton,
+                           AccessibleName as _AccessibleName, AccessibleNewConversationButton,
+                           AccessibleSummarizeUnread, CompatListBoxMessagesCtrl)
 from ui.telegram_calls_pane import TelegramCallsPane
 from version import __version__
 
@@ -96,10 +98,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     TelegramMediaBrowserMixin, TelegramMessageActionsMixin,
                     TelegramOperationsMixin, TelegramPresenceMixin, TelegramProfilesMixin, TelegramReceiptsMixin,
                     TelegramMessageViewMixin, TelegramPrivateActionsMixin, TelegramSearchMixin,
-                    TelegramTimelineNavigationMixin, TelegramTranslationMixin, TelegramMentionsMixin,
+                    TelegramTimelineNavigationMixin, TelegramMentionsMixin,
                     TelegramInlineBotsMixin, TelegramPollsMixin,
-                    TelegramAutoTranslationMixin, TelegramUnreadBadgeMixin,
-                    TelegramVoiceMixin, TelegramPlaybackMixin, TelegramAudioSpeedMixin, wx.Panel):
+                    TelegramUnreadBadgeMixin,
+                    TelegramVoiceMixin, TelegramPlaybackMixin, TelegramAudioSpeedMixin,
+                    wx.Panel):
     def __init__(self, main_window, parent, credentials: tuple[int, str]):
         super().__init__(parent)
         self.main_window = main_window
@@ -122,7 +125,6 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._bot_menu_followup = None
         self._adding_contact = set()
         self._saving_to_telegram = False
-        self._telegram_translation_pending = None
         self._context_waiter = None
         self._message_notices = MessageNotices(self)
         self._init_chat_view()
@@ -257,6 +259,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                 message_sizer.Insert(row_actions_index + index, button, 0, flags, 5)
             else:
                 actions.Add(button, 0, wx.ALL, 4)
+        # They name their keys as WhatsApp's do.
+        self._action_buttons["ai_button"].SetAccessible(AccessibleDescribeButton())
+        self._action_buttons["summary_button"].SetAccessible(AccessibleSummarizeUnread())
         # As in WhatsApp, Emoji comes first after the field.
         emoji = self._action_buttons["emoji"]
         emoji.SetAccessible(AccessibleEmojiButton())
@@ -511,11 +516,13 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             if event.kind == "message":
                 self._message_notices.arrived(data)
                 transcribe_arrival(self, data)
+                translate_arrival(self, data)
             if event.kind == "message_changed":
                 ids = data.get("message_ids") or ([data["message_id"]] if data.get("message_id") else ())
                 self._invalidate_message_properties(data.get("chat_id"), ids)
                 if data.get("message_ids"):
                     transcriptions_deleted(self, data)
+                    close_ai_of_deleted(self, data)
             if self._current_chat is not None and data.get("chat_id") == self._current_chat.key.chat_id:
                 if event.kind == "message_changed":
                     if data.get("message_ids"):
@@ -532,6 +539,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     if self._unread_after is None:
                         self._unread_after = self._current_chat.last_read_inbox_id
                     self._unread_hint = max(1, self._unread_hint)
+                    self._note_unread_arrived(data.get("id"))
                     self._read_arrived_message(data.get("id"), data.get("date"))
                 self._history_dirty = True
                 if self.IsShownOnScreen() and self.messages_pane.IsShown():
@@ -652,6 +660,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         elif state == "authorizationStateLoggingOut":
             self._signed_out = True
             self._cancel_bulk_transcription_now()
+            end_ai_summary(self)
+            end_translations(self)
             forget_transcriptions(self.main_window)
         elif state == "authorizationStateClosed":
             self._stop_connection_checks()
@@ -728,11 +738,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._unread_reaction_tracker.clear()
         self._adding_contact.clear()
         self._saving_to_telegram = False
-        self._telegram_translation_pending = None
-        self._telegram_auto_pending = None
-        self._telegram_auto_language = None
-        self.__dict__.pop("_telegram_auto_results", None)
-        self.__dict__.pop("_telegram_auto_retry", None)
+        end_translations(self)
         end_windows()
         self._dismiss_telegram_mentions()
         self._dismiss_inline_bot()

@@ -310,9 +310,6 @@ class TelegramSelectionMixin:
         if view not in SELECTION_VIEWS:
             return False
         in_list = focus is self._list_for_view(view)
-        if view == "messages" and in_list and self._is_unavailable_bulk_chord(chord):
-            self.main_window.output(self.i18n.t("telegram_bulk_unavailable"), interrupt=True)
-            return True
         if not self._selected_items(view):
             return False
         if chord == (0, wx.WXK_ESCAPE):

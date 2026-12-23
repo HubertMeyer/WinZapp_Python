@@ -271,7 +271,7 @@ class TelegramTranscriptionFlow(MessageTranscriptionFlow):
     # sentence that is true of all three (see the module docstring).
     _withdrawn_i18n_key = NOT_SAVED_I18N_KEYS[stored_transcription.SAVE_MISSING]
 
-    def __init__(self, panel, message, inline=False, translate_to=""):
+    def __init__(self, panel, message, inline=False, translate=None):
         self._message = message
         self._transcriptions = transcriptions.store_of(panel.main_window)
         self._generation = getattr(self._transcriptions, "generation", 0)
@@ -282,8 +282,8 @@ class TelegramTranscriptionFlow(MessageTranscriptionFlow):
         self._chat = chat or panel._current_chat
         self._offers_insert = bool(self._chat is not None and self._chat.can_send)
         self._may_copy = copy_allowed(self._chat, message, panel._properties_for(message))
-        #: The language to translate the text into instead of showing it.
-        self._translate_to = translate_to
+        #: What translates the text instead of showing it (panel_translation.py).
+        self._then_translate = translate
         self._folder = ""
         #: While the result window is open (see _hidden_by_vault()).
         self._window_open = False
@@ -430,11 +430,11 @@ class TelegramTranscriptionFlow(MessageTranscriptionFlow):
         super()._present_inline(result, announcement, notes)
 
     def _translate(self, text):
-        """Transcribe and translate: the translation instead of the text."""
-        if not self._translate_to or self._late():
+        """"Translate message" on a voice message: the translation instead of the text."""
+        if self._then_translate is None or self._late():
             return False
         self._focus_message()
-        self._panel._request_telegram_translation(self._message, transcript=text, language=self._translate_to)
+        self._then_translate(text)
         return True
 
     # ── What differs from a WhatsApp message ─────────────────────────────────
@@ -545,9 +545,9 @@ def delete_transcription(panel, message):
     TelegramTranscriptionFlow(panel, message).delete_saved()
 
 
-def transcribe_and_translate(panel, message, language):
-    """A run whose text is then translated (panel_translation.py) instead of shown."""
-    TelegramTranscriptionFlow(panel, message, translate_to=language).start()
+def transcribe_and_translate(panel, message, translate):
+    """A run whose text goes to *translate* (panel_translation.py) instead of a window."""
+    TelegramTranscriptionFlow(panel, message, translate=translate).start()
 
 
 # ── Runs without a window ────────────────────────────────────────────────────

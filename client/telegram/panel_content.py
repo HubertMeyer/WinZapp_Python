@@ -275,7 +275,11 @@ class TelegramContentMixin(TelegramLinksMixin, MessageLinksMixin):
             "filename": attachment_filename(message, "", self.i18n.t("default_filename_generic")),
             "label": self.i18n.t(label),
             "save_refused": "" if allowed else self.i18n.t("telegram_bulk_protected"),
-        }], on_item_opened=lambda item, index: seen.append(item)) as dialog:
+        }], on_item_opened=lambda item, index: seen.append(item),
+                # WhatsApp's Describe button and Ctrl+Shift+I (panel_ai_media.py),
+                # whose window opens over the viewer.
+                describe_label=lambda item: self._ai_viewer_label(message),
+                on_describe=lambda item, parent: self._on_telegram_ai_action(message=message, parent=parent)) as dialog:
             show_modal(dialog)
         if self._service is service:
             self._finish_viewing()
